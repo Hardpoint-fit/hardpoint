@@ -84,6 +84,31 @@ export function browserStorage(): DraftStorage | null {
   }
 }
 
+const TEST_FLIGHT_KEY = `citadel-fits:test-flight:v${DRAFT_VERSION}`;
+
+/** The test flight's hand-off: the builder's fit as it is, with its title, for /fly in another tab. */
+export type TestFlightHandoff = { fit: OpenFit; title: string };
+
+export function writeTestFlight(storage: DraftStorage | null, handoff: TestFlightHandoff): boolean {
+  if (!storage) return false;
+  try {
+    storage.setItem(TEST_FLIGHT_KEY, JSON.stringify(handoff));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The last hand-off, kept so a reload of /fly flies the same fit; null when there is none or it doesn't read. */
+export function readTestFlight(storage: DraftStorage | null): TestFlightHandoff | null {
+  try {
+    const value = JSON.parse(storage?.getItem(TEST_FLIGHT_KEY) ?? "null") as Partial<TestFlightHandoff> | null;
+    return value && isEditableFit(value.fit) ? { fit: value.fit, title: typeof value.title === "string" ? value.title : "" } : null;
+  } catch {
+    return null;
+  }
+}
+
 /** What a session starts from: the server's start, or this browser's autosave of the same slot when newer. */
 export function bootDraft(
   storage: DraftStorage | null,

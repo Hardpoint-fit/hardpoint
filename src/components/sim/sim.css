@@ -1,0 +1,212 @@
+/* ---- Test flight (/fly): the arena beside its panels ---------------------------------------------- */
+
+.page--wide {
+  max-width: 1600px;
+}
+
+.flight-head {
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.flight-head__title {
+  margin: 4px 0 0;
+}
+
+.flight-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 360px);
+  align-items: start;
+  gap: var(--spacing-xl);
+}
+
+.flight-layout__main,
+.flight-layout__side {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+@media (max-width: 960px) {
+  .flight-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.arena {
+  position: relative;
+  height: min(72vh, 760px);
+  min-height: 360px;
+  border: 1px solid var(--panel-border);
+  outline: none;
+  overflow: hidden;
+}
+
+.arena--focused {
+  border-color: var(--accent-orange-dim, var(--accent-orange));
+}
+
+.arena__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+.arena__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--font-size-header);
+  letter-spacing: 0.3em;
+  cursor: pointer;
+}
+
+.arena__overlay--quiet {
+  background: rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.arena__notice {
+  position: absolute;
+  top: var(--spacing-md);
+  left: 50%;
+  translate: -50% 0;
+  border: 1px solid var(--plate-border);
+  background: var(--plate-bg);
+  padding: 4px 10px;
+  color: var(--accent-orange);
+  font-size: var(--font-size-tiny);
+  letter-spacing: 0.15em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.arena__readout {
+  position: absolute;
+  bottom: var(--spacing-md);
+  left: var(--spacing-md);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--spacing-lg);
+  color: var(--text-primary);
+  font-size: var(--font-size-tiny);
+  letter-spacing: 0.15em;
+  pointer-events: none;
+}
+
+.arena__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+/* The heat bar: green to the unstable mark, then orange, red once scrammed. */
+.heat {
+  position: relative;
+  height: 10px;
+  border: 1px solid var(--rule);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.heat__fill {
+  height: 100%;
+  background: var(--state-positive);
+  transition: width 0.1s linear;
+}
+
+.heat__fill--unstable {
+  background: var(--accent-orange);
+}
+
+.heat__fill--scram {
+  background: var(--state-negative);
+}
+
+.heat__mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  background: var(--text-secondary);
+}
+
+.flight-modules {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flight-module {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing-sm);
+  border: 1px solid var(--rule);
+  background: transparent;
+  padding: 4px 6px;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--font-size-tiny);
+  letter-spacing: 0.12em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.flight-module:hover {
+  border-color: var(--text-secondary);
+}
+
+.flight-module__key {
+  border: 1px solid var(--tooltip-badge-border);
+  background: var(--tooltip-badge-bg);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.flight-module__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flight-module__status {
+  white-space: nowrap;
+}
+
+.flight-module--ready .flight-module__status {
+  color: var(--state-positive);
+}
+
+.flight-module--busy .flight-module__status {
+  color: var(--accent-orange);
+}
+
+.flight-module--off {
+  opacity: 0.6;
+}
+
+.flight-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 0 14px;
+  color: var(--text-secondary);
+  font-size: var(--font-size-tiny);
+  letter-spacing: 0.08em;
+  line-height: 1.45;
+}

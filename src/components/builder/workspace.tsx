@@ -18,7 +18,7 @@ import { useEngine } from "#/lib/engine/use-engine";
 import { CopyFitString } from "#/components/fit/copy-fit-string";
 import type { BuilderStart } from "#/lib/site/loaders";
 import { AffinityPanel } from "./affinity-panel";
-import { autosave, bootDraft, browserStorage, clearDraft, draftSlot } from "./draft-storage";
+import { autosave, bootDraft, browserStorage, clearDraft, draftSlot, writeTestFlight } from "./draft-storage";
 import { SetBonusList } from "#/components/grid/module-special";
 import { setSummaries, type SetSummary } from "#/components/grid/specials";
 import { GridModPanel, REVERT, type GridModChoice, type GridTool } from "./grid-mod-panel";
@@ -381,6 +381,18 @@ export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog;
             title="FIT"
             aside={
               <>
+                <button
+                  type="button"
+                  className="btn btn--quiet btn--small"
+                  title="Fly this fit, unsaved changes included, in a new tab"
+                  onClick={() => {
+                    // The new tab reads the hand-off from this browser's storage (/fly with no fit id).
+                    writeTestFlight(browserStorage(), { fit, title: state.meta.title });
+                    window.open("/fly", "_blank");
+                  }}
+                >
+                  TEST FLIGHT
+                </button>
                 {gridConsumables.length > 0 && (
                   <button type="button" className={`btn btn--quiet btn--small ${modifying ? "btn--on" : ""}`} onClick={toggleModifying} aria-pressed={modifying}>
                     {modifying ? "DONE MODIFYING" : "MODIFY GRID"}

@@ -363,6 +363,11 @@ export function FitPageView({ data, viewer }: { data: Ready; viewer: PageViewer 
               <Link className="btn btn--quiet" href={fromHref}>
                 COPY FIT TO BUILDER
               </Link>
+              {isOpenFit(fit.fit) && (
+                <Link className="btn btn--quiet" href={`/fly?fit=${encodeURIComponent(fit.id)}`}>
+                  TEST FLIGHT
+                </Link>
+              )}
               <ComparePicker fitId={fit.id} signedIn={viewer.authEnabled && viewer.userId !== null} />
               {viewer.userId === fit.authorUserId && fit.status !== "hidden" && (
                 <Link className="btn" href={`/fits/${encodeURIComponent(fit.id)}/edit`}>

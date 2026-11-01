@@ -1,0 +1,2685 @@
+{
+ "note": "BELTANE: 4 turrets",
+ "build": "6429a7a5c2656bfcd6e4841df2947c8824d38020",
+ "hullName": "BELTANE",
+ "fit": {
+  "ammo": [
+   {
+    "ammoType": "HighExplosive",
+    "moduleIndex": 8
+   },
+   {
+    "ammoType": "HighExplosive",
+    "moduleIndex": 9
+   },
+   {
+    "ammoType": "HighExplosive",
+    "moduleIndex": 10
+   },
+   {
+    "ammoType": "HighExplosive",
+    "moduleIndex": 11
+   }
+  ],
+  "hull": {
+   "def": "1391896267509910204",
+   "roll": {
+    "ports": [],
+    "rarity": "Normal",
+    "quality": "Standard",
+    "regalia": null,
+    "artifact": null,
+    "ascended": null,
+    "heretical": null,
+    "modifiers": [],
+    "isMirrored": false,
+    "scaledStat": null,
+    "harmonicSet": null,
+    "isHarmonized": false,
+    "isIdentified": true,
+    "moduleTypeOverride": null
+   },
+   "patina": 0
+  },
+  "modules": [
+   {
+    "col": 6,
+    "row": 9,
+    "item": {
+     "def": "1317024737515752369",
+     "roll": {
+      "ports": [],
+      "rarity": "Normal",
+      "quality": "Standard",
+      "regalia": null,
+      "artifact": null,
+      "ascended": null,
+      "heretical": null,
+      "modifiers": [],
+      "isMirrored": false,
+      "scaledStat": null,
+      "harmonicSet": null,
+      "isHarmonized": false,
+      "isIdentified": true,
+      "moduleTypeOverride": null
+     },
+     "patina": 0
+    },
+    "rotation": 0
+   },
+   {
+    "col": 8,
+    "row": 9,
+    "item": {
+     "def": "1317024737515752369",
+     "roll": {
+      "ports": [],
+      "rarity": "Normal",
+      "quality": "Standard",
+      "regalia": null,
+      "artifact": null,
+      "ascended": null,
+      "heretical": null,
+      "modifiers": [],
+      "isMirrored": false,
+      "scaledStat": null,
+      "harmonicSet": null,
+      "isHarmonized": false,
+      "isIdentified": true,
+      "moduleTypeOverride": null
+     },
+     "patina": 0
+    },
+    "rotation": 0
+   },
+   {
+    "col": 9,
+    "row": 10,
+    "item": {
+     "def": "1304467395283315534",
+     "roll": {
+      "ports": [],
+      "rarity": "Normal",
+      "quality": "Standard",
+      "regalia": null,
+      "artifact": null,
+      "ascended": null,
+      "heretical": null,
+      "modifiers": [],
+      "isMirrored": false,
+      "scaledStat": null,
+      "harmonicSet": null,
+      "isHarmonized": false,
+      "isIdentified": true,
+      "moduleTypeOverride": null
+     },
+     "patina": 0
+    },
+    "rotation": 0
+   },
+   {
+    "col": 5,
+    "row": 10,
+    "item": {
+     "def": "1359807187802933645",
+     "roll": {
+      "ports": [],
+      "rarity": "Normal",
+      "quality": "Standard",
+      "regalia": null,
+      "artifact": null,
+      "ascended": null,
+      "heretical": null,
+      "modifiers": [],
+      "isMirrored": false,
+      "scaledStat": null,
+      "harmonicSet": null,
+      "isHarmonized": false,
+      "isIdentified": true,
+      "moduleTypeOverride": null
+     },
+     "patina": 0
+    },
+    "rotation": 0
+   },
+   {
+    "col": 7,
+    "row": 7,
+    "item": {
+     "def": "1286365226397674847",
+     "roll": {
+      "ports": [],
+      "rarity": "Normal",
+      "quality": "Standard",
+      "regalia": null,
+      "artifact": null,
+      "ascended": null,
+      "heretical": null,
+      "modifiers": [],
+      "isMirrored": false,
+      "scaledStat": null,
+      "harmonicSet": null,
+      "isHarmonized": false,
+      "isIdentified": true,
+      "moduleTypeOverride": null
+     },
+     "patina": 0
+    },
+    "rotation": 0
+   },
+   {
+    "col": 6,
+    "row": 7,
+    "item": {
+     "def": "1344887922138946638",
+     "roll": {
+      "ports": [],
+      "rarity": "Normal",
+      "quality": "Standard",
+      "regalia": null,
+      "artifact": null,
+      "ascended": null,
+      "heretical": null,
+      "modifiers": [],
+      "isMirrored": false,
+      "scaledStat": null,
+      "harmonicSet": null,
+      "isHarmonized": false,
+      "isIdentified": true,
+      "moduleTypeOverride": null
+     },
+     "patina": 0
+    },
+    "rotation": 0
+   },
+   {
+    "col": 8,
+    "row": 5,
+    "item": {
+     "def": "1344887922138946638",
+     "roll": {
+      "ports": [],
+      "rarity": "Normal",
+      "quality": "Standard",
+      "regalia": null,
+      "artifact": null,
+      "ascended": null,
+      "heretical": null,
+      "modifiers": [],
+      "isMirrored": false,
+      "scaledStat": null,
+      "harmonicSet": null,
+      "isHarmonized": false,
+      "isIdentified": true,
+      "moduleTypeOverride": null
+     },
+     "patina": 0
+    },
+    "rotation": 1
+   },
+   {
+    "col": 5,
+    "row": 5,
+    "item": {
+     "def": "1446822886517115963",
+     "roll": {
+      "ports": [],
+      "rarity": "Normal",
+      "quality": "Standard",
+      "regalia": null,
+      "artifact": null,
+      "ascended": null,
+      "heretical": null,
+      "modifiers": [],
+      "isMirrored": false,
+      "scaledStat": null,
+      "harmonicSet": null,
+      "isHarmonized": false,
+      "isIdentified": true,
+      "moduleTypeOverride": null
+     },
+     "patina": 0
+    },
+    "rotation": 1
+   },
+   {
+    "col": 5,
+    "row": 4,
+    "item": {
+     "def": "1375724185855771237",
+     "roll": {
+      "ports": [],
+      "rarity": "Normal",
+      "quality": "Standard",
+      "regalia": null,
+      "artifact": null,
+      "ascended": null,
+      "heretical": null,
+      "modifiers": [],
+      "isMirrored": false,
+      "scaledStat": null,
+      "harmonicSet": null,
+      "isHarmonized": false,
+      "isIdentified": true,
+      "moduleTypeOverride": null
+     },
+     "patina": 0
+    },
+    "rotation": 1
+   },
+   {
+    "col": 5,
+    "row": 6,
+    "item": {
+     "def": "1375724185855771237",
+     "roll": {
+      "ports": [],
+      "rarity": "Normal",
+      "quality": "Standard",
+      "regalia": null,
+      "artifact": null,
+      "ascended": null,
+      "heretical": null,
+      "modifiers": [],
+      "isMirrored": false,
+      "scaledStat": null,
+      "harmonicSet": null,
+      "isHarmonized": false,
+      "isIdentified": true,
+      "moduleTypeOverride": null
+     },
+     "patina": 0
+    },
+    "rotation": 1
+   },
+   {
+    "col": 8,
+    "row": 6,
+    "item": {
+     "def": "1375724185855771237",
+     "roll": {
+      "ports": [],
+      "rarity": "Normal",
+      "quality": "Standard",
+      "regalia": null,
+      "artifact": null,
+      "ascended": null,
+      "heretical": null,
+      "modifiers": [],
+      "isMirrored": false,
+      "scaledStat": null,
+      "harmonicSet": null,
+      "isHarmonized": false,
+      "isIdentified": true,
+      "moduleTypeOverride": null
+     },
+     "patina": 0
+    },
+    "rotation": 1
+   },
+   {
+    "col": 8,
+    "row": 4,
+    "item": {
+     "def": "1375724185855771237",
+     "roll": {
+      "ports": [],
+      "rarity": "Normal",
+      "quality": "Standard",
+      "regalia": null,
+      "artifact": null,
+      "ascended": null,
+      "heretical": null,
+      "modifiers": [],
+      "isMirrored": false,
+      "scaledStat": null,
+      "harmonicSet": null,
+      "isHarmonized": false,
+      "isIdentified": true,
+      "moduleTypeOverride": null
+     },
+     "patina": 0
+    },
+    "rotation": 1
+   },
+   {
+    "col": 8,
+    "row": 7,
+    "item": {
+     "def": "1344887922138946638",
+     "roll": {
+      "ports": [],
+      "rarity": "Normal",
+      "quality": "Standard",
+      "regalia": null,
+      "artifact": null,
+      "ascended": null,
+      "heretical": null,
+      "modifiers": [],
+      "isMirrored": false,
+      "scaledStat": null,
+      "harmonicSet": null,
+      "isHarmonized": false,
+      "isIdentified": true,
+      "moduleTypeOverride": null
+     },
+     "patina": 0
+    },
+    "rotation": 0
+   }
+  ],
+  "version": 1,
+  "progression": {
+   "affinityXp": 108305,
+   "affinityType": "None",
+   "allocatedPoints": [
+    0,
+    0,
+    0,
+    0,
+    15,
+    0,
+    5,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    10
+   ],
+   "thresholdSelections": [
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    1,
+    255,
+    255,
+    0,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    255,
+    0
+   ]
+  },
+  "slotOverrides": []
+ },
+ "evaluation": {
+  "buildSha": "6429a7a5c2656bfcd6e4841df2947c8824d38020",
+  "valid": true,
+  "issues": [],
+  "conduits": [],
+  "regaliaSets": [],
+  "stats": [
+   {
+    "stat": "Mass",
+    "stage": "Fitted",
+    "operation": "Multiply",
+    "total": 0.0342864990234375,
+    "sources": [
+     {
+      "kind": "Module",
+      "asset": "1317024737515752369",
+      "affinityType": "None",
+      "raw": 0.0500030517578125,
+      "ratio": 1,
+      "effective": 0.0500030517578125,
+      "isStackingExempt": false
+     },
+     {
+      "kind": "Module",
+      "asset": "1317024737515752369",
+      "affinityType": "None",
+      "raw": 0.0500030517578125,
+      "ratio": 0.9579925537109375,
+      "effective": 0.0478973388671875,
+      "isStackingExempt": false
+     },
+     {
+      "kind": "Module",
+      "asset": "1304467395283315534",
+      "affinityType": "None",
+      "raw": -0.05999755859375,
+      "ratio": 1,
+      "effective": -0.05999755859375,
+      "isStackingExempt": false
+     }
+    ]
+   },
+   {
+    "stat": "Thrust",
+    "stage": "Fitted",
+    "operation": "Multiply",
+    "total": 0.785614013671875,
+    "sources": [
+     {
+      "kind": "Module",
+      "asset": "1317024737515752369",
+      "affinityType": "None",
+      "raw": 0.2599945068359375,
+      "ratio": 1,
+      "effective": 0.2599945068359375,
+      "isStackingExempt": false
+     },
+     {
+      "kind": "Module",
+      "asset": "1317024737515752369",
+      "affinityType": "None",
+      "raw": 0.2599945068359375,
+      "ratio": 0.9579925537109375,
+      "effective": 0.2490692138671875,
+      "isStackingExempt": false
+     },
+     {
+      "kind": "Module",
+      "asset": "1359807187802933645",
+      "affinityType": "None",
+      "raw": 0.160003662109375,
+      "ratio": 0.84100341796875,
+      "effective": 0.1345672607421875,
+      "isStackingExempt": false
+     }
+    ]
+   },
+   {
+    "stat": "MaxSpeed",
+    "stage": "Fitted",
+    "operation": "Multiply",
+    "total": 0.4566802978515625,
+    "sources": [
+     {
+      "kind": "Module",
+      "asset": "1317024737515752369",
+      "affinityType": "None",
+      "raw": 0.1399993896484375,
+      "ratio": 1,
+      "effective": 0.1399993896484375,
+      "isStackingExempt": false
+     },
+     {
+      "kind": "Module",
+      "asset": "1317024737515752369",
+      "affinityType": "None",
+      "raw": 0.1399993896484375,
+      "ratio": 0.9579925537109375,
+      "effective": 0.134124755859375,
+      "isStackingExempt": false
+     },
+     {
+      "kind": "Module",
+      "asset": "1304467395283315534",
+      "affinityType": "None",
+      "raw": 0.07000732421875,
+      "ratio": 0.677001953125,
+      "effective": 0.047393798828125,
+      "isStackingExempt": false
+     },
+     {
+      "kind": "Module",
+      "asset": "1359807187802933645",
+      "affinityType": "None",
+      "raw": 0.089996337890625,
+      "ratio": 0.84100341796875,
+      "effective": 0.07568359375,
+      "isStackingExempt": false
+     }
+    ]
+   },
+   {
+    "stat": "SignatureRadius",
+    "stage": "Fitted",
+    "operation": "Multiply",
+    "total": 0.1465606689453125,
+    "sources": [
+     {
+      "kind": "Module",
+      "asset": "1344887922138946638",
+      "affinityType": "None",
+      "raw": 0.0500030517578125,
+      "ratio": 1,
+      "effective": 0.0500030517578125,
+      "isStackingExempt": false
+     },
+     {
+      "kind": "Module",
+      "asset": "1344887922138946638",
+      "affinityType": "None",
+      "raw": 0.0500030517578125,
+      "ratio": 0.9579925537109375,
+      "effective": 0.0478973388671875,
+      "isStackingExempt": false
+     },
+     {
+      "kind": "Module",
+      "asset": "1344887922138946638",
+      "affinityType": "None",
+      "raw": 0.0500030517578125,
+      "ratio": 0.84100341796875,
+      "effective": 0.04205322265625,
+      "isStackingExempt": false
+     }
+    ]
+   },
+   {
+    "stat": "TurretDamage",
+    "stage": "Fitted",
+    "operation": "Multiply",
+    "total": 0.1465606689453125,
+    "sources": [
+     {
+      "kind": "Module",
+      "asset": "1344887922138946638",
+      "affinityType": "None",
+      "raw": 0.0500030517578125,
+      "ratio": 1,
+      "effective": 0.0500030517578125,
+      "isStackingExempt": false
+     },
+     {
+      "kind": "Module",
+      "asset": "1344887922138946638",
+      "affinityType": "None",
+      "raw": 0.0500030517578125,
+      "ratio": 0.9579925537109375,
+      "effective": 0.0478973388671875,
+      "isStackingExempt": false
+     },
+     {
+      "kind": "Module",
+      "asset": "1344887922138946638",
+      "affinityType": "None",
+      "raw": 0.0500030517578125,
+      "ratio": 0.84100341796875,
+      "effective": 0.04205322265625,
+      "isStackingExempt": false
+     }
+    ]
+   },
+   {
+    "stat": "HeatDissipationRate",
+    "stage": "Fitted",
+    "operation": "Multiply",
+    "total": -0.0399932861328125,
+    "sources": [
+     {
+      "kind": "Module",
+      "asset": "1359807187802933645",
+      "affinityType": "None",
+      "raw": -0.0399932861328125,
+      "ratio": 1,
+      "effective": -0.0399932861328125,
+      "isStackingExempt": false
+     }
+    ]
+   },
+   {
+    "stat": "MaxHeat",
+    "stage": "Fitted",
+    "operation": "Multiply",
+    "total": -0.07000732421875,
+    "sources": [
+     {
+      "kind": "Module",
+      "asset": "1304467395283315534",
+      "affinityType": "None",
+      "raw": -0.07000732421875,
+      "ratio": 1,
+      "effective": -0.07000732421875,
+      "isStackingExempt": false
+     }
+    ]
+   },
+   {
+    "stat": "TurretCritChance",
+    "stage": "Fitted",
+    "operation": "Multiply",
+    "total": 0.5178375244140625,
+    "sources": [
+     {
+      "kind": "Module",
+      "asset": "1344887922138946638",
+      "affinityType": "None",
+      "raw": 0.160003662109375,
+      "ratio": 1,
+      "effective": 0.160003662109375,
+      "isStackingExempt": false
+     },
+     {
+      "kind": "Module",
+      "asset": "1344887922138946638",
+      "affinityType": "None",
+      "raw": 0.160003662109375,
+      "ratio": 0.9579925537109375,
+      "effective": 0.153289794921875,
+      "isStackingExempt": false
+     },
+     {
+      "kind": "Module",
+      "asset": "1344887922138946638",
+      "affinityType": "None",
+      "raw": 0.160003662109375,
+      "ratio": 0.84100341796875,
+      "effective": 0.1345672607421875,
+      "isStackingExempt": false
+     }
+    ]
+   },
+   {
+    "stat": "Mass",
+    "stage": "Affinity",
+    "operation": "Multiply",
+    "total": -0.04998779296875,
+    "sources": [
+     {
+      "kind": "AffinityClass",
+      "asset": null,
+      "affinityType": "Propulsion",
+      "raw": -0.04998779296875,
+      "ratio": 1,
+      "effective": -0.04998779296875,
+      "isStackingExempt": true
+     }
+    ]
+   },
+   {
+    "stat": "TurretDamage",
+    "stage": "Affinity",
+    "operation": "Multiply",
+    "total": 0.17999267578125,
+    "sources": [
+     {
+      "kind": "AffinityClass",
+      "asset": null,
+      "affinityType": "Turret",
+      "raw": 0.17999267578125,
+      "ratio": 1,
+      "effective": 0.17999267578125,
+      "isStackingExempt": true
+     }
+    ]
+   },
+   {
+    "stat": "TurretCycleDuration",
+    "stage": "Affinity",
+    "operation": "Multiply",
+    "total": -0.029998779296875,
+    "sources": [
+     {
+      "kind": "AffinityClass",
+      "asset": null,
+      "affinityType": "Turret",
+      "raw": -0.029998779296875,
+      "ratio": 1,
+      "effective": -0.029998779296875,
+      "isStackingExempt": true
+     }
+    ]
+   },
+   {
+    "stat": "TurretReloadTime",
+    "stage": "Affinity",
+    "operation": "Multiply",
+    "total": -0.166656494140625,
+    "sources": [
+     {
+      "kind": "AffinitySpecialization",
+      "asset": null,
+      "affinityType": "Turret",
+      "raw": -0.166656494140625,
+      "ratio": 1,
+      "effective": -0.166656494140625,
+      "isStackingExempt": true
+     }
+    ]
+   }
+  ],
+  "rating": 9374,
+  "sections": [
+   {
+    "id": "defense",
+    "label": "DEFENSE",
+    "rows": [
+     {
+      "id": "effective-health",
+      "label": "EFFECTIVE HEALTH",
+      "primary": {
+       "text": "2,900",
+       "unit": "HP",
+       "number": 2899.6648
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "EFFECTIVE HEALTH",
+       "text": "COMBINED SURVIVABILITY OF ARMOR AND HULL, WEIGHTED BY RESISTANCE.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "max-armor",
+      "label": "MAX ARMOR",
+      "primary": {
+       "text": "1,750",
+       "unit": "HP",
+       "number": 1750
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "MAX ARMOR",
+       "text": "TOTAL ARMOR HIT POINTS WHEN FULLY REPAIRED. ARMOR ABSORBS DAMAGE BEFORE HULL HP IS TOUCHED.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "max-hull",
+      "label": "MAX HULL",
+      "primary": {
+       "text": "400",
+       "unit": "HP",
+       "number": 400
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "MAX HULL",
+       "text": "STRUCTURAL INTEGRITY OF THE SHIP. WHEN HULL REACHES ZERO, THE SHIP IS DESTROYED.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "armor-repair",
+      "label": "ARMOR REPAIR",
+      "primary": {
+       "text": "450",
+       "unit": "/S",
+       "number": 450
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "ARMOR REPAIR",
+       "text": "RATE AT WHICH ARMOR IS RESTORED PER SECOND DURING COMBAT.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "sustain",
+      "label": "SUSTAIN",
+      "primary": {
+       "text": "450",
+       "unit": "/S",
+       "number": 450
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "SUSTAIN",
+       "text": "COMBINED DEFENSIVE RECOVERY PER SECOND FROM ARMOR REPAIR AND BARRIER REGENERATION.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "armor-resist-kinetic",
+      "label": "KINETIC RESIST",
+      "primary": {
+       "text": "24",
+       "unit": "%",
+       "number": 24.00055
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "KINETIC RESIST",
+       "text": "PERCENT OF INCOMING KINETIC DAMAGE PREVENTED BY ARMOR.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "armor-resist-explosive",
+      "label": "EXPLOSIVE RESIST",
+      "primary": {
+       "text": "20",
+       "unit": "%",
+       "number": 19.999695
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "EXPLOSIVE RESIST",
+       "text": "PERCENT OF INCOMING EXPLOSIVE DAMAGE PREVENTED BY ARMOR.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "armor-resist-acid",
+      "label": "ACID RESIST",
+      "primary": {
+       "text": "40",
+       "unit": "%",
+       "number": 39.99939
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "ACID RESIST",
+       "text": "PERCENT OF INCOMING ACID DAMAGE PREVENTED BY ARMOR.",
+       "statLabel": null,
+       "statValue": null
+      }
+     }
+    ]
+   },
+   {
+    "id": "offense",
+    "label": "OFFENSE",
+    "rows": [
+     {
+      "id": "damage-per-second",
+      "label": "DPS",
+      "primary": {
+       "text": "160.5",
+       "unit": "",
+       "number": 160.48004
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "DPS",
+       "text": "DAMAGE PER SECOND FROM ALL FITTED WEAPONS AND DRONES, KEPT UP THROUGH RELOADS. BURST IS THE RATE WHILE EVERY MAGAZINE LASTS.",
+       "statLabel": "BURST DPS",
+       "statValue": "215.2"
+      }
+     },
+     {
+      "id": "turret-dps",
+      "label": "TURRET DPS",
+      "primary": {
+       "text": "160.5",
+       "unit": "",
+       "number": 160.48004
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "TURRET DPS",
+       "text": "DAMAGE PER SECOND FROM ALL FITTED TURRETS. A BATTERY FIRES UNTIL ITS MAGAZINE IS EMPTY, THEN RELOADS IT IN FULL. BURST IS THE RATE WHILE THE MAGAZINE LASTS.",
+       "statLabel": "BURST DPS",
+       "statValue": "215.2"
+      }
+     },
+     {
+      "id": "volley-damage",
+      "label": "VOLLEY DAMAGE",
+      "primary": {
+       "text": "263",
+       "unit": "",
+       "number": 263.01086
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "VOLLEY DAMAGE",
+       "text": "DAMAGE DEALT IN A SINGLE FIRING CYCLE ACROSS ALL TURRETS.",
+       "statLabel": null,
+       "statValue": null
+      }
+     }
+    ]
+   },
+   {
+    "id": "reactor",
+    "label": "REACTOR",
+    "rows": [
+     {
+      "id": "time-to-scram",
+      "label": "TIME TO SCRAM",
+      "primary": {
+       "text": "00:17",
+       "unit": "",
+       "number": 17.307571
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "TIME TO SCRAM",
+       "text": "HOW LONG UNTIL THE REACTOR OVERHEATS AND SHUTS DOWN UNDER FULL LOAD. STABLE MEANS DISSIPATION EXCEEDS GENERATION.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "max-heat",
+      "label": "MAX HEAT CAPACITY",
+      "primary": {
+       "text": "418",
+       "unit": "GJ",
+       "number": 418.4967
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "MAX HEAT CAPACITY",
+       "text": "TOTAL HEAT THE REACTOR CAN ABSORB BEFORE TRIGGERING A SCRAM. HIGHER CAPACITY GIVES MORE TIME UNDER HEAVY LOAD.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "heat-dissipation",
+      "label": "HEAT DISSIPATION",
+      "primary": {
+       "text": "4.3",
+       "unit": "/S",
+       "number": 4.320038
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "HEAT DISSIPATION",
+       "text": "HEAT VENTED PER SECOND. IF THIS EXCEEDS HEAT GENERATION, THE REACTOR IS THERMALLY STABLE.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "heat-generation",
+      "label": "HEAT GENERATION",
+      "primary": {
+       "text": "28.5",
+       "unit": "/S",
+       "number": 28.5
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "HEAT GENERATION",
+       "text": "HEAT PRODUCED PER SECOND BY FITTED MODULES WHEN ACTIVE. IT MUST STAY BELOW HEAT DISSIPATION TO AVOID EVENTUAL SCRAM.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "net-heat",
+      "label": "NET HEAT",
+      "primary": {
+       "text": "24.2",
+       "unit": "/S",
+       "number": 24.179962
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "NET HEAT",
+       "text": "HEAT GENERATED PER SECOND AFTER DISSIPATION UNDER FULL FITTED LOAD.",
+       "statLabel": null,
+       "statValue": null
+      }
+     }
+    ]
+   },
+   {
+    "id": "agility",
+    "label": "AGILITY",
+    "rows": [
+     {
+      "id": "mass",
+      "label": "MASS",
+      "primary": {
+       "text": "4",
+       "unit": "T",
+       "number": 3.9721222
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "MASS",
+       "text": "TOTAL MASS OF HULL PLUS FITTED MODULES. HIGHER MASS REDUCES ACCELERATION AND TURN RATE FOR THE SAME THRUST AND TORQUE.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "thrust",
+      "label": "THRUST",
+      "primary": {
+       "text": "250",
+       "unit": "N",
+       "number": 249.98596
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "THRUST",
+       "text": "FORWARD FORCE PRODUCED BY PROPULSION MODULES. COMBINED WITH MASS TO DETERMINE ACCELERATION.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "acceleration",
+      "label": "ACCELERATION",
+      "primary": {
+       "text": "148.6",
+       "unit": "M/S²",
+       "number": 148.6296
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "ACCELERATION",
+       "text": "HOW QUICKLY THE SHIP REACHES MAX VELOCITY. DERIVED FROM THRUST DIVIDED BY MASS.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "turn-acceleration",
+      "label": "TURN ACCELERATION",
+      "primary": {
+       "text": "69.2",
+       "unit": "°/S²",
+       "number": 69.234726
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "TURN ACCELERATION",
+       "text": "HOW QUICKLY STEERING CHANGES THE SHIP'S TURN RATE.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "turn-rate",
+      "label": "TURN RATE",
+      "primary": {
+       "text": "28.8",
+       "unit": "°/S",
+       "number": 28.848099
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "TURN RATE",
+       "text": "THE AUTHORED STEERING ANGULAR-SPEED CAP. COLLISION IMPULSES ARE NOT CLAMPED TO IT.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "max-speed",
+      "label": "MAX VELOCITY",
+      "primary": {
+       "text": "467.9",
+       "unit": "M/S",
+       "number": 467.85953
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "MAX VELOCITY",
+       "text": "TOP SPEED THE SHIP CAN REACH UNDER NORMAL PROPULSION.",
+       "statLabel": null,
+       "statValue": null
+      }
+     }
+    ]
+   },
+   {
+    "id": "targeting",
+    "label": "TARGETING",
+    "rows": [
+     {
+      "id": "sensor-range",
+      "label": "SENSOR RANGE",
+      "primary": {
+       "text": "4.01",
+       "unit": "KM",
+       "number": 4.0147753
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "SENSOR RANGE",
+       "text": "MAXIMUM DISTANCE AT WHICH A CONTACT WITH CLEAR LINE OF SIGHT IS IDENTIFIED AND CAN BE TARGETED.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "signature-radius",
+      "label": "SIGNATURE RADIUS",
+      "primary": {
+       "text": "1,433",
+       "unit": "M",
+       "number": 1433.2008
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "SIGNATURE RADIUS",
+       "text": "YOUR SHIP'S TARGETING PROFILE. LARGER SIGNATURES ARE EASIER FOR HOSTILE TURRETS TO TRACK.",
+       "statLabel": null,
+       "statValue": null
+      }
+     }
+    ]
+   },
+   {
+    "id": "utility",
+    "label": "UTILITY",
+    "rows": [
+     {
+      "id": "battery-hardpoints",
+      "label": "BATTERY HARDPOINTS",
+      "primary": {
+       "text": "4",
+       "unit": "",
+       "number": 4
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "BATTERY HARDPOINTS",
+       "text": "NUMBER OF TURRET SLOTS AVAILABLE ON THIS HULL.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "subsystem-hardpoints",
+      "label": "SUBSYSTEM HARDPOINTS",
+      "primary": {
+       "text": "2",
+       "unit": "",
+       "number": 2
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "SUBSYSTEM HARDPOINTS",
+       "text": "NUMBER OF SUBSYSTEM MODULE SLOTS AVAILABLE ON THIS HULL.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "propulsion-hardpoints",
+      "label": "PROPULSION HARDPOINTS",
+      "primary": {
+       "text": "4",
+       "unit": "",
+       "number": 4
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "PROPULSION HARDPOINTS",
+       "text": "NUMBER OF PROPULSION MODULE SLOTS AVAILABLE ON THIS HULL.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "core-slots",
+      "label": "CORE SLOTS",
+      "primary": {
+       "text": "19",
+       "unit": "",
+       "number": 19
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "CORE SLOTS",
+       "text": "NUMBER OF CORE MODULE SLOTS AVAILABLE ON THIS HULL.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "safety-hold-slots",
+      "label": "SAFETY HOLD SLOTS",
+      "primary": {
+       "text": "4",
+       "unit": "",
+       "number": 4
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "SAFETY HOLD SLOTS",
+       "text": "NUMBER OF CARGO SLOTS PROTECTED FROM LOSS ON DESTRUCTION.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "salvage-luck",
+      "label": "SALVAGE LUCK",
+      "primary": {
+       "text": "0",
+       "unit": "%",
+       "number": 0
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "SALVAGE LUCK",
+       "text": "MULTIPLIER AFFECTING THE QUALITY AND QUANTITY OF SALVAGE FROM WRECKS.",
+       "statLabel": null,
+       "statValue": null
+      }
+     }
+    ]
+   }
+  ],
+  "modifierGroups": [
+   {
+    "category": "Offense",
+    "label": "OFFENSE",
+    "rows": [
+     {
+      "stat": "TurretCritChance",
+      "label": "TURRET CRIT CHANCE",
+      "operation": "Multiply",
+      "total": 0.5178375,
+      "sources": [
+       {
+        "kind": "Module",
+        "asset": "1344887922138946638",
+        "affinityType": "None",
+        "raw": 0.16000366,
+        "ratio": 1,
+        "effective": 0.16000366,
+        "isStackingExempt": false,
+        "parts": []
+       },
+       {
+        "kind": "Module",
+        "asset": "1344887922138946638",
+        "affinityType": "None",
+        "raw": 0.16000366,
+        "ratio": 0.95799255,
+        "effective": 0.1532898,
+        "isStackingExempt": false,
+        "parts": []
+       },
+       {
+        "kind": "Module",
+        "asset": "1344887922138946638",
+        "affinityType": "None",
+        "raw": 0.16000366,
+        "ratio": 0.8410034,
+        "effective": 0.13456726,
+        "isStackingExempt": false,
+        "parts": []
+       }
+      ]
+     },
+     {
+      "stat": "TurretDamage",
+      "label": "TURRET DAMAGE",
+      "operation": "Multiply",
+      "total": 0.35293317,
+      "sources": [
+       {
+        "kind": "AffinityClass",
+        "asset": null,
+        "affinityType": "Turret",
+        "raw": 0.17999268,
+        "ratio": 1,
+        "effective": 0.17999268,
+        "isStackingExempt": true,
+        "parts": []
+       },
+       {
+        "kind": "Module",
+        "asset": "1344887922138946638",
+        "affinityType": "None",
+        "raw": 0.05000305,
+        "ratio": 1,
+        "effective": 0.05000305,
+        "isStackingExempt": false,
+        "parts": []
+       },
+       {
+        "kind": "Module",
+        "asset": "1344887922138946638",
+        "affinityType": "None",
+        "raw": 0.05000305,
+        "ratio": 0.95799255,
+        "effective": 0.04789734,
+        "isStackingExempt": false,
+        "parts": []
+       },
+       {
+        "kind": "Module",
+        "asset": "1344887922138946638",
+        "affinityType": "None",
+        "raw": 0.05000305,
+        "ratio": 0.8410034,
+        "effective": 0.042053223,
+        "isStackingExempt": false,
+        "parts": []
+       }
+      ]
+     },
+     {
+      "stat": "TurretReloadTime",
+      "label": "TURRET RELOAD TIME",
+      "operation": "Multiply",
+      "total": -0.1666565,
+      "sources": [
+       {
+        "kind": "AffinitySpecialization",
+        "asset": null,
+        "affinityType": "Turret",
+        "raw": -0.1666565,
+        "ratio": 1,
+        "effective": -0.1666565,
+        "isStackingExempt": true,
+        "parts": []
+       }
+      ]
+     },
+     {
+      "stat": "TurretCycleDuration",
+      "label": "FIRE RATE",
+      "operation": "Multiply",
+      "total": -0.02999878,
+      "sources": [
+       {
+        "kind": "AffinityClass",
+        "asset": null,
+        "affinityType": "Turret",
+        "raw": -0.02999878,
+        "ratio": 1,
+        "effective": -0.02999878,
+        "isStackingExempt": true,
+        "parts": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "category": "Reactor",
+    "label": "REACTOR",
+    "rows": [
+     {
+      "stat": "MaxHeat",
+      "label": "MAX HEAT CAPACITY",
+      "operation": "Multiply",
+      "total": -0.070007324,
+      "sources": [
+       {
+        "kind": "Module",
+        "asset": "1304467395283315534",
+        "affinityType": "None",
+        "raw": -0.070007324,
+        "ratio": 1,
+        "effective": -0.070007324,
+        "isStackingExempt": false,
+        "parts": []
+       }
+      ]
+     },
+     {
+      "stat": "HeatDissipationRate",
+      "label": "HEAT DISSIPATION",
+      "operation": "Multiply",
+      "total": -0.039993286,
+      "sources": [
+       {
+        "kind": "Module",
+        "asset": "1359807187802933645",
+        "affinityType": "None",
+        "raw": -0.039993286,
+        "ratio": 1,
+        "effective": -0.039993286,
+        "isStackingExempt": false,
+        "parts": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "category": "Agility",
+    "label": "AGILITY",
+    "rows": [
+     {
+      "stat": "Thrust",
+      "label": "THRUST",
+      "operation": "Multiply",
+      "total": 0.785614,
+      "sources": [
+       {
+        "kind": "Module",
+        "asset": "1317024737515752369",
+        "affinityType": "None",
+        "raw": 0.2599945,
+        "ratio": 1,
+        "effective": 0.2599945,
+        "isStackingExempt": false,
+        "parts": []
+       },
+       {
+        "kind": "Module",
+        "asset": "1317024737515752369",
+        "affinityType": "None",
+        "raw": 0.2599945,
+        "ratio": 0.95799255,
+        "effective": 0.24906921,
+        "isStackingExempt": false,
+        "parts": []
+       },
+       {
+        "kind": "Module",
+        "asset": "1359807187802933645",
+        "affinityType": "None",
+        "raw": 0.16000366,
+        "ratio": 0.8410034,
+        "effective": 0.13456726,
+        "isStackingExempt": false,
+        "parts": []
+       }
+      ]
+     },
+     {
+      "stat": "MaxSpeed",
+      "label": "MAX VELOCITY",
+      "operation": "Multiply",
+      "total": 0.4566803,
+      "sources": [
+       {
+        "kind": "Module",
+        "asset": "1317024737515752369",
+        "affinityType": "None",
+        "raw": 0.13999939,
+        "ratio": 1,
+        "effective": 0.13999939,
+        "isStackingExempt": false,
+        "parts": []
+       },
+       {
+        "kind": "Module",
+        "asset": "1317024737515752369",
+        "affinityType": "None",
+        "raw": 0.13999939,
+        "ratio": 0.95799255,
+        "effective": 0.13412476,
+        "isStackingExempt": false,
+        "parts": []
+       },
+       {
+        "kind": "Module",
+        "asset": "1359807187802933645",
+        "affinityType": "None",
+        "raw": 0.08999634,
+        "ratio": 0.8410034,
+        "effective": 0.075683594,
+        "isStackingExempt": false,
+        "parts": []
+       },
+       {
+        "kind": "Module",
+        "asset": "1304467395283315534",
+        "affinityType": "None",
+        "raw": 0.070007324,
+        "ratio": 0.67700195,
+        "effective": 0.0473938,
+        "isStackingExempt": false,
+        "parts": []
+       }
+      ]
+     },
+     {
+      "stat": "Mass",
+      "label": "MASS",
+      "operation": "Multiply",
+      "total": -0.017415226,
+      "sources": [
+       {
+        "kind": "Module",
+        "asset": "1304467395283315534",
+        "affinityType": "None",
+        "raw": -0.05999756,
+        "ratio": 1,
+        "effective": -0.05999756,
+        "isStackingExempt": false,
+        "parts": []
+       },
+       {
+        "kind": "Module",
+        "asset": "1317024737515752369",
+        "affinityType": "None",
+        "raw": 0.05000305,
+        "ratio": 1,
+        "effective": 0.05000305,
+        "isStackingExempt": false,
+        "parts": []
+       },
+       {
+        "kind": "AffinityClass",
+        "asset": null,
+        "affinityType": "Propulsion",
+        "raw": -0.049987793,
+        "ratio": 1,
+        "effective": -0.049987793,
+        "isStackingExempt": true,
+        "parts": []
+       },
+       {
+        "kind": "Module",
+        "asset": "1317024737515752369",
+        "affinityType": "None",
+        "raw": 0.05000305,
+        "ratio": 0.95799255,
+        "effective": 0.04789734,
+        "isStackingExempt": false,
+        "parts": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "category": "Targeting",
+    "label": "TARGETING",
+    "rows": [
+     {
+      "stat": "SignatureRadius",
+      "label": "SIGNATURE RADIUS",
+      "operation": "Multiply",
+      "total": 0.14656067,
+      "sources": [
+       {
+        "kind": "Module",
+        "asset": "1344887922138946638",
+        "affinityType": "None",
+        "raw": 0.05000305,
+        "ratio": 1,
+        "effective": 0.05000305,
+        "isStackingExempt": false,
+        "parts": []
+       },
+       {
+        "kind": "Module",
+        "asset": "1344887922138946638",
+        "affinityType": "None",
+        "raw": 0.05000305,
+        "ratio": 0.95799255,
+        "effective": 0.04789734,
+        "isStackingExempt": false,
+        "parts": []
+       },
+       {
+        "kind": "Module",
+        "asset": "1344887922138946638",
+        "affinityType": "None",
+        "raw": 0.05000305,
+        "ratio": 0.8410034,
+        "effective": 0.042053223,
+        "isStackingExempt": false,
+        "parts": []
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "facts": [
+  [
+   {
+    "label": "MASS",
+    "value": "+5%",
+    "unit": null,
+    "tone": "Negative",
+    "id": "Mass",
+    "number": 5.000305
+   },
+   {
+    "label": "THRUST",
+    "value": "+26%",
+    "unit": null,
+    "tone": "Positive",
+    "id": "Thrust",
+    "number": 25.99945
+   },
+   {
+    "label": "MAX VELOCITY",
+    "value": "+14%",
+    "unit": null,
+    "tone": "Positive",
+    "id": "MaxSpeed",
+    "number": 13.999939
+   }
+  ],
+  [
+   {
+    "label": "MASS",
+    "value": "+5%",
+    "unit": null,
+    "tone": "Negative",
+    "id": "Mass",
+    "number": 5.000305
+   },
+   {
+    "label": "THRUST",
+    "value": "+26%",
+    "unit": null,
+    "tone": "Positive",
+    "id": "Thrust",
+    "number": 25.99945
+   },
+   {
+    "label": "MAX VELOCITY",
+    "value": "+14%",
+    "unit": null,
+    "tone": "Positive",
+    "id": "MaxSpeed",
+    "number": 13.999939
+   }
+  ],
+  [
+   {
+    "label": "MAX HEAT CAPACITY",
+    "value": "-7%",
+    "unit": null,
+    "tone": "Negative",
+    "id": "MaxHeatCapacity",
+    "number": -7.0007324
+   },
+   {
+    "label": "MASS",
+    "value": "-6%",
+    "unit": null,
+    "tone": "Positive",
+    "id": "Mass",
+    "number": -5.999756
+   },
+   {
+    "label": "MAX VELOCITY",
+    "value": "+7%",
+    "unit": null,
+    "tone": "Positive",
+    "id": "MaxSpeed",
+    "number": 7.0007324
+   }
+  ],
+  [
+   {
+    "label": "HEAT DISSIPATION",
+    "value": "-4%",
+    "unit": null,
+    "tone": "Negative",
+    "id": "HeatDissipation",
+    "number": -3.9993286
+   },
+   {
+    "label": "THRUST",
+    "value": "+16%",
+    "unit": null,
+    "tone": "Positive",
+    "id": "Thrust",
+    "number": 16.000366
+   },
+   {
+    "label": "MAX VELOCITY",
+    "value": "+9%",
+    "unit": null,
+    "tone": "Positive",
+    "id": "MaxSpeed",
+    "number": 8.999634
+   }
+  ],
+  [
+   {
+    "label": "HEAT GENERATION",
+    "value": "6",
+    "unit": "GJ/S",
+    "tone": "Neutral",
+    "id": "HeatGeneration",
+    "number": 6
+   },
+   {
+    "label": "CYCLE DURATION",
+    "value": "4",
+    "unit": "S",
+    "tone": "Neutral",
+    "id": "CycleDuration",
+    "number": 4
+   },
+   {
+    "label": "DEACTIVATION COOLDOWN",
+    "value": "16",
+    "unit": "S",
+    "tone": "Neutral",
+    "id": "DeactivationCooldown",
+    "number": 16
+   },
+   {
+    "label": "MAX VELOCITY",
+    "value": "-50%",
+    "unit": null,
+    "tone": "Negative",
+    "id": "MaxSpeed",
+    "number": -50
+   },
+   {
+    "label": "MAX RANGE",
+    "value": "3.3",
+    "unit": "KM",
+    "tone": "Neutral",
+    "id": "MaxRange",
+    "number": 3.3062856
+   },
+   {
+    "label": "STATUS",
+    "value": "SCRAMBLED",
+    "unit": null,
+    "tone": "Neutral",
+    "id": null,
+    "number": null
+   },
+   {
+    "label": "BOOST",
+    "value": "DISABLED",
+    "unit": null,
+    "tone": "Neutral",
+    "id": "EwarBoostControl",
+    "number": null
+   }
+  ],
+  [
+   {
+    "label": "TURRET CRIT CHANCE",
+    "value": "+16%",
+    "unit": null,
+    "tone": "Positive",
+    "id": "TurretCritChance",
+    "number": 16.000366
+   },
+   {
+    "label": "TURRET DAMAGE",
+    "value": "+5%",
+    "unit": null,
+    "tone": "Positive",
+    "id": "TurretDamageMultiplier",
+    "number": 5.000305
+   },
+   {
+    "label": "SIGNATURE RADIUS",
+    "value": "+5%",
+    "unit": null,
+    "tone": "Negative",
+    "id": "SignatureRadius",
+    "number": 5.000305
+   }
+  ],
+  [
+   {
+    "label": "TURRET CRIT CHANCE",
+    "value": "+16%",
+    "unit": null,
+    "tone": "Positive",
+    "id": "TurretCritChance",
+    "number": 16.000366
+   },
+   {
+    "label": "TURRET DAMAGE",
+    "value": "+5%",
+    "unit": null,
+    "tone": "Positive",
+    "id": "TurretDamageMultiplier",
+    "number": 5.000305
+   },
+   {
+    "label": "SIGNATURE RADIUS",
+    "value": "+5%",
+    "unit": null,
+    "tone": "Negative",
+    "id": "SignatureRadius",
+    "number": 5.000305
+   }
+  ],
+  [
+   {
+    "label": "ARMOR REPAIR",
+    "value": "225",
+    "unit": "HP",
+    "tone": "Neutral",
+    "id": "RepairAmount",
+    "number": 225
+   },
+   {
+    "label": "CHARGE CAPACITY",
+    "value": "16",
+    "unit": null,
+    "tone": "Neutral",
+    "id": "ChargeCapacity",
+    "number": 16
+   },
+   {
+    "label": "HEAT GENERATION",
+    "value": "20",
+    "unit": "GJ/S",
+    "tone": "Neutral",
+    "id": "HeatGeneration",
+    "number": 20
+   },
+   {
+    "label": "CYCLE DURATION",
+    "value": "0.5",
+    "unit": "S",
+    "tone": "Neutral",
+    "id": "CycleDuration",
+    "number": 0.5
+   },
+   {
+    "label": "DEACTIVATION COOLDOWN",
+    "value": "1.5",
+    "unit": "S",
+    "tone": "Neutral",
+    "id": "DeactivationCooldown",
+    "number": 1.5
+   }
+  ],
+  [
+   {
+    "label": "DAMAGE PER VOLLEY",
+    "value": "48.6",
+    "unit": "HP",
+    "tone": "Neutral",
+    "id": "TurretVolleyDamage",
+    "number": 48.600082
+   },
+   {
+    "label": "TRACKING SPEED",
+    "value": "22.9",
+    "unit": "°/S",
+    "tone": "Neutral",
+    "id": "TurretTrackingSpeed",
+    "number": 22.917953
+   },
+   {
+    "label": "OPTIMAL RANGE",
+    "value": "886",
+    "unit": "M",
+    "tone": "Neutral",
+    "id": "TurretOptimalRange",
+    "number": 885.6122
+   },
+   {
+    "label": "MAX RANGE",
+    "value": "2",
+    "unit": "KM",
+    "tone": "Neutral",
+    "id": "TurretMaxRange",
+    "number": 1.9754926
+   },
+   {
+    "label": "CRITICAL CHANCE",
+    "value": "5",
+    "unit": "%",
+    "tone": "Neutral",
+    "id": "TurretCritChance",
+    "number": 5.000305
+   },
+   {
+    "label": "BLAST RADIUS",
+    "value": "40",
+    "unit": "M",
+    "tone": "Neutral",
+    "id": "TurretBlastRadius",
+    "number": 40.000008
+   },
+   {
+    "label": "BLAST DAMAGE",
+    "value": "17",
+    "unit": "HP",
+    "tone": "Neutral",
+    "id": "TurretBlastDamage",
+    "number": 17.01033
+   },
+   {
+    "label": "IDLE RECHARGE",
+    "value": "0.5",
+    "unit": "S",
+    "tone": "Neutral",
+    "id": "TurretReloadRateIdle",
+    "number": 0.5
+   },
+   {
+    "label": "MAGAZINE SIZE",
+    "value": "8",
+    "unit": null,
+    "tone": "Neutral",
+    "id": "TurretMagazineSize",
+    "number": 8
+   },
+   {
+    "label": "FIRE RATE",
+    "value": "1.3",
+    "unit": "S",
+    "tone": "Neutral",
+    "id": "CycleDuration",
+    "number": 1.2599945
+   }
+  ],
+  [
+   {
+    "label": "DAMAGE PER VOLLEY",
+    "value": "48.6",
+    "unit": "HP",
+    "tone": "Neutral",
+    "id": "TurretVolleyDamage",
+    "number": 48.600082
+   },
+   {
+    "label": "TRACKING SPEED",
+    "value": "22.9",
+    "unit": "°/S",
+    "tone": "Neutral",
+    "id": "TurretTrackingSpeed",
+    "number": 22.917953
+   },
+   {
+    "label": "OPTIMAL RANGE",
+    "value": "886",
+    "unit": "M",
+    "tone": "Neutral",
+    "id": "TurretOptimalRange",
+    "number": 885.6122
+   },
+   {
+    "label": "MAX RANGE",
+    "value": "2",
+    "unit": "KM",
+    "tone": "Neutral",
+    "id": "TurretMaxRange",
+    "number": 1.9754926
+   },
+   {
+    "label": "CRITICAL CHANCE",
+    "value": "5",
+    "unit": "%",
+    "tone": "Neutral",
+    "id": "TurretCritChance",
+    "number": 5.000305
+   },
+   {
+    "label": "BLAST RADIUS",
+    "value": "40",
+    "unit": "M",
+    "tone": "Neutral",
+    "id": "TurretBlastRadius",
+    "number": 40.000008
+   },
+   {
+    "label": "BLAST DAMAGE",
+    "value": "17",
+    "unit": "HP",
+    "tone": "Neutral",
+    "id": "TurretBlastDamage",
+    "number": 17.01033
+   },
+   {
+    "label": "IDLE RECHARGE",
+    "value": "0.5",
+    "unit": "S",
+    "tone": "Neutral",
+    "id": "TurretReloadRateIdle",
+    "number": 0.5
+   },
+   {
+    "label": "MAGAZINE SIZE",
+    "value": "8",
+    "unit": null,
+    "tone": "Neutral",
+    "id": "TurretMagazineSize",
+    "number": 8
+   },
+   {
+    "label": "FIRE RATE",
+    "value": "1.3",
+    "unit": "S",
+    "tone": "Neutral",
+    "id": "CycleDuration",
+    "number": 1.2599945
+   }
+  ],
+  [
+   {
+    "label": "DAMAGE PER VOLLEY",
+    "value": "48.6",
+    "unit": "HP",
+    "tone": "Neutral",
+    "id": "TurretVolleyDamage",
+    "number": 48.600082
+   },
+   {
+    "label": "TRACKING SPEED",
+    "value": "22.9",
+    "unit": "°/S",
+    "tone": "Neutral",
+    "id": "TurretTrackingSpeed",
+    "number": 22.917953
+   },
+   {
+    "label": "OPTIMAL RANGE",
+    "value": "886",
+    "unit": "M",
+    "tone": "Neutral",
+    "id": "TurretOptimalRange",
+    "number": 885.6122
+   },
+   {
+    "label": "MAX RANGE",
+    "value": "2",
+    "unit": "KM",
+    "tone": "Neutral",
+    "id": "TurretMaxRange",
+    "number": 1.9754926
+   },
+   {
+    "label": "CRITICAL CHANCE",
+    "value": "5",
+    "unit": "%",
+    "tone": "Neutral",
+    "id": "TurretCritChance",
+    "number": 5.000305
+   },
+   {
+    "label": "BLAST RADIUS",
+    "value": "40",
+    "unit": "M",
+    "tone": "Neutral",
+    "id": "TurretBlastRadius",
+    "number": 40.000008
+   },
+   {
+    "label": "BLAST DAMAGE",
+    "value": "17",
+    "unit": "HP",
+    "tone": "Neutral",
+    "id": "TurretBlastDamage",
+    "number": 17.01033
+   },
+   {
+    "label": "IDLE RECHARGE",
+    "value": "0.5",
+    "unit": "S",
+    "tone": "Neutral",
+    "id": "TurretReloadRateIdle",
+    "number": 0.5
+   },
+   {
+    "label": "MAGAZINE SIZE",
+    "value": "8",
+    "unit": null,
+    "tone": "Neutral",
+    "id": "TurretMagazineSize",
+    "number": 8
+   },
+   {
+    "label": "FIRE RATE",
+    "value": "1.3",
+    "unit": "S",
+    "tone": "Neutral",
+    "id": "CycleDuration",
+    "number": 1.2599945
+   }
+  ],
+  [
+   {
+    "label": "DAMAGE PER VOLLEY",
+    "value": "48.6",
+    "unit": "HP",
+    "tone": "Neutral",
+    "id": "TurretVolleyDamage",
+    "number": 48.600082
+   },
+   {
+    "label": "TRACKING SPEED",
+    "value": "22.9",
+    "unit": "°/S",
+    "tone": "Neutral",
+    "id": "TurretTrackingSpeed",
+    "number": 22.917953
+   },
+   {
+    "label": "OPTIMAL RANGE",
+    "value": "886",
+    "unit": "M",
+    "tone": "Neutral",
+    "id": "TurretOptimalRange",
+    "number": 885.6122
+   },
+   {
+    "label": "MAX RANGE",
+    "value": "2",
+    "unit": "KM",
+    "tone": "Neutral",
+    "id": "TurretMaxRange",
+    "number": 1.9754926
+   },
+   {
+    "label": "CRITICAL CHANCE",
+    "value": "5",
+    "unit": "%",
+    "tone": "Neutral",
+    "id": "TurretCritChance",
+    "number": 5.000305
+   },
+   {
+    "label": "BLAST RADIUS",
+    "value": "40",
+    "unit": "M",
+    "tone": "Neutral",
+    "id": "TurretBlastRadius",
+    "number": 40.000008
+   },
+   {
+    "label": "BLAST DAMAGE",
+    "value": "17",
+    "unit": "HP",
+    "tone": "Neutral",
+    "id": "TurretBlastDamage",
+    "number": 17.01033
+   },
+   {
+    "label": "IDLE RECHARGE",
+    "value": "0.5",
+    "unit": "S",
+    "tone": "Neutral",
+    "id": "TurretReloadRateIdle",
+    "number": 0.5
+   },
+   {
+    "label": "MAGAZINE SIZE",
+    "value": "8",
+    "unit": null,
+    "tone": "Neutral",
+    "id": "TurretMagazineSize",
+    "number": 8
+   },
+   {
+    "label": "FIRE RATE",
+    "value": "1.3",
+    "unit": "S",
+    "tone": "Neutral",
+    "id": "CycleDuration",
+    "number": 1.2599945
+   }
+  ],
+  [
+   {
+    "label": "TURRET CRIT CHANCE",
+    "value": "+16%",
+    "unit": null,
+    "tone": "Positive",
+    "id": "TurretCritChance",
+    "number": 16.000366
+   },
+   {
+    "label": "TURRET DAMAGE",
+    "value": "+5%",
+    "unit": null,
+    "tone": "Positive",
+    "id": "TurretDamageMultiplier",
+    "number": 5.000305
+   },
+   {
+    "label": "SIGNATURE RADIUS",
+    "value": "+5%",
+    "unit": null,
+    "tone": "Negative",
+    "id": "SignatureRadius",
+    "number": 5.000305
+   }
+  ]
+ ],
+ "items": [
+  {
+   "def": "1286365226397674847",
+   "name": "THRUST SCRAMBLER",
+   "description": "SLOWS THE TARGET AND DISABLES ITS BOOST.",
+   "facts": [
+    {
+     "label": "HEAT GENERATION",
+     "value": "6",
+     "unit": "GJ/S",
+     "tone": "Neutral",
+     "id": "HeatGeneration",
+     "number": 6
+    },
+    {
+     "label": "CYCLE DURATION",
+     "value": "4",
+     "unit": "S",
+     "tone": "Neutral",
+     "id": "CycleDuration",
+     "number": 4
+    },
+    {
+     "label": "DEACTIVATION COOLDOWN",
+     "value": "16",
+     "unit": "S",
+     "tone": "Neutral",
+     "id": "DeactivationCooldown",
+     "number": 16
+    },
+    {
+     "label": "MAX VELOCITY",
+     "value": "-50%",
+     "unit": null,
+     "tone": "Negative",
+     "id": "MaxSpeed",
+     "number": -50
+    },
+    {
+     "label": "MAX RANGE",
+     "value": "3.3",
+     "unit": "KM",
+     "tone": "Neutral",
+     "id": "MaxRange",
+     "number": 3.3062856
+    },
+    {
+     "label": "STATUS",
+     "value": "SCRAMBLED",
+     "unit": null,
+     "tone": "Neutral",
+     "id": null,
+     "number": null
+    },
+    {
+     "label": "BOOST",
+     "value": "DISABLED",
+     "unit": null,
+     "tone": "Neutral",
+     "id": "EwarBoostControl",
+     "number": null
+    }
+   ],
+   "category": "Module",
+   "slotType": "Subsystem",
+   "slotSize": "ONExTHREE",
+   "moduleType": "ECM",
+   "targeting": "SelectedEnemy",
+   "autoActivateOnOverheat": false,
+   "ability": null,
+   "payloads": []
+  },
+  {
+   "def": "1304467395283315534",
+   "name": "LIGHTFRAME THRUSTERS",
+   "description": null,
+   "facts": [
+    {
+     "label": "MAX HEAT CAPACITY",
+     "value": "-7%",
+     "unit": null,
+     "tone": "Negative",
+     "id": "MaxHeatCapacity",
+     "number": -7.0007324
+    },
+    {
+     "label": "MASS",
+     "value": "-6%",
+     "unit": null,
+     "tone": "Positive",
+     "id": "Mass",
+     "number": -5.999756
+    },
+    {
+     "label": "MAX VELOCITY",
+     "value": "+7%",
+     "unit": null,
+     "tone": "Positive",
+     "id": "MaxSpeed",
+     "number": 7.0007324
+    }
+   ],
+   "category": "Module",
+   "slotType": "Propulsion",
+   "slotSize": "ONExTWO",
+   "moduleType": "Propulsion",
+   "targeting": "CasterAnchored",
+   "autoActivateOnOverheat": false,
+   "ability": null,
+   "payloads": []
+  },
+  {
+   "def": "1317024737515752369",
+   "name": "IMPULSE NACELLE",
+   "description": null,
+   "facts": [
+    {
+     "label": "MASS",
+     "value": "+5%",
+     "unit": null,
+     "tone": "Negative",
+     "id": "Mass",
+     "number": 5.000305
+    },
+    {
+     "label": "THRUST",
+     "value": "+26%",
+     "unit": null,
+     "tone": "Positive",
+     "id": "Thrust",
+     "number": 25.99945
+    },
+    {
+     "label": "MAX VELOCITY",
+     "value": "+14%",
+     "unit": null,
+     "tone": "Positive",
+     "id": "MaxSpeed",
+     "number": 13.999939
+    }
+   ],
+   "category": "Module",
+   "slotType": "Propulsion",
+   "slotSize": "ONExTHREE",
+   "moduleType": "Propulsion",
+   "targeting": "CasterAnchored",
+   "autoActivateOnOverheat": false,
+   "ability": null,
+   "payloads": []
+  },
+  {
+   "def": "1344887922138946638",
+   "name": "SHOT OPTIMIZER",
+   "description": null,
+   "facts": [
+    {
+     "label": "TURRET CRIT CHANCE",
+     "value": "+16%",
+     "unit": null,
+     "tone": "Positive",
+     "id": "TurretCritChance",
+     "number": 16.000366
+    },
+    {
+     "label": "TURRET DAMAGE",
+     "value": "+5%",
+     "unit": null,
+     "tone": "Positive",
+     "id": "TurretDamageMultiplier",
+     "number": 5.000305
+    },
+    {
+     "label": "SIGNATURE RADIUS",
+     "value": "+5%",
+     "unit": null,
+     "tone": "Negative",
+     "id": "SignatureRadius",
+     "number": 5.000305
+    }
+   ],
+   "category": "Module",
+   "slotType": "Core",
+   "slotSize": "ONExTWO",
+   "moduleType": "Turret",
+   "targeting": "CasterAnchored",
+   "autoActivateOnOverheat": false,
+   "ability": null,
+   "payloads": []
+  },
+  {
+   "def": "1359807187802933645",
+   "name": "PLASMA BURNERS",
+   "description": null,
+   "facts": [
+    {
+     "label": "HEAT DISSIPATION",
+     "value": "-4%",
+     "unit": null,
+     "tone": "Negative",
+     "id": "HeatDissipation",
+     "number": -3.9993286
+    },
+    {
+     "label": "THRUST",
+     "value": "+16%",
+     "unit": null,
+     "tone": "Positive",
+     "id": "Thrust",
+     "number": 16.000366
+    },
+    {
+     "label": "MAX VELOCITY",
+     "value": "+9%",
+     "unit": null,
+     "tone": "Positive",
+     "id": "MaxSpeed",
+     "number": 8.999634
+    }
+   ],
+   "category": "Module",
+   "slotType": "Propulsion",
+   "slotSize": "ONExTWO",
+   "moduleType": "Propulsion",
+   "targeting": "CasterAnchored",
+   "autoActivateOnOverheat": false,
+   "ability": null,
+   "payloads": []
+  },
+  {
+   "def": "1375724185855771237",
+   "name": "FLAK CANNON",
+   "description": "RELEASES A SHIP-CENTERED BLAST THAT DESTROYS NEARBY ENEMY MISSILES, DAMAGES SHIPS, AND DAMAGES AND BRIEFLY DISABLES ENEMY DRONES.",
+   "facts": [
+    {
+     "label": "DAMAGE PER VOLLEY",
+     "value": "48.6",
+     "unit": "HP",
+     "tone": "Neutral",
+     "id": "TurretVolleyDamage",
+     "number": 48.600082
+    },
+    {
+     "label": "TRACKING SPEED",
+     "value": "22.9",
+     "unit": "°/S",
+     "tone": "Neutral",
+     "id": "TurretTrackingSpeed",
+     "number": 22.917953
+    },
+    {
+     "label": "OPTIMAL RANGE",
+     "value": "886",
+     "unit": "M",
+     "tone": "Neutral",
+     "id": "TurretOptimalRange",
+     "number": 885.6122
+    },
+    {
+     "label": "MAX RANGE",
+     "value": "2",
+     "unit": "KM",
+     "tone": "Neutral",
+     "id": "TurretMaxRange",
+     "number": 1.9754926
+    },
+    {
+     "label": "CRITICAL CHANCE",
+     "value": "5",
+     "unit": "%",
+     "tone": "Neutral",
+     "id": "TurretCritChance",
+     "number": 5.000305
+    },
+    {
+     "label": "BLAST RADIUS",
+     "value": "40",
+     "unit": "M",
+     "tone": "Neutral",
+     "id": "TurretBlastRadius",
+     "number": 40.000008
+    },
+    {
+     "label": "BLAST DAMAGE",
+     "value": "17",
+     "unit": "HP",
+     "tone": "Neutral",
+     "id": "TurretBlastDamage",
+     "number": 17.01033
+    },
+    {
+     "label": "IDLE RECHARGE",
+     "value": "0.5",
+     "unit": "S",
+     "tone": "Neutral",
+     "id": "TurretReloadRateIdle",
+     "number": 0.5
+    },
+    {
+     "label": "MAGAZINE SIZE",
+     "value": "8",
+     "unit": null,
+     "tone": "Neutral",
+     "id": "TurretMagazineSize",
+     "number": 8
+    },
+    {
+     "label": "FIRE RATE",
+     "value": "1.3",
+     "unit": "S",
+     "tone": "Neutral",
+     "id": "CycleDuration",
+     "number": 1.2599945
+    }
+   ],
+   "category": "Module",
+   "slotType": "Battery",
+   "slotSize": "ONExTWO",
+   "moduleType": "Turret",
+   "targeting": "SelectedEnemy",
+   "autoActivateOnOverheat": false,
+   "ability": {
+    "name": "SHOCKBURST",
+    "description": "RELEASES A SHIP-CENTERED BLAST THAT DESTROYS NEARBY ENEMY MISSILES, DAMAGES SHIPS, AND DAMAGES AND BRIEFLY DISABLES ENEMY DRONES."
+   },
+   "payloads": [
+    "HighExplosive",
+    "Anion"
+   ]
+  },
+  {
+   "def": "1446822886517115963",
+   "name": "PATCH REPAIRER",
+   "description": "CONSUMES A REPAIR CHARGE TO RESTORE ARMOR.",
+   "facts": [
+    {
+     "label": "ARMOR REPAIR",
+     "value": "225",
+     "unit": "HP",
+     "tone": "Neutral",
+     "id": "RepairAmount",
+     "number": 225
+    },
+    {
+     "label": "CHARGE CAPACITY",
+     "value": "16",
+     "unit": null,
+     "tone": "Neutral",
+     "id": "ChargeCapacity",
+     "number": 16
+    },
+    {
+     "label": "HEAT GENERATION",
+     "value": "20",
+     "unit": "GJ/S",
+     "tone": "Neutral",
+     "id": "HeatGeneration",
+     "number": 20
+    },
+    {
+     "label": "CYCLE DURATION",
+     "value": "0.5",
+     "unit": "S",
+     "tone": "Neutral",
+     "id": "CycleDuration",
+     "number": 0.5
+    },
+    {
+     "label": "DEACTIVATION COOLDOWN",
+     "value": "1.5",
+     "unit": "S",
+     "tone": "Neutral",
+     "id": "DeactivationCooldown",
+     "number": 1.5
+    }
+   ],
+   "category": "Module",
+   "slotType": "Subsystem",
+   "slotSize": "ONExTWO",
+   "moduleType": "Armor",
+   "targeting": "CasterAnchored",
+   "autoActivateOnOverheat": false,
+   "ability": null,
+   "payloads": []
+  }
+ ]
+}

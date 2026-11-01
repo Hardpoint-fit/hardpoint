@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { FIXTURES } from "../../lib/engine/stub-engine.mjs";
-import { DRAFT_VERSION, autosave, bootDraft, clearDraft, draftKey, draftSlot, readDraft, writeDraft } from "./draft-storage.ts";
+import { DRAFT_VERSION, autosave, bootDraft, clearDraft, draftKey, draftSlot, readDraft, readTestFlight, writeDraft, writeTestFlight } from "./draft-storage.ts";
 
 function memoryStorage() {
   const data = new Map();
@@ -87,4 +87,17 @@ test("an edit's draft is restored only over the saved version it was made on", (
 test("every recorded engine fit is editable", async () => {
   const { isEditableFit } = await import("../../lib/engine/open-fit.ts");
   for (const fit of [FIXTURES.fit, FIXTURES.fitShowcase, FIXTURES.fitRemovedItem, FIXTURES.imported.fit]) assert.equal(isEditableFit(fit), true);
+});
+
+test("the test flight hand-off round-trips the fit and title, and an unreadable one reads as none", () => {
+  const storage = memoryStorage();
+  assert.equal(readTestFlight(storage), null);
+  assert.equal(writeTestFlight(storage, { fit: FIXTURES.fit, title: "Brawler" }), true);
+  assert.deepEqual(readTestFlight(storage), { fit: FIXTURES.fit, title: "Brawler" });
+  storage.setItem(`citadel-fits:test-flight:v${DRAFT_VERSION}`, "{not json");
+  assert.equal(readTestFlight(storage), null);
+  storage.setItem(`citadel-fits:test-flight:v${DRAFT_VERSION}`, JSON.stringify({ fit: { hull: 1 }, title: "x" }));
+  assert.equal(readTestFlight(storage), null);
+  assert.equal(readTestFlight(null), null);
+  assert.equal(writeTestFlight(null, { fit: FIXTURES.fit, title: "" }), false);
 });

@@ -24,10 +24,22 @@ Nothing here needs the monorepo, except re-syncing the files the site copies fro
 | `/` | Browse. Filters and sort live in the URL (`hull`, `class`, `role`, `tag`, `current=1`, `sort`, `cursor`). |
 | `/fits/[id]` | A fit: the read-only grid, stats with their breakdowns, description, tags, votes, the fit string, comments. `opengraph-image` is its share card. |
 | `/u/[userId]` | An author's published fits (and their drafts, to them). |
+| `/fly` | Test flight: fly a fit top-down against a stationary dummy. `?fit=<id>` flies a fit the viewer can see; with no id it flies what the builder's TEST FLIGHT button handed over in this browser. Kept out of search results. |
 | `/admin/reports` | Open reports with hide and resolve. A 404 for anyone but a moderator; a moderator whose role has expired gets a RE-VERIFY TO MODERATE link and no data. |
 | `/admin/pilots` | Pilots, searched by name or user id: ban state, BAN (a reason, a confirm step, optionally hiding all their fits and comments) and UNBAN. Same access as `/admin/reports`. |
 
 Pages read through `src/lib/site/loaders.ts` and write through the server actions in `src/app/actions.ts` (work in `src/lib/site/actions-core.ts`). With the API down they render the stored verdicts under a banner; without a database they show an unavailable state. The grid is `src/components/grid/` (see its `geometry.ts` and `model.ts`); `scale.ts` owns its cell size, from the game's 48px up to 88px as its panel allows.
+
+## Test flight
+
+`/fly` flies a fit in a top-down arena (no pitch) against a stationary test dummy: turning, thrust and drift, the lock, turrets with tracking, range, magazines and crits, guided weapons, mines, drones, ECM, armor repairers, barriers and the reactor's heat, unstable state and scram. Open it from the TEST FLIGHT button in the builder (the fit as it is, unsaved changes included, handed over through localStorage under `citadel-fits:test-flight:v1`) or on a fit page.
+
+- `src/lib/sim/` is the simulation, pure and deterministic (fixed 60 Hz steps, seeded hit and crit rolls). `ship-model.ts` builds the ship from the engine's spec rows, the fit's stat changes and each module's rolled facts (POST `/v1/items/facts`), combined the way the engine's own volley, burst, sustained DPS and time-to-scram rows show it does. `world.ts` steps everything; `flight.ts` and `turrets.ts` hold the motion and hit rules.
+- `src/lib/sim/assumptions.ts` holds every rule the game doesn't publish (flight feel, the hit-chance curve, falloff past optimal, the crit multiplier, the unstable and scram thresholds), each with its value and the sentence the page shows under HOW THIS IS SIMULATED. Change a guess there and nowhere else.
+- The page's AGAINST THE ENGINE panel puts the model's DPS, burst DPS and time to scram beside the engine's rows for the fit being flown. `src/lib/sim/sim.test.mjs` checks the same on recorded fits (`src/lib/sim/__fixtures__`, re-recorded with `node scripts/record-sim-fixtures.mjs <API URL>`), and that a flight held steady deals the engine's DPS and scrams when the engine says it would.
+- `src/components/sim/` draws it: `arena.tsx` (canvas, loop, keys), `draw.ts` (one frame), `hud-state.ts` (the panels' numbers) and `sprites.ts` (top-down hull art in `public/sim/`, nose up; a hull without art is drawn as a chevron).
+
+Module abilities (RAPIDFIRE, SURGE) and damage taken are not simulated yet; the page says so.
 
 ## Design tokens and font
 
