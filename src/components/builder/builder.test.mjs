@@ -89,7 +89,7 @@ test("the workspace opens on the hull picker, and on a fit draws the grid, palet
   assert.equal(picker.match(/class="item-icon" src="https?:\/\/[^"\/]+\/v1\/art\/[0-9a-f]{32}\.[0-9a-f]{16}\.webp"/g)?.length, FIXTURES.catalog.hulls.length, "every hull card shows its art");
 
   const html = render({ ...NEW, fit: FIXTURES.fit }, { enabled: false, signedIn: false });
-  for (const text of ["ITEMS", "SCARAB fitting grid", "AFFINITY", "INSPECTOR", "HULL SPECS", "FIT DETAILS", "EXPORT FIT STRING", "CHECKING"]) assert.ok(html.includes(text), text);
+  for (const text of ["ITEMS", "SCARAB fitting grid", "ATLAS", "INSPECTOR", "HULL SPECS", "FIT DETAILS", "EXPORT FIT STRING", "CHECKING"]) assert.ok(html.includes(text), text);
   assert.equal(html.split('data-module="').length - 1, FIXTURES.fit.modules.length);
   // Icons: one per palette entry, and one inside each module's footprint on the grid.
   const palette = html.slice(html.indexOf('aria-label="Items"'), html.indexOf("</ul>", html.indexOf('aria-label="Items"')));
@@ -110,11 +110,22 @@ test("the workspace opens on the hull picker, and on a fit draws the grid, palet
   assert.doesNotMatch(editing, />PUBLISH</);
 });
 
+test("a fit from before the Atlas opens converted, says so, and can be saved at once", async () => {
+  const html = render({ ...NEW, fitId: ids.showcase, status: "draft", fit: FIXTURES.fitLegacy }, { enabled: true, signedIn: true });
+  assert.match(html, /MADE BEFORE THE ATLAS\. ITS AFFINITY POINTS ARE GONE AND 1 ROLL WAS ADJUSTED TO THE CURRENT GAME\./);
+  assert.match(html, /UNSAVED CHANGES/);
+  assert.match(html, /ATLAS[\s\S]*0\/\d+ POINTS/);
+  const { rows } = await db.query("SELECT fit FROM fits WHERE id = $1", [ids.draft]);
+  await db.query("UPDATE fits SET fit = $2 WHERE id = $1", [ids.draft, JSON.stringify(FIXTURES.fitLegacy)]);
+  assert.deepEqual((await loadBuilder(ready(), { fitId: ids.draft }, viewer(ALICE))).start.fit, FIXTURES.fitLegacy, "the server passes it on as stored");
+  await db.query("UPDATE fits SET fit = $2 WHERE id = $1", [ids.draft, JSON.stringify(rows[0].fit)]);
+});
+
 /** Picks a hull, places a turret by the drag path and evaluates the result with the stub engine. */
 async function buildAFit() {
   let state = reduce(cat, initialState(), { type: "start", hull: SCARAB });
   for (const action of [
-    { type: "pickUp", def: itemNamed(FIXTURES.catalog, "REPAIR PROJECTOR").def },
+    { type: "pickUp", def: itemNamed(FIXTURES.catalog, "REPAIR BEAM").def },
     { type: "hover", cell: { row: 3, col: 6 } },
     { type: "release" },
     { type: "meta", patch: { title: "Repair picket", tags: ["support"] } },

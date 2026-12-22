@@ -1,15 +1,15 @@
 {
- "build": "6429a7a5c2656bfcd6e4841df2947c8824d38020",
+ "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
  "ciphers": [
   {
    "def": "1283267483210613362",
    "name": "DRUX",
    "stat": "DroneOutput",
    "operation": "Multiply",
-   "value": "73400",
-   "pointRating": 350,
+   "value": "72090",
+   "pointRating": 444,
    "art": {
-    "base": "/v1/art/ad6ee91c0cc6948bd85afe5f9cf4148c.2a4065791c5d469b.webp"
+    "base": "/v1/art/4ce74a03b9d3a46e28a9bd13a795006a.25efa144fa1612c4.webp"
    }
   },
   {
@@ -17,10 +17,10 @@
    "name": "SYN",
    "stat": "Thrust",
    "operation": "Multiply",
-   "value": "76022",
-   "pointRating": 150,
+   "value": "72417",
+   "pointRating": 126,
    "art": {
-    "base": "/v1/art/ad6ee91c0cc6948bd85afe5f9cf4148c.2a4065791c5d469b.webp"
+    "base": "/v1/art/cbc6d8ff355e44e15b3c379e6555fe06.2f62dc08df638a26.webp"
    }
   }
  ]

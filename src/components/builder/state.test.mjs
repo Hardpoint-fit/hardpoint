@@ -10,7 +10,7 @@ import { SCARAB, SERAPH, itemNamed, richCatalog } from "./test-catalog.mjs";
 const catalog = richCatalog();
 const cat = indexCatalog(catalog);
 const item = (name) => itemNamed(catalog, name);
-const TURRET = item("REPAIR PROJECTOR").def;
+const TURRET = item("REPAIR BEAM").def;
 const HEATSINK = item("HEATSINK MAGAZINE").def;
 const COOLANT = item("COOLANT RESERVOIR").def;
 const TRACER = item("TRACER ROUNDS").def;
@@ -24,11 +24,11 @@ const withModule = (def, row, col, state = started()) => run(state, { type: "pic
 test("start makes a new fit on the hull with a default roll; reset goes back to the hull picker", () => {
   const state = started();
   assert.equal(state.fit.hull.def, SCARAB);
-  assert.equal(state.fit.version, 1);
+  assert.equal(state.fit.version, 2);
   assert.deepEqual(state.fit.modules, []);
   assert.equal(state.fit.hull.roll.quality, "Standard");
   assert.equal(state.fit.hull.roll.rarity, "Normal");
-  assert.equal(state.fit.progression.affinityXp, 0);
+  assert.equal(state.fit.progression.xp, 0);
   assert.equal(state.revision, 1);
   assert.equal(run(initialState(), { type: "start", hull: "999" }).fit, null, "an unknown hull starts nothing");
   const reset = run(state, { type: "reset" });
@@ -255,25 +255,26 @@ test("ammo is set from the turret's payloads, cleared with null, and refused oth
   assert.equal(run(conduit, { type: "ammo", index: 0, ammoType: "ArmorRepairCharge" }), conduit, "no payloads");
 });
 
-test("affinity: level, points within the limits, and threshold choices that need the points", () => {
-  const affinity = catalog.affinity;
-  const turret = affinity.types.find((type) => type.moduleType === "Turret");
-  let state = run(started(), { type: "level", level: 30 });
-  assert.equal(state.fit.progression.affinityXp, affinity.levelXp[29]);
-  for (let i = 0; i < 20; i++) state = run(state, { type: "allocate", moduleType: "Turret", option: 0, delta: 1 });
-  const slot = 1 * 4 + 0; // ModuleType.Turret = 1, four options per type
-  assert.equal(state.fit.progression.allocatedPoints[slot], affinity.maxPointsPerBonus, "a bonus stops at its cap");
-  const tier = turret.thresholds.find((each) => each.choices.length > 1);
-  const chosen = run(state, { type: "threshold", moduleType: "Turret", tier: tier.tier, choice: 1 });
-  assert.equal(chosen.fit.progression.thresholdSelections[1 * 8 + tier.tier], 1);
-  // Dropping to level 1 takes points back, and the threshold the points no longer reach is cleared.
-  const low = run(chosen, { type: "level", level: 1 });
-  assert.equal(low.fit.progression.allocatedPoints.reduce((a, b) => a + b, 0), 1);
-  assert.equal(low.fit.progression.thresholdSelections[1 * 8 + tier.tier] ?? 255, 255);
-  const back = run(low, { type: "allocate", moduleType: "Turret", option: 0, delta: -1 });
-  assert.deepEqual(back.fit.progression.allocatedPoints, []);
-  const none = run(started(), { type: "threshold", moduleType: "Turret", tier: tier.tier, choice: 0 });
-  assert.deepEqual(none.fit.progression.thresholdSelections, [], "not enough points");
+test("Atlas: a level, a node with the way to it, its choice, an example, and giving nodes back", () => {
+  const { atlas } = catalog;
+  const lower = run(started(), { type: "level", level: 30 });
+  assert.equal(lower.fit.progression.xp, atlas.levelXp[29]);
+  assert.equal(run(lower, { type: "level", level: 30 }), lower, "no change, no new revision");
+  const region = atlas.regions.find((each) => each.moduleType === "Turret");
+  const target = atlas.nodes.find((each) => each.region === "Turret" && each.enabled && each.choices.length > 1);
+  const level60 = run(started(), { type: "level", level: 60 });
+  const taken = run(level60, { type: "atlasTake", id: target.id, picks: { Turret: region.choices[1] } });
+  assert.deepEqual(taken.fit.progression.nodes.at(-1), { id: target.id, choice: region.choices[1] });
+  assert.equal(taken.revision, level60.revision + 1);
+  const chosen = run(taken, { type: "atlasChoose", id: target.id, choice: region.choices[0] });
+  assert.equal(chosen.fit.progression.nodes.at(-1).choice, region.choices[0]);
+  const first = taken.fit.progression.nodes[0].id;
+  assert.deepEqual(run(taken, { type: "atlasReturn", id: first }).fit.progression.nodes, [], "everything after it goes too");
+  const example = run(started(), { type: "atlasExample", id: atlas.examples[0].id });
+  assert.deepEqual(example.fit.progression.nodes, atlas.examples[0].nodes);
+  assert.equal(run(started(), { type: "level", level: 1 }, { type: "atlasTake", id: atlas.examples[0].nodes.at(-1).id, picks: {} }).fit.progression.nodes.length, 0, "not enough points");
+  const stale = run(started(), { type: "load", fit: { ...example.fit, progression: { ...example.fit.progression, atlasRevision: 99 } } });
+  assert.deepEqual(run(stale, { type: "atlasSettle" }).fit.progression, example.fit.progression);
 });
 
 test("meta edits don't count as fit changes", () => {
@@ -297,7 +298,7 @@ const gridOption = (name) => {
 test("modifyCell writes a grid consumable's result into the slot overrides, listed by cell", () => {
   const loaded = run(initialState(), { type: "load", fit: FIXTURES.fit });
   const extender = gridOption("BROKKR SLOT").targets.at(-1).results[0];
-  const converter = gridOption("ANDVARI COIL").targets.find((target) => target.cell !== 0).results[0];
+  const converter = gridOption("EITRI ARC").targets.find((target) => target.cell !== 0).results[0];
   const state = run(loaded, { type: "modifyCell", ...extender }, { type: "modifyCell", ...converter });
   const cells = state.fit.slotOverrides.map((entry) => entry.cell);
   assert.deepEqual(cells, [...cells].sort((a, b) => a - b));
@@ -326,11 +327,12 @@ test("revertCell puts a modified cell back as the hull has it, and leaves an unm
   assert.deepEqual(reverted.fit.slotOverrides, []);
   assert.equal(reverted.revision, loaded.revision + 1);
   assert.equal(run(reverted, { type: "revertCell", cell: 0 }), reverted);
-  const unmodified = gridOption("ANDVARI COIL").targets.find((target) => target.cell !== 0).cell;
+  const unmodified = gridOption("EITRI ARC").targets.find((target) => target.cell !== 0).cell;
+  const layoutType = catalog.hulls.find((hull) => hull.def === FIXTURES.fit.hull.def).slots[unmodified];
   assert.equal(run(loaded, { type: "revertCell", cell: unmodified }), loaded);
   // Setting a cell to its layout type is the same as reverting it.
-  const converted = run(loaded, { type: "modifyCell", cell: unmodified, slotType: "Battery" });
-  assert.deepEqual(run(converted, { type: "modifyCell", cell: unmodified, slotType: "Core" }).fit.slotOverrides, FIXTURES.fit.slotOverrides);
+  const converted = run(loaded, { type: "modifyCell", cell: unmodified, slotType: "Subsystem" });
+  assert.deepEqual(run(converted, { type: "modifyCell", cell: unmodified, slotType: layoutType }).fit.slotOverrides, FIXTURES.fit.slotOverrides);
   assert.deepEqual(run(converted, { type: "revertCell", cell: unmodified }).fit.slotOverrides, FIXTURES.fit.slotOverrides);
 });
 

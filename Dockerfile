@@ -34,7 +34,7 @@ COPY --from=build --chown=app:app /build/src/lib/fits/migrate.mjs /build/src/lib
 # the types itself, so there is no compile step: just the job's own files, which import nothing from Next
 # and use `pg` from the standalone node_modules. Start command: `node src/jobs/reevaluate.ts`.
 COPY --from=build --chown=app:app /build/src/jobs/reevaluate.ts ./src/jobs/
-COPY --from=build --chown=app:app /build/src/lib/engine/client.ts /build/src/lib/engine/catalog-resources.ts /build/src/lib/engine/types.ts ./src/lib/engine/
+COPY --from=build --chown=app:app /build/src/lib/engine/client.ts /build/src/lib/engine/catalog-resources.ts /build/src/lib/engine/types.ts /build/src/lib/engine/legacy-fit.ts /build/src/lib/engine/roll-ranges.ts ./src/lib/engine/
 COPY --from=build --chown=app:app /build/src/lib/fits/pool-db.ts /build/src/lib/fits/queries.ts /build/src/lib/fits/filters.ts /build/src/lib/fits/limits.ts /build/src/lib/fits/service.ts /build/src/lib/fits/notifications.ts ./src/lib/fits/
 # Fails the build if the job's import closure isn't all here (importing runs nothing: main() only runs
 # as the entry point). src/jobs/reevaluate-closure.test.mjs checks the same list from source.

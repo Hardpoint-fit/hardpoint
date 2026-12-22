@@ -1,5 +1,5 @@
 {
- "build": "6429a7a5c2656bfcd6e4841df2947c8824d38020",
+ "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
  "hulls": [
   {
    "def": "1274722114706556685",
@@ -275,26 +275,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "70123",
+         "min": "68485",
+         "max": "71368",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "72089",
+         "min": "69926",
+         "max": "74317",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "69468",
-         "max": "75366",
+         "min": "72876",
+         "max": "77266",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "70778",
-         "max": "79298",
+         "min": "74317",
+         "max": "80216",
          "allowed": true
         }
        ]
@@ -309,26 +309,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "69468",
+         "min": "66846",
+         "max": "68026",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70778",
+         "min": "67436",
+         "max": "69337",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "73400",
+         "min": "68747",
+         "max": "70582",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "70123",
-         "max": "75366",
+         "min": "69337",
+         "max": "71892",
          "allowed": true
         }
        ]
@@ -343,26 +343,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "70123",
+         "min": "66584",
+         "max": "67633",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68812",
-         "max": "72089",
+         "min": "67108",
+         "max": "68747",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "70123",
-         "max": "73400",
+         "min": "68222",
+         "max": "69795",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "76021",
+         "min": "68747",
+         "max": "70844",
          "allowed": true
         }
        ]
@@ -377,26 +377,60 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68157",
+         "min": "66715",
+         "max": "67829",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "68812",
+         "min": "67305",
+         "max": "69009",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "69468",
+         "min": "68419",
+         "max": "70189",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "70778",
+         "min": "69009",
+         "max": "71303",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "ScramDuration",
+       "operation": "Multiply",
+       "pool": "Hull",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "61604",
+         "max": "63570",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "59638",
+         "max": "62587",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "57672",
+         "max": "60621",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "55706",
+         "max": "59638",
          "allowed": true
         }
        ]
@@ -412,25 +446,25 @@
         {
          "tier": 1,
          "min": "66191",
-         "max": "66846",
+         "max": "66912",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "66191",
-         "max": "67502",
+         "min": "66584",
+         "max": "67633",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "66846",
-         "max": "67502",
+         "min": "67305",
+         "max": "68354",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "66846",
-         "max": "68157",
+         "min": "67633",
+         "max": "69009",
          "allowed": true
         }
        ]
@@ -445,26 +479,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66191",
-         "max": "66846",
+         "min": "66387",
+         "max": "67371",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "66191",
-         "max": "67502",
+         "min": "66912",
+         "max": "68288",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "66846",
-         "max": "67502",
+         "min": "67829",
+         "max": "69206",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "66846",
-         "max": "68157",
+         "min": "68288",
+         "max": "70057",
          "allowed": true
         }
        ]
@@ -479,26 +513,60 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "69468",
+         "min": "66453",
+         "max": "67371",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70123",
+         "min": "66912",
+         "max": "68288",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "71434",
+         "min": "67829",
+         "max": "69206",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "73400",
+         "min": "68288",
+         "max": "70123",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "TurretAbilityCooldown",
+       "operation": "Multiply",
+       "pool": "Role:Destroyer",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "58524",
+         "max": "61998",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "54985",
+         "max": "60294",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "51512",
+         "max": "56755",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "47973",
+         "max": "54985",
          "allowed": true
         }
        ]
@@ -515,26 +583,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "3342336",
-         "max": "4718592",
+         "min": "1762918",
+         "max": "3525837",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "4915200",
-         "max": "6094848",
+         "min": "2641101",
+         "max": "5282202",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "7274496",
-         "max": "9502720",
+         "min": "4404019",
+         "max": "7045120",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "8585216",
-         "max": "11272192",
+         "min": "5282202",
+         "max": "8808038",
          "allowed": true
         }
        ]
@@ -549,26 +617,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "69468",
+         "min": "67698",
+         "max": "69861",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70778",
-         "allowed": true
-        },
-        {
-         "tier": 3,
          "min": "68812",
          "max": "72089",
          "allowed": true
         },
         {
+         "tier": 3,
+         "min": "71041",
+         "max": "74317",
+         "allowed": true
+        },
+        {
          "tier": 4,
-         "min": "69468",
-         "max": "74711",
+         "min": "72089",
+         "max": "76480",
          "allowed": true
         }
        ]
@@ -583,26 +651,60 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "70123",
+         "min": "67567",
+         "max": "69599",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "72089",
+         "min": "68550",
+         "max": "71565",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "74055",
+         "min": "70582",
+         "max": "73596",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "76021",
+         "min": "71565",
+         "max": "75628",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "TacticalResistance",
+       "operation": "DamageReduction",
+       "pool": "Hull",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "2162",
+         "max": "4390",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "3276",
+         "max": "6553",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "5439",
+         "max": "8716",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "6553",
+         "max": "10944",
          "allowed": true
         }
        ]
@@ -617,26 +719,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "68157",
-         "max": "72089",
+         "min": "67108",
+         "max": "68681",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "69468",
-         "max": "73400",
+         "min": "67895",
+         "max": "70254",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "70778",
-         "max": "75366",
+         "min": "69468",
+         "max": "71827",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "72744",
-         "max": "81264",
+         "min": "70254",
+         "max": "73400",
          "allowed": true
         }
        ]
@@ -651,26 +753,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "60949",
-         "max": "63570",
+         "min": "62653",
+         "max": "64095",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "58983",
-         "max": "62260",
+         "min": "61277",
+         "max": "63374",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "56361",
-         "max": "61604",
+         "min": "59835",
+         "max": "61932",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "53740",
-         "max": "60949",
+         "min": "58393",
+         "max": "61277",
          "allowed": true
         }
        ]
@@ -685,32 +787,67 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "1966",
-         "max": "3932",
+         "min": "1048",
+         "max": "2162",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "2621",
-         "max": "4587",
+         "min": "1638",
+         "max": "3276",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "3276",
-         "max": "5242",
+         "min": "2686",
+         "max": "4325",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "3932",
-         "max": "7208",
+         "min": "3276",
+         "max": "5439",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "MissileBlastRadius",
+       "operation": "Multiply",
+       "pool": "Role:Destroyer",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "67502",
+         "max": "69468",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "68485",
+         "max": "71434",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "70451",
+         "max": "73400",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "71434",
+         "max": "75366",
          "allowed": true
         }
        ]
       }
      ]
     },
+    "modifierRange": "65536",
     "typeOverrides": [],
     "artifacts": [
      "295810116418873646"
@@ -720,16 +857,7 @@
     "harmonicSets": [],
     "rating": {
      "base": 2560,
-     "scalesWithQuality": true,
-     "tierShares": [
-      102,
-      204,
-      307,
-      409
-     ],
-     "regaliaShare": 1920,
-     "hereticalShare": 1791,
-     "ascendedHereticalShare": 4479
+     "scalesWithQuality": true
     },
     "authored": []
    },
@@ -740,7 +868,7 @@
     "Artifact": "/v1/art/64f7862c553124176be2b5326b620a93.190feca0b00bd6d7.webp",
     "Heretical": "/v1/art/118872ccd9bc74b42924d811e1b9bb9f.b416066f83472338.webp"
    },
-   "model": "/v1/art/1499495697250606286.db054457cca8acd2.glb"
+   "model": "/v1/art/1499495697250606286.a4bc357d823583f0.glb"
   },
   {
    "def": "1421202711594240286",
@@ -1016,26 +1144,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "70123",
+         "min": "68485",
+         "max": "71368",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "72089",
+         "min": "69926",
+         "max": "74317",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "69468",
-         "max": "75366",
+         "min": "72876",
+         "max": "77266",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "70778",
-         "max": "79298",
+         "min": "74317",
+         "max": "80216",
          "allowed": true
         }
        ]
@@ -1050,26 +1178,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "69468",
+         "min": "66846",
+         "max": "68026",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70778",
+         "min": "67436",
+         "max": "69337",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "73400",
+         "min": "68747",
+         "max": "70582",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "70123",
-         "max": "75366",
+         "min": "69337",
+         "max": "71892",
          "allowed": true
         }
        ]
@@ -1084,26 +1212,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "70123",
+         "min": "66584",
+         "max": "67633",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68812",
-         "max": "72089",
+         "min": "67108",
+         "max": "68747",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "70123",
-         "max": "73400",
+         "min": "68222",
+         "max": "69795",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "76021",
+         "min": "68747",
+         "max": "70844",
          "allowed": true
         }
        ]
@@ -1118,26 +1246,60 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68157",
+         "min": "66715",
+         "max": "67829",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "68812",
+         "min": "67305",
+         "max": "69009",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "69468",
+         "min": "68419",
+         "max": "70189",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "70778",
+         "min": "69009",
+         "max": "71303",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "ScramDuration",
+       "operation": "Multiply",
+       "pool": "Hull",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "61604",
+         "max": "63570",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "59638",
+         "max": "62587",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "57672",
+         "max": "60621",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "55706",
+         "max": "59638",
          "allowed": true
         }
        ]
@@ -1152,26 +1314,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "64226",
-         "max": "64881",
+         "min": "63308",
+         "max": "64422",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "63570",
-         "max": "64226",
+         "min": "62129",
+         "max": "63833",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "62915",
-         "max": "64226",
+         "min": "61015",
+         "max": "62718",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "62260",
-         "max": "63570",
+         "min": "59835",
+         "max": "62129",
          "allowed": true
         }
        ]
@@ -1186,26 +1348,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66191",
-         "max": "67502",
+         "min": "68943",
+         "max": "72351",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "66846",
-         "max": "68157",
+         "min": "70647",
+         "max": "75759",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "66846",
-         "max": "68812",
+         "min": "74055",
+         "max": "79101",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "67502",
-         "max": "69468",
+         "min": "75759",
+         "max": "82509",
          "allowed": true
         }
        ]
@@ -1222,26 +1384,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "3342336",
-         "max": "4718592",
+         "min": "1762918",
+         "max": "3525837",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "4915200",
-         "max": "6094848",
+         "min": "2641101",
+         "max": "5282202",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "7274496",
-         "max": "9502720",
+         "min": "4404019",
+         "max": "7045120",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "8585216",
-         "max": "11272192",
+         "min": "5282202",
+         "max": "8808038",
          "allowed": true
         }
        ]
@@ -1256,26 +1418,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "69468",
+         "min": "67698",
+         "max": "69861",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70778",
-         "allowed": true
-        },
-        {
-         "tier": 3,
          "min": "68812",
          "max": "72089",
          "allowed": true
         },
         {
+         "tier": 3,
+         "min": "71041",
+         "max": "74317",
+         "allowed": true
+        },
+        {
          "tier": 4,
-         "min": "69468",
-         "max": "74711",
+         "min": "72089",
+         "max": "76480",
          "allowed": true
         }
        ]
@@ -1290,26 +1452,60 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "70123",
+         "min": "67567",
+         "max": "69599",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "72089",
+         "min": "68550",
+         "max": "71565",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "74055",
+         "min": "70582",
+         "max": "73596",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "76021",
+         "min": "71565",
+         "max": "75628",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "TacticalResistance",
+       "operation": "DamageReduction",
+       "pool": "Hull",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "2162",
+         "max": "4390",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "3276",
+         "max": "6553",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "5439",
+         "max": "8716",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "6553",
+         "max": "10944",
          "allowed": true
         }
        ]
@@ -1324,26 +1520,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68157",
-         "allowed": true
-        },
-        {
-         "tier": 2,
-         "min": "66846",
+         "min": "67174",
          "max": "68812",
          "allowed": true
         },
         {
+         "tier": 2,
+         "min": "68026",
+         "max": "70582",
+         "allowed": true
+        },
+        {
          "tier": 3,
-         "min": "67502",
-         "max": "70778",
+         "min": "69730",
+         "max": "72220",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68157",
-         "max": "72744",
+         "min": "70582",
+         "max": "73859",
          "allowed": true
         }
        ]
@@ -1358,32 +1554,101 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "62915",
-         "max": "64226",
+         "min": "63439",
+         "max": "64553",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "62260",
-         "max": "63570",
+         "min": "62391",
+         "max": "63964",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "61604",
+         "min": "61342",
          "max": "62915",
          "allowed": true
         },
         {
          "tier": 4,
          "min": "60294",
-         "max": "62260",
+         "max": "62391",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "TurretCritDamage",
+       "operation": "Multiply",
+       "pool": "Role:Interceptor",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "67698",
+         "max": "69861",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "68747",
+         "max": "72024",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "70909",
+         "max": "74186",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "72024",
+         "max": "76349",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "TurretReloadTime",
+       "operation": "Multiply",
+       "pool": "Role:Interceptor",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "61735",
+         "max": "63636",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "59835",
+         "max": "62718",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "58000",
+         "max": "60818",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "56099",
+         "max": "59835",
          "allowed": true
         }
        ]
       }
      ]
     },
+    "modifierRange": "65536",
     "typeOverrides": [],
     "artifacts": [
      "323613845660499413"
@@ -1393,26 +1658,9 @@
     "harmonicSets": [],
     "rating": {
      "base": 2200,
-     "scalesWithQuality": true,
-     "tierShares": [
-      87,
-      176,
-      263,
-      352
-     ],
-     "regaliaShare": 1650,
-     "hereticalShare": 1539,
-     "ascendedHereticalShare": 3849
+     "scalesWithQuality": true
     },
-    "authored": [
-     {
-      "source": "newPlayerShip",
-      "quality": "Faction",
-      "rarity": "Normal",
-      "isIdentified": true,
-      "pointRating": 1870
-     }
-    ]
+    "authored": []
    },
    "art": {
     "base": "/v1/art/938b64f8878654275bf856d65799cfad.cd9530262ac32891.webp",
@@ -1421,7 +1669,7 @@
     "Artifact": "/v1/art/ce41d2a16269c4cadb2b52ea3c1fc6a4.3275a60b73aa99c0.webp",
     "Heretical": "/v1/art/ed5339ca4b28e49f290811adf779ebda.c177eb0be4e12d9c.webp"
    },
-   "model": "/v1/art/1530653832857661070.5d3e0efc3f76d858.glb"
+   "model": "/v1/art/1530653832857661070.3021fc2415c04d55.glb"
   }
  ]
 }

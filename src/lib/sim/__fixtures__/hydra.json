@@ -1,0 +1,910 @@
+{
+ "note": "HYDRA: carpet bombs",
+ "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
+ "hullName": "HYDRA",
+ "fit": {
+  "version": 2,
+  "hull": {
+   "def": "1267096451548833683",
+   "roll": {
+    "quality": "Standard",
+    "rarity": "Normal",
+    "modifiers": [],
+    "ports": [],
+    "artifact": null,
+    "regalia": null,
+    "heretical": null,
+    "ascended": null,
+    "moduleTypeOverride": null,
+    "isIdentified": true,
+    "isHarmonized": false,
+    "isMirrored": false,
+    "harmonicSet": null,
+    "scaledStat": null
+   },
+   "patina": 0
+  },
+  "progression": {
+   "xp": 0,
+   "atlasRevision": 0,
+   "nodes": [],
+   "sigilPoints": 0,
+   "sigilRegion": null
+  },
+  "modules": [
+   {
+    "item": {
+     "def": "1520377600736464743",
+     "roll": {
+      "quality": "Standard",
+      "rarity": "Normal",
+      "modifiers": [],
+      "ports": [],
+      "artifact": null,
+      "regalia": null,
+      "heretical": null,
+      "ascended": null,
+      "moduleTypeOverride": null,
+      "isIdentified": true,
+      "isHarmonized": false,
+      "isMirrored": false,
+      "harmonicSet": null,
+      "scaledStat": null
+     },
+     "patina": 0
+    },
+    "row": 6,
+    "col": 5,
+    "rotation": 0
+   }
+  ],
+  "ammo": [],
+  "slotOverrides": []
+ },
+ "evaluation": {
+  "buildSha": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
+  "valid": true,
+  "issues": [],
+  "conduits": [],
+  "regaliaSets": [],
+  "stats": [],
+  "rating": 3012,
+  "sections": [
+   {
+    "id": "defense",
+    "label": "DEFENSE",
+    "rows": [
+     {
+      "id": "effective-health",
+      "label": "EFFECTIVE HEALTH",
+      "primary": {
+       "text": "3,782",
+       "unit": "HP",
+       "number": 3782.0435
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "EFFECTIVE HEALTH",
+       "text": "DAMAGE YOUR ARMOR AND HULL CAN TAKE AFTER RESISTANCES (NO BARRIERS).",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "max-armor",
+      "label": "MAX ARMOR",
+      "primary": {
+       "text": "2,250",
+       "unit": "HP",
+       "number": 2250
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "MAX ARMOR",
+       "text": "ABSORBS DAMAGE BEFORE YOUR HULL.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "max-hull",
+      "label": "MAX HULL",
+      "primary": {
+       "text": "600",
+       "unit": "HP",
+       "number": 600
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "MAX HULL",
+       "text": "YOUR SHIP IS DESTROYED AT ZERO.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "armor-repair",
+      "label": "ARMOR REPAIR",
+      "primary": {
+       "text": "0",
+       "unit": "/S",
+       "number": 0
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "ARMOR REPAIR",
+       "text": "ARMOR RESTORED PER SECOND BY ACTIVE REPAIRERS.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "sustain",
+      "label": "SUSTAIN",
+      "primary": {
+       "text": "0",
+       "unit": "/S",
+       "number": 0
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "SUSTAIN",
+       "text": "COMBINED ARMOR REPAIR AND BARRIER REGEN PER SECOND.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "armor-resist-kinetic",
+      "label": "KINETIC RESIST",
+      "primary": {
+       "text": "24",
+       "unit": "%",
+       "number": 24.00055
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "KINETIC RESIST",
+       "text": "KINETIC DAMAGE BLOCKED BY ARMOR.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "armor-resist-explosive",
+      "label": "EXPLOSIVE RESIST",
+      "primary": {
+       "text": "20",
+       "unit": "%",
+       "number": 19.999695
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "EXPLOSIVE RESIST",
+       "text": "EXPLOSIVE DAMAGE BLOCKED BY ARMOR.",
+       "statLabel": null,
+       "statValue": null
+      }
+     }
+    ]
+   },
+   {
+    "id": "offense",
+    "label": "OFFENSE",
+    "rows": [
+     {
+      "id": "damage-per-second",
+      "label": "DPS",
+      "primary": {
+       "text": "19.8",
+       "unit": "",
+       "number": 19.795013
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "DPS",
+       "text": "ALL WEAPONS AND DRONES WITH RELOADS. BURST IGNORES RELOADS.",
+       "statLabel": "BURST DPS",
+       "statValue": "160"
+      }
+     },
+     {
+      "id": "missile-dps",
+      "label": "MISSILE DPS",
+      "primary": {
+       "text": "19.8",
+       "unit": "",
+       "number": 19.795013
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "MISSILE DPS",
+       "text": "SUSTAINED AT RECHARGE RATE. BURST USES LOADED CHARGES.",
+       "statLabel": "BURST DPS",
+       "statValue": "160"
+      }
+     }
+    ]
+   },
+   {
+    "id": "carpet-bombs-i000000000000000100000000000000010000000000000001",
+    "label": "CARPET BOMBS",
+    "rows": [
+     {
+      "id": "bomb-damage",
+      "label": "BOMB DAMAGE",
+      "primary": {
+       "text": "160",
+       "unit": "",
+       "number": 160
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "BOMB DAMAGE",
+       "text": "FULL DAMAGE AT THE CENTER DOWN TO 20% AT THE EDGE.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "bomb-fuse",
+      "label": "BOMB FUSE",
+      "primary": {
+       "text": "12",
+       "unit": "s",
+       "number": 12
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "BOMB FUSE",
+       "text": "MAX FALL TIME BEFORE AUTO-DETONATION (EXTENDED BY MISSILE RANGE).",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "bomb-recharge",
+      "label": "BOMB RECHARGE",
+      "primary": {
+       "text": "8.1",
+       "unit": "s",
+       "number": 8.08284
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "BOMB RECHARGE",
+       "text": "TIME TO RECHARGE ONE BOMB.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "bomb-count",
+      "label": "BOMB COUNT",
+      "primary": {
+       "text": "5",
+       "unit": "",
+       "number": 5
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "BOMB COUNT",
+       "text": "BOMBS HELD AT FULL CHARGE.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "bomb-trigger-radius",
+      "label": "BOMB TRIGGER RADIUS",
+      "primary": {
+       "text": "354",
+       "unit": "M",
+       "number": 354.24487
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "BOMB TRIGGER RADIUS",
+       "text": "ENEMY TRIGGER DISTANCE AND BLAST REACH.",
+       "statLabel": null,
+       "statValue": null
+      }
+     }
+    ]
+   },
+   {
+    "id": "reactor",
+    "label": "REACTOR",
+    "rows": [
+     {
+      "id": "time-to-scram",
+      "label": "TIME TO SCRAM",
+      "primary": {
+       "text": "STABLE",
+       "unit": "",
+       "number": null
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "TIME TO SCRAM",
+       "text": "TIME RUNNING ALL MODULES BEFORE SHUTDOWN. STABLE MEANS COOLING KEEPS UP.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "max-heat",
+      "label": "MAX HEAT CAPACITY",
+      "primary": {
+       "text": "500",
+       "unit": "GJ",
+       "number": 500
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "MAX HEAT CAPACITY",
+       "text": "HEAT LIMIT BEFORE REACTOR SHUTDOWN.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "heat-dissipation",
+      "label": "HEAT DISSIPATION",
+      "primary": {
+       "text": "4.5",
+       "unit": "/S",
+       "number": 4.5
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "HEAT DISSIPATION",
+       "text": "HEAT VENTED PER SECOND (DOUBLES AFTER 3s IDLE).",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "heat-generation",
+      "label": "HEAT GENERATION",
+      "primary": {
+       "text": "4",
+       "unit": "/S",
+       "number": 3.954544
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "HEAT GENERATION",
+       "text": "HEAT PER SECOND FROM ALL FITTED MODULES AND DEPLOYED DRONES.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "net-heat",
+      "label": "NET HEAT",
+      "primary": {
+       "text": "-0.5",
+       "unit": "/S",
+       "number": -0.54545593
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "NET HEAT",
+       "text": "HEAT GAINED OR LOST PER SECOND FROM ALL MODULES AND DEPLOYED DRONES.",
+       "statLabel": null,
+       "statValue": null
+      }
+     }
+    ]
+   },
+   {
+    "id": "agility",
+    "label": "AGILITY",
+    "rows": [
+     {
+      "id": "mass",
+      "label": "MASS",
+      "primary": {
+       "text": "4.4",
+       "unit": "T",
+       "number": 4.449997
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "MASS",
+       "text": "HULL AND MODULE WEIGHT (SLOWS ACCELERATION AND TURNING).",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "thrust",
+      "label": "THRUST",
+      "primary": {
+       "text": "130",
+       "unit": "N",
+       "number": 130
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "THRUST",
+       "text": "YOUR SHIP'S FORWARD ENGINE FORCE.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "acceleration",
+      "label": "ACCELERATION",
+      "primary": {
+       "text": "69",
+       "unit": "M/S²",
+       "number": 68.991554
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "ACCELERATION",
+       "text": "SPEED GAIN PER SECOND FROM THRUST AND MASS.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "turn-acceleration",
+      "label": "TURN ACCELERATION",
+      "primary": {
+       "text": "55.6",
+       "unit": "°/S²",
+       "number": 55.624176
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "TURN ACCELERATION",
+       "text": "RATE TURNS START AND STOP.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "turn-rate",
+      "label": "TURN RATE",
+      "primary": {
+       "text": "23.2",
+       "unit": "°/S",
+       "number": 23.175873
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "TURN RATE",
+       "text": "TOP STEERING TURN SPEED.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "max-speed",
+      "label": "MAX VELOCITY",
+      "primary": {
+       "text": "277.7",
+       "unit": "M/S",
+       "number": 277.72678
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "MAX VELOCITY",
+       "text": "YOUR SHIP'S TOP FLIGHT SPEED.",
+       "statLabel": null,
+       "statValue": null
+      }
+     }
+    ]
+   },
+   {
+    "id": "targeting",
+    "label": "TARGETING",
+    "rows": [
+     {
+      "id": "sensor-range",
+      "label": "SENSOR RANGE",
+      "primary": {
+       "text": "4.25",
+       "unit": "KM",
+       "number": 4.249994
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "SENSOR RANGE",
+       "text": "LINE-OF-SIGHT TARGETING RANGE UP TO 10 KM.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "profile",
+      "label": "PROFILE",
+      "primary": {
+       "text": "216",
+       "unit": "M",
+       "number": 216.47618
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "PROFILE",
+       "text": "BIGGER PROFILES MAKE YOUR SHIP EASIER FOR TURRETS TO HIT.",
+       "statLabel": null,
+       "statValue": null
+      }
+     }
+    ]
+   },
+   {
+    "id": "utility",
+    "label": "UTILITY",
+    "rows": [
+     {
+      "id": "battery-hardpoints",
+      "label": "BATTERY HARDPOINTS",
+      "primary": {
+       "text": "4",
+       "unit": "",
+       "number": 4
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "BATTERY HARDPOINTS",
+       "text": "SLOTS FOR TURRETS, LAUNCHERS, AND DRONELINKS.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "subsystem-hardpoints",
+      "label": "SUBSYSTEM HARDPOINTS",
+      "primary": {
+       "text": "3",
+       "unit": "",
+       "number": 3
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "SUBSYSTEM HARDPOINTS",
+       "text": "SLOTS FOR SHIELDS, REPAIRERS, AND TACTICAL MODULES.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "propulsion-hardpoints",
+      "label": "PROPULSION HARDPOINTS",
+      "primary": {
+       "text": "3",
+       "unit": "",
+       "number": 3
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "PROPULSION HARDPOINTS",
+       "text": "SLOTS FOR THRUSTERS AND FLIGHT MODULES.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "core-slots",
+      "label": "CORE SLOTS",
+      "primary": {
+       "text": "23",
+       "unit": "",
+       "number": 23
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "CORE SLOTS",
+       "text": "SLOTS FOR PASSIVE MODULES AND CONDUITS.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "safety-hold-slots",
+      "label": "SAFETY HOLD SLOTS",
+      "primary": {
+       "text": "4",
+       "unit": "",
+       "number": 4
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "SAFETY HOLD SLOTS",
+       "text": "CARGO CELLS KEPT ON SHIP LOSS.",
+       "statLabel": null,
+       "statValue": null
+      }
+     },
+     {
+      "id": "salvage-luck",
+      "label": "SALVAGE LUCK",
+      "primary": {
+       "text": "0",
+       "unit": "%",
+       "number": 0
+      },
+      "secondary": null,
+      "primaryTone": "Neutral",
+      "secondaryTone": "Neutral",
+      "help": {
+       "title": "SALVAGE LUCK",
+       "text": "CHANCE OF RARER DROPS FROM WRECKS, CONTAINERS, AND CACHES.",
+       "statLabel": null,
+       "statValue": null
+      }
+     }
+    ]
+   }
+  ],
+  "modifierGroups": []
+ },
+ "facts": [
+  [
+   {
+    "label": "MISSILE DAMAGE",
+    "value": "160",
+    "unit": "HP",
+    "tone": "Neutral",
+    "id": "GuidedDamage",
+    "number": 160
+   },
+   {
+    "label": "MISSILE RANGE",
+    "value": "12",
+    "unit": "s",
+    "tone": "Neutral",
+    "id": "GuidedFuse",
+    "number": 12
+   },
+   {
+    "label": "MAX MISSILES",
+    "value": "5",
+    "unit": null,
+    "tone": "Neutral",
+    "id": "GuidedCount",
+    "number": 5
+   },
+   {
+    "label": "MISSILE RECHARGE TIME",
+    "value": "8.1",
+    "unit": "s",
+    "tone": "Neutral",
+    "id": "GuidedRechargeTime",
+    "number": 8.08284
+   },
+   {
+    "label": "BOMB TRIGGER RADIUS",
+    "value": "354",
+    "unit": "M",
+    "tone": "Neutral",
+    "id": "MineTriggerRadius",
+    "number": 354.24487
+   },
+   {
+    "label": "BOMB HP",
+    "value": "100",
+    "unit": "HP",
+    "tone": "Neutral",
+    "id": "MineHealth",
+    "number": 100
+   },
+   {
+    "label": "BOMB ARMING TIME",
+    "value": "4",
+    "unit": "s",
+    "tone": "Neutral",
+    "id": "MineArmingTime",
+    "number": 4
+   },
+   {
+    "label": "HEAT GENERATION",
+    "value": "2",
+    "unit": "GJ/S",
+    "tone": "Neutral",
+    "id": "HeatGeneration",
+    "number": 2
+   },
+   {
+    "label": "CYCLE DURATION",
+    "value": "1",
+    "unit": "s",
+    "tone": "Neutral",
+    "id": "CycleDuration",
+    "number": 1
+   },
+   {
+    "label": "DEACTIVATION COOLDOWN",
+    "value": "2",
+    "unit": "s",
+    "tone": "Neutral",
+    "id": "DeactivationCooldown",
+    "number": 2
+   },
+   {
+    "label": "ACTIVATION HEAT",
+    "value": "10",
+    "unit": "GJ",
+    "tone": "Neutral",
+    "id": "ActivationHeat",
+    "number": 10
+   }
+  ]
+ ],
+ "items": [
+  {
+   "def": "1520377600736464743",
+   "name": "CARPET BOMBS",
+   "description": "DROPS BOMBS THAT ARM AFTER A DELAY AND DETONATE NEAR ENEMIES. A BOMB WHOSE FUSE RUNS OUT DETONATES WHERE IT IS.",
+   "facts": [
+    {
+     "label": "MISSILE DAMAGE",
+     "value": "160",
+     "unit": "HP",
+     "tone": "Neutral",
+     "id": "GuidedDamage",
+     "number": 160
+    },
+    {
+     "label": "MISSILE RANGE",
+     "value": "12",
+     "unit": "s",
+     "tone": "Neutral",
+     "id": "GuidedFuse",
+     "number": 12
+    },
+    {
+     "label": "MAX MISSILES",
+     "value": "5",
+     "unit": null,
+     "tone": "Neutral",
+     "id": "GuidedCount",
+     "number": 5
+    },
+    {
+     "label": "MISSILE RECHARGE TIME",
+     "value": "8.1",
+     "unit": "s",
+     "tone": "Neutral",
+     "id": "GuidedRechargeTime",
+     "number": 8.08284
+    },
+    {
+     "label": "BOMB TRIGGER RADIUS",
+     "value": "354",
+     "unit": "M",
+     "tone": "Neutral",
+     "id": "MineTriggerRadius",
+     "number": 354.24487
+    },
+    {
+     "label": "BOMB HP",
+     "value": "100",
+     "unit": "HP",
+     "tone": "Neutral",
+     "id": "MineHealth",
+     "number": 100
+    },
+    {
+     "label": "BOMB ARMING TIME",
+     "value": "4",
+     "unit": "s",
+     "tone": "Neutral",
+     "id": "MineArmingTime",
+     "number": 4
+    },
+    {
+     "label": "HEAT GENERATION",
+     "value": "2",
+     "unit": "GJ/S",
+     "tone": "Neutral",
+     "id": "HeatGeneration",
+     "number": 2
+    },
+    {
+     "label": "CYCLE DURATION",
+     "value": "1",
+     "unit": "s",
+     "tone": "Neutral",
+     "id": "CycleDuration",
+     "number": 1
+    },
+    {
+     "label": "DEACTIVATION COOLDOWN",
+     "value": "2",
+     "unit": "s",
+     "tone": "Neutral",
+     "id": "DeactivationCooldown",
+     "number": 2
+    },
+    {
+     "label": "ACTIVATION HEAT",
+     "value": "10",
+     "unit": "GJ",
+     "tone": "Neutral",
+     "id": "ActivationHeat",
+     "number": 10
+    }
+   ],
+   "category": "Module",
+   "slotType": "Subsystem",
+   "slotSize": "T_TETROMINO",
+   "moduleType": "Missile",
+   "targeting": "CasterAnchored",
+   "autoActivateOnOverheat": false,
+   "ability": null,
+   "droneController": null,
+   "payloads": []
+  }
+ ]
+}

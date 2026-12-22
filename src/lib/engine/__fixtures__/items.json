@@ -1,5 +1,5 @@
 {
- "build": "6429a7a5c2656bfcd6e4841df2947c8824d38020",
+ "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
  "items": [
   {
    "def": "1276464883135659217",
@@ -8,27 +8,27 @@
    "facts": [
     {
      "label": "MAX HEAT CAPACITY",
-     "value": "+16%",
+     "value": "+15%",
      "unit": null,
      "tone": "Positive",
      "id": "MaxHeatCapacity",
-     "number": 16.000366
+     "number": 14.99939
     },
     {
      "label": "HEAT DISSIPATION",
-     "value": "+4%",
+     "value": "+7%",
      "unit": null,
      "tone": "Positive",
      "id": "HeatDissipation",
-     "number": 3.9993286
+     "number": 7.0007324
     },
     {
      "label": "MASS",
-     "value": "+3%",
+     "value": "+6%",
      "unit": null,
      "tone": "Negative",
      "id": "Mass",
-     "number": 2.999878
+     "number": 5.999756
     },
     {
      "label": "CARGO CAPACITY",
@@ -46,6 +46,7 @@
    "targeting": "CasterAnchored",
    "autoActivateOnOverheat": false,
    "ability": null,
+   "droneController": null,
    "payloads": [],
    "shape": {
     "originRow": 2,
@@ -141,26 +142,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "70123",
+         "min": "68485",
+         "max": "71434",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68812",
-         "max": "72744",
+         "min": "69992",
+         "max": "74383",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "70123",
-         "max": "74711",
+         "min": "72876",
+         "max": "77332",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "76021",
+         "min": "74383",
+         "max": "80216",
          "allowed": true
         }
        ]
@@ -175,26 +176,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "68812",
+         "min": "66584",
+         "max": "67633",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70123",
+         "min": "67108",
+         "max": "68747",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "71434",
+         "min": "68222",
+         "max": "69795",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "73400",
+         "min": "68747",
+         "max": "70844",
          "allowed": true
         }
        ]
@@ -210,25 +211,25 @@
         {
          "tier": 1,
          "min": "66846",
-         "max": "68812",
+         "max": "68091",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70123",
+         "min": "67436",
+         "max": "69337",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "70778",
+         "min": "68747",
+         "max": "70647",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "72744",
+         "min": "69337",
+         "max": "71892",
          "allowed": true
         }
        ]
@@ -243,26 +244,60 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "69468",
+         "min": "66715",
+         "max": "67960",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70778",
+         "min": "67371",
+         "max": "69206",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "72089",
+         "min": "68616",
+         "max": "70451",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "74711",
+         "min": "69206",
+         "max": "71630",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "ScramDuration",
+       "operation": "Multiply",
+       "pool": "Utility",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "61604",
+         "max": "63570",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "59638",
+         "max": "62587",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "57672",
+         "max": "60621",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "55706",
+         "max": "59638",
          "allowed": true
         }
        ]
@@ -279,26 +314,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "1310",
-         "max": "2621",
+         "min": "1048",
+         "max": "2162",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "1966",
+         "min": "1638",
          "max": "3276",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "2621",
-         "max": "3932",
+         "min": "2686",
+         "max": "4325",
          "allowed": true
         },
         {
          "tier": 4,
          "min": "3276",
-         "max": "5242",
+         "max": "5439",
          "allowed": true
         }
        ]
@@ -313,26 +348,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66191",
-         "max": "67502",
+         "min": "67895",
+         "max": "70189",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "66846",
-         "max": "68812",
+         "min": "69009",
+         "max": "72482",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "67502",
-         "max": "69468",
+         "min": "71368",
+         "max": "74842",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "67502",
-         "max": "70123",
+         "min": "72482",
+         "max": "77135",
          "allowed": true
         }
        ]
@@ -347,26 +382,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "63570",
-         "max": "64881",
+         "min": "63439",
+         "max": "64488",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "62915",
-         "max": "64226",
+         "min": "62391",
+         "max": "63964",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "62260",
-         "max": "63570",
+         "min": "61342",
+         "max": "62915",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "61604",
-         "max": "62915",
+         "min": "60294",
+         "max": "62391",
          "allowed": true
         }
        ]
@@ -381,26 +416,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "68157",
-         "max": "70778",
+         "min": "66781",
+         "max": "68026",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68812",
-         "max": "72089",
+         "min": "67436",
+         "max": "69271",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "69468",
-         "max": "73400",
+         "min": "68681",
+         "max": "70516",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "70778",
-         "max": "75366",
+         "min": "69271",
+         "max": "71761",
          "allowed": true
         }
        ]
@@ -415,32 +450,32 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "68157",
-         "max": "70778",
+         "min": "67174",
+         "max": "68812",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68812",
-         "max": "72089",
+         "min": "68026",
+         "max": "70451",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "69468",
-         "max": "73400",
+         "min": "69664",
+         "max": "72089",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "70778",
-         "max": "75366",
+         "min": "70451",
+         "max": "73728",
          "allowed": true
         }
        ]
       },
       {
-       "stat": "SignatureRadius",
+       "stat": "Profile",
        "operation": "Multiply",
        "pool": "Utility",
        "group": 0,
@@ -449,26 +484,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "61604",
-         "max": "63570",
+         "min": "61932",
+         "max": "63767",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "60949",
-         "max": "62915",
+         "min": "60031",
+         "max": "62784",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "59638",
-         "max": "62260",
+         "min": "58196",
+         "max": "60949",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "58983",
-         "max": "61604",
+         "min": "56427",
+         "max": "60031",
          "allowed": true
         }
        ]
@@ -483,26 +518,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "69468",
+         "min": "66256",
+         "max": "67043",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70123",
+         "min": "66650",
+         "max": "67764",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "71434",
+         "min": "67371",
+         "max": "68550",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "72089",
+         "min": "67764",
+         "max": "69271",
          "allowed": true
         }
        ]
@@ -517,40 +552,40 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "69468",
+         "min": "67567",
+         "max": "69599",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70123",
+         "min": "68616",
+         "max": "71696",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "71434",
+         "min": "70713",
+         "max": "73728",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "72089",
+         "min": "71696",
+         "max": "75825",
          "allowed": true
         }
        ]
       }
      ]
     },
+    "modifierRange": "65536",
     "typeOverrides": [
      "Turret",
      "Shield",
      "Propulsion",
      "Drone",
-     "ECM",
+     "Tactical",
      "Missile",
-     "Mining",
      "Armor",
      "Utility"
     ],
@@ -560,47 +595,46 @@
     ],
     "hereticals": [
      "273348005033744251",
+     "276233923328686596",
+     "327028156194984234",
+     "340631723957720250",
+     "341575703460743113",
      "384198119203812031",
      "403623045190279764",
-     "404940237732457155",
      "422246952293803063",
      "424259342220093921",
-     "427290929439511251",
      "458925580931376598",
      "460065845972061300",
-     "464864253914993658",
-     "471124748824829746",
-     "509558342704662516"
+     "471124748824829746"
     ],
     "harmonicSets": [
+     "312114608319656631",
      "328586449861078631",
+     "337373312994577494",
+     "344638248667842878",
+     "344800270934446352",
      "355563483137070958",
      "358896232002213805",
      "377848105322041577",
      "405656166137731046",
+     "437906450661345363",
+     "445722227312063614",
      "450130648934888880",
+     "457163747080411177",
      "468976290869027801",
      "470198298653387211",
      "503168870180031669",
-     "529371378710448193"
+     "529371378710448193",
+     "530160312157722861"
     ],
     "rating": {
      "base": 210,
-     "scalesWithQuality": true,
-     "tierShares": [
-      23,
-      46,
-      69,
-      92
-     ],
-     "regaliaShare": 157,
-     "hereticalShare": 146,
-     "ascendedHereticalShare": 367
+     "scalesWithQuality": true
     },
     "authored": []
    },
    "art": {
-    "base": "/v1/art/ba2ae5d10f2b344c7b304e3c2ddaa990.081ab319a8a2d183.webp"
+    "base": "/v1/art/ded0bfe6eadb94e37bffb26267edeff5.619fbb2bacbcdd74.webp"
    }
   },
   {
@@ -610,27 +644,35 @@
    "facts": [
     {
      "label": "SENSOR RANGE",
-     "value": "+12%",
+     "value": "+8%",
      "unit": null,
      "tone": "Positive",
      "id": "SensorRange",
-     "number": 11.999512
+     "number": 8.000183
     },
     {
-     "label": "ECM MAX RANGE",
-     "value": "+8%",
+     "label": "PROFILE",
+     "value": "+15%",
      "unit": null,
-     "tone": "Positive",
-     "id": "MaxRange",
-     "number": 7.998657
+     "tone": "Negative",
+     "id": "Profile",
+     "number": 14.99939
     },
     {
      "label": "SALVAGE LUCK",
-     "value": "+8%",
+     "value": "+6%",
      "unit": null,
      "tone": "Positive",
      "id": "SalvageLuck",
-     "number": 7.998657
+     "number": 5.999756
+    },
+    {
+     "label": "MINING YIELD",
+     "value": "+9%",
+     "unit": null,
+     "tone": "Positive",
+     "id": "MiningYield",
+     "number": 8.999634
     }
    ],
    "category": "Module",
@@ -640,6 +682,7 @@
    "targeting": "CasterAnchored",
    "autoActivateOnOverheat": false,
    "ability": null,
+   "droneController": null,
    "payloads": [],
    "shape": {
     "originRow": 2,
@@ -735,26 +778,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "70123",
+         "min": "68485",
+         "max": "71434",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68812",
-         "max": "72744",
+         "min": "69992",
+         "max": "74383",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "70123",
-         "max": "74711",
+         "min": "72876",
+         "max": "77332",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "76021",
+         "min": "74383",
+         "max": "80216",
          "allowed": true
         }
        ]
@@ -769,26 +812,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "68812",
+         "min": "66584",
+         "max": "67633",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70123",
+         "min": "67108",
+         "max": "68747",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "71434",
+         "min": "68222",
+         "max": "69795",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "73400",
+         "min": "68747",
+         "max": "70844",
          "allowed": true
         }
        ]
@@ -804,25 +847,25 @@
         {
          "tier": 1,
          "min": "66846",
-         "max": "68812",
+         "max": "68091",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70123",
+         "min": "67436",
+         "max": "69337",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "70778",
+         "min": "68747",
+         "max": "70647",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "72744",
+         "min": "69337",
+         "max": "71892",
          "allowed": true
         }
        ]
@@ -837,26 +880,60 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "69468",
+         "min": "66715",
+         "max": "67960",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70778",
+         "min": "67371",
+         "max": "69206",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "72089",
+         "min": "68616",
+         "max": "70451",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "74711",
+         "min": "69206",
+         "max": "71630",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "ScramDuration",
+       "operation": "Multiply",
+       "pool": "Utility",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "61604",
+         "max": "63570",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "59638",
+         "max": "62587",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "57672",
+         "max": "60621",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "55706",
+         "max": "59638",
          "allowed": true
         }
        ]
@@ -873,26 +950,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "1310",
-         "max": "2621",
+         "min": "1048",
+         "max": "2162",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "1966",
+         "min": "1638",
          "max": "3276",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "2621",
-         "max": "3932",
+         "min": "2686",
+         "max": "4325",
          "allowed": true
         },
         {
          "tier": 4,
          "min": "3276",
-         "max": "5242",
+         "max": "5439",
          "allowed": true
         }
        ]
@@ -907,26 +984,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66191",
-         "max": "67502",
+         "min": "67895",
+         "max": "70189",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "66846",
-         "max": "68812",
+         "min": "69009",
+         "max": "72482",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "67502",
-         "max": "69468",
+         "min": "71368",
+         "max": "74842",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "67502",
-         "max": "70123",
+         "min": "72482",
+         "max": "77135",
          "allowed": true
         }
        ]
@@ -941,26 +1018,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "63570",
-         "max": "64881",
+         "min": "63439",
+         "max": "64488",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "62915",
-         "max": "64226",
+         "min": "62391",
+         "max": "63964",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "62260",
-         "max": "63570",
+         "min": "61342",
+         "max": "62915",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "61604",
-         "max": "62915",
+         "min": "60294",
+         "max": "62391",
          "allowed": true
         }
        ]
@@ -975,26 +1052,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "68157",
-         "max": "70778",
+         "min": "66781",
+         "max": "68026",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68812",
-         "max": "72089",
+         "min": "67436",
+         "max": "69271",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "69468",
-         "max": "73400",
+         "min": "68681",
+         "max": "70516",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "70778",
-         "max": "75366",
+         "min": "69271",
+         "max": "71761",
          "allowed": true
         }
        ]
@@ -1009,32 +1086,32 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "68157",
-         "max": "70778",
+         "min": "67174",
+         "max": "68812",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68812",
-         "max": "72089",
+         "min": "68026",
+         "max": "70451",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "69468",
-         "max": "73400",
+         "min": "69664",
+         "max": "72089",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "70778",
-         "max": "75366",
+         "min": "70451",
+         "max": "73728",
          "allowed": true
         }
        ]
       },
       {
-       "stat": "SignatureRadius",
+       "stat": "Profile",
        "operation": "Multiply",
        "pool": "Utility",
        "group": 0,
@@ -1043,26 +1120,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "61604",
-         "max": "63570",
+         "min": "61932",
+         "max": "63767",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "60949",
-         "max": "62915",
+         "min": "60031",
+         "max": "62784",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "59638",
-         "max": "62260",
+         "min": "58196",
+         "max": "60949",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "58983",
-         "max": "61604",
+         "min": "56427",
+         "max": "60031",
          "allowed": true
         }
        ]
@@ -1077,26 +1154,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "69468",
+         "min": "66256",
+         "max": "67043",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70123",
+         "min": "66650",
+         "max": "67764",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "71434",
+         "min": "67371",
+         "max": "68550",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "72089",
+         "min": "67764",
+         "max": "69271",
          "allowed": true
         }
        ]
@@ -1111,40 +1188,40 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "69468",
+         "min": "67567",
+         "max": "69599",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70123",
+         "min": "68616",
+         "max": "71696",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "71434",
+         "min": "70713",
+         "max": "73728",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "72089",
+         "min": "71696",
+         "max": "75825",
          "allowed": true
         }
        ]
       }
      ]
     },
+    "modifierRange": "65536",
     "typeOverrides": [
      "Turret",
      "Shield",
      "Propulsion",
      "Drone",
-     "ECM",
+     "Tactical",
      "Missile",
-     "Mining",
      "Armor",
      "Utility"
     ],
@@ -1154,53 +1231,52 @@
     "regalia": [],
     "hereticals": [
      "273348005033744251",
+     "276233923328686596",
+     "327028156194984234",
+     "340631723957720250",
+     "341575703460743113",
      "384198119203812031",
      "403623045190279764",
-     "404940237732457155",
      "422246952293803063",
      "424259342220093921",
-     "427290929439511251",
      "458925580931376598",
      "460065845972061300",
-     "464864253914993658",
-     "471124748824829746",
-     "509558342704662516"
+     "471124748824829746"
     ],
     "harmonicSets": [
+     "312114608319656631",
      "328586449861078631",
+     "337373312994577494",
+     "344638248667842878",
+     "344800270934446352",
      "355563483137070958",
      "358896232002213805",
      "377848105322041577",
      "405656166137731046",
+     "437906450661345363",
+     "445722227312063614",
      "450130648934888880",
+     "457163747080411177",
      "468976290869027801",
      "470198298653387211",
      "503168870180031669",
-     "529371378710448193"
+     "529371378710448193",
+     "530160312157722861"
     ],
     "rating": {
-     "base": 206,
-     "scalesWithQuality": true,
-     "tierShares": [
-      22,
-      45,
-      67,
-      90
-     ],
-     "regaliaShare": 154,
-     "hereticalShare": 144,
-     "ascendedHereticalShare": 360
+     "base": 212,
+     "scalesWithQuality": true
     },
     "authored": []
    },
    "art": {
-    "base": "/v1/art/d936ad3677ccb4f2183e776a8bf148dc.43859fa9ee53ea0e.webp"
+    "base": "/v1/art/73ba85ae4a003456a85daffe46ecf7a8.183b2321cf18bedb.webp"
    }
   },
   {
    "def": "1480822076687262645",
-   "name": "REPAIR PROJECTOR",
-   "description": "RAPIDLY CYCLES THE REPAIR BATTERY UNTIL ITS CHARGES ARE EMPTY OR THE SURGE ENDS.",
+   "name": "REPAIR BEAM",
+   "description": "REPAIRS THE ARMOR OF YOUR SELECTED ALLY OR FRIENDLY PATROL TOWER EQUIPMENT, AND UNLOCKS TOWER EQUIPMENT DEPLOYMENT.",
    "facts": [
     {
      "label": "REPAIR PER VOLLEY",
@@ -1245,7 +1321,7 @@
     {
      "label": "FIRE RATE",
      "value": "1",
-     "unit": "S",
+     "unit": "s",
      "tone": "Neutral",
      "id": "CycleDuration",
      "number": 1
@@ -1259,8 +1335,9 @@
    "autoActivateOnOverheat": false,
    "ability": {
     "name": "SURGE",
-    "description": "RAPIDLY CYCLES THE REPAIR BATTERY UNTIL ITS CHARGES ARE EMPTY OR THE SURGE ENDS."
+    "description": "THE BATTERY REPAIRS TWICE AS FAST FOR A SHORT TIME."
    },
+   "droneController": null,
    "payloads": [
     "ArmorRepairCharge"
    ],
@@ -1311,6 +1388,8 @@
      "Normal",
      "Augmented",
      "Prototype",
+     "Artifact",
+     "Regalia",
      "Harmonic",
      "Heretical"
     ],
@@ -1343,26 +1422,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "70123",
+         "min": "67895",
+         "max": "70254",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68812",
-         "max": "72744",
+         "min": "69101",
+         "max": "72613",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "70123",
-         "max": "74711",
+         "min": "71408",
+         "max": "74973",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "76021",
+         "min": "72613",
+         "max": "77280",
          "allowed": true
         }
        ]
@@ -1377,26 +1456,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "68812",
+         "min": "66374",
+         "max": "67213",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70123",
+         "min": "66794",
+         "max": "68105",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "71434",
+         "min": "67685",
+         "max": "68943",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "73400",
+         "min": "68105",
+         "max": "69782",
          "allowed": true
         }
        ]
@@ -1411,26 +1490,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68812",
+         "min": "66584",
+         "max": "67580",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70123",
+         "min": "67056",
+         "max": "68576",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "70778",
+         "min": "68105",
+         "max": "69625",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "72744",
+         "min": "68576",
+         "max": "70621",
          "allowed": true
         }
        ]
@@ -1445,26 +1524,60 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "69468",
+         "min": "66479",
+         "max": "67475",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70778",
+         "min": "67004",
+         "max": "68472",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "72089",
+         "min": "68000",
+         "max": "69468",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "74711",
+         "min": "68472",
+         "max": "70411",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "ScramDuration",
+       "operation": "Multiply",
+       "pool": "Utility",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "62391",
+         "max": "63964",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "60818",
+         "max": "63177",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "59245",
+         "max": "61604",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "57672",
+         "max": "60818",
          "allowed": true
         }
        ]
@@ -1481,26 +1594,26 @@
        "tiers": [
         {
          "tier": 1,
+         "min": "838",
+         "max": "1730",
+         "allowed": true
+        },
+        {
+         "tier": 2,
          "min": "1310",
          "max": "2621",
          "allowed": true
         },
         {
-         "tier": 2,
-         "min": "1966",
-         "max": "3276",
-         "allowed": true
-        },
-        {
          "tier": 3,
-         "min": "2621",
-         "max": "3932",
+         "min": "2149",
+         "max": "3460",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "3276",
-         "max": "5242",
+         "min": "2621",
+         "max": "4351",
          "allowed": true
         }
        ]
@@ -1515,26 +1628,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66191",
-         "max": "67502",
+         "min": "67423",
+         "max": "69258",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "66846",
-         "max": "68812",
+         "min": "68314",
+         "max": "71093",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "67502",
-         "max": "69468",
+         "min": "70202",
+         "max": "72980",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "67502",
-         "max": "70123",
+         "min": "71093",
+         "max": "74815",
          "allowed": true
         }
        ]
@@ -1549,26 +1662,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "63570",
-         "max": "64881",
+         "min": "63859",
+         "max": "64698",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "62915",
-         "max": "64226",
+         "min": "63020",
+         "max": "64278",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "62260",
-         "max": "63570",
+         "min": "62181",
+         "max": "63439",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "61604",
-         "max": "62915",
+         "min": "61342",
+         "max": "63020",
          "allowed": true
         }
        ]
@@ -1583,26 +1696,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "68157",
-         "max": "70778",
+         "min": "66532",
+         "max": "67528",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68812",
-         "max": "72089",
+         "min": "67056",
+         "max": "68524",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "69468",
-         "max": "73400",
+         "min": "68052",
+         "max": "69520",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "70778",
-         "max": "75366",
+         "min": "68524",
+         "max": "70516",
          "allowed": true
         }
        ]
@@ -1617,32 +1730,32 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "68157",
-         "max": "70778",
+         "min": "66846",
+         "max": "68157",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68812",
-         "max": "72089",
+         "min": "67528",
+         "max": "69468",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "69468",
-         "max": "73400",
+         "min": "68839",
+         "max": "70778",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "70778",
-         "max": "75366",
+         "min": "69468",
+         "max": "72089",
          "allowed": true
         }
        ]
       },
       {
-       "stat": "SignatureRadius",
+       "stat": "Profile",
        "operation": "Multiply",
        "pool": "Utility",
        "group": 0,
@@ -1651,26 +1764,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "61604",
-         "max": "63570",
+         "min": "62653",
+         "max": "64121",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "60949",
-         "max": "62915",
+         "min": "61132",
+         "max": "63334",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "59638",
-         "max": "62260",
+         "min": "59664",
+         "max": "61866",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "58983",
-         "max": "61604",
+         "min": "58249",
+         "max": "61132",
          "allowed": true
         }
        ]
@@ -1685,26 +1798,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "69468",
+         "min": "66112",
+         "max": "66741",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70123",
+         "min": "66427",
+         "max": "67318",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "71434",
+         "min": "67004",
+         "max": "67947",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "72089",
+         "min": "67318",
+         "max": "68524",
          "allowed": true
         }
        ]
@@ -1719,93 +1832,88 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "69468",
+         "min": "67161",
+         "max": "68786",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70123",
+         "min": "68000",
+         "max": "70464",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "71434",
+         "min": "69677",
+         "max": "72089",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "72089",
+         "min": "70464",
+         "max": "73767",
          "allowed": true
         }
        ]
       }
      ]
     },
+    "modifierRange": "52429",
     "typeOverrides": [
      "Turret",
      "Shield",
      "Propulsion",
      "Drone",
-     "ECM",
+     "Tactical",
      "Missile",
-     "Mining",
      "Armor",
      "Utility"
     ],
-    "artifacts": [],
-    "regalia": [],
+    "artifacts": [
+     "812459301746284005"
+    ],
+    "regalia": [
+     "432279844197388954"
+    ],
     "hereticals": [
      "273348005033744251",
+     "276233923328686596",
+     "327028156194984234",
+     "340631723957720250",
+     "341575703460743113",
      "384198119203812031",
      "403623045190279764",
-     "404940237732457155",
      "422246952293803063",
      "424259342220093921",
-     "427290929439511251",
      "458925580931376598",
      "460065845972061300",
-     "464864253914993658",
-     "471124748824829746",
-     "509558342704662516"
+     "471124748824829746"
     ],
     "harmonicSets": [
      "355563483137070958",
      "358896232002213805",
      "377848105322041577",
      "405656166137731046",
+     "437906450661345363",
      "450130648934888880",
      "468976290869027801",
-     "470198298653387211",
      "503168870180031669",
      "529371378710448193"
     ],
     "rating": {
-     "base": 222,
-     "scalesWithQuality": true,
-     "tierShares": [
-      24,
-      48,
-      73,
-      97
-     ],
-     "regaliaShare": 166,
-     "hereticalShare": 155,
-     "ascendedHereticalShare": 388
+     "base": 182,
+     "scalesWithQuality": true
     },
     "authored": []
    },
    "art": {
-    "base": "/v1/art/468f6a743da28487ca3f86a0581c57a1.f5e618a1ceb63fdf.webp"
+    "base": "/v1/art/57cdb410c31ce446db88feb2593fbeb9.3a183f265d49e8db.webp"
    }
   },
   {
    "def": "1285107459712062168",
    "name": "AUTO VENTING",
-   "description": "AUTOMATICALLY VENTS HEAT WHEN UNSTABLE, TEMPORARILY REDUCING YOUR TURNING ABILITY.",
+   "description": "VENTS HEAT AUTOMATICALLY WHEN YOU ENTER THE UNSTABLE HEAT ZONE. YOUR SHIP TURNS SLOWER WHILE IT VENTS.",
    "facts": [
     {
      "label": "HEAT DISSIPATION",
@@ -1818,7 +1926,7 @@
     {
      "label": "CYCLE DURATION",
      "value": "3",
-     "unit": "S",
+     "unit": "s",
      "tone": "Neutral",
      "id": "CycleDuration",
      "number": 3
@@ -1826,7 +1934,7 @@
     {
      "label": "DEACTIVATION COOLDOWN",
      "value": "30",
-     "unit": "S",
+     "unit": "s",
      "tone": "Neutral",
      "id": "DeactivationCooldown",
      "number": 30
@@ -1843,10 +1951,11 @@
    "category": "Module",
    "slotType": "Subsystem",
    "slotSize": "ONExTWO",
-   "moduleType": "ECM",
+   "moduleType": "Utility",
    "targeting": "CasterAnchored",
    "autoActivateOnOverheat": true,
    "ability": null,
+   "droneController": null,
    "payloads": [],
    "shape": {
     "originRow": 2,
@@ -1933,161 +2042,35 @@
     "modifierPool": {
      "prefix": [
       {
-       "stat": "ECMMaxRange",
+       "stat": "MaxHull",
        "operation": "Multiply",
-       "pool": "ECM",
+       "pool": "Utility",
        "group": 0,
        "augmentedOnly": false,
        "onlyOnModule": null,
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68812",
+         "min": "68485",
+         "max": "71434",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70123",
+         "min": "69992",
+         "max": "74383",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "72089",
+         "min": "72876",
+         "max": "77332",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "75366",
-         "allowed": true
-        }
-       ]
-      },
-      {
-       "stat": "SensorRange",
-       "operation": "Multiply",
-       "pool": "ECM",
-       "group": 0,
-       "augmentedOnly": false,
-       "onlyOnModule": null,
-       "tiers": [
-        {
-         "tier": 1,
-         "min": "66191",
-         "max": "67502",
-         "allowed": true
-        },
-        {
-         "tier": 2,
-         "min": "66846",
-         "max": "67502",
-         "allowed": true
-        },
-        {
-         "tier": 3,
-         "min": "67502",
-         "max": "68812",
-         "allowed": true
-        },
-        {
-         "tier": 4,
-         "min": "67502",
-         "max": "70123",
-         "allowed": true
-        }
-       ]
-      },
-      {
-       "stat": "MineDamage",
-       "operation": "Multiply",
-       "pool": "ECM",
-       "group": 0,
-       "augmentedOnly": false,
-       "onlyOnModule": null,
-       "tiers": [
-        {
-         "tier": 1,
-         "min": "66846",
-         "max": "68812",
-         "allowed": true
-        },
-        {
-         "tier": 2,
-         "min": "67502",
-         "max": "69468",
-         "allowed": true
-        },
-        {
-         "tier": 3,
-         "min": "68157",
-         "max": "70123",
-         "allowed": true
-        },
-        {
-         "tier": 4,
-         "min": "68812",
-         "max": "72089",
-         "allowed": true
-        }
-       ]
-      },
-      {
-       "stat": "MaxMines",
-       "operation": "Add",
-       "pool": "ECM",
-       "group": 0,
-       "augmentedOnly": true,
-       "onlyOnModule": null,
-       "tiers": [
-        {
-         "tier": 1,
-         "min": "65536",
-         "max": "65536",
-         "allowed": true
-        },
-        {
-         "tier": 2,
-         "min": "65536",
-         "max": "65536",
-         "allowed": true
-        }
-       ]
-      }
-     ],
-     "suffix": [
-      {
-       "stat": "MaxHeat",
-       "operation": "Multiply",
-       "pool": "ECM",
-       "group": 0,
-       "augmentedOnly": false,
-       "onlyOnModule": null,
-       "tiers": [
-        {
-         "tier": 1,
-         "min": "67502",
-         "max": "69468",
-         "allowed": true
-        },
-        {
-         "tier": 2,
-         "min": "67502",
-         "max": "70778",
-         "allowed": true
-        },
-        {
-         "tier": 3,
-         "min": "68157",
-         "max": "72744",
-         "allowed": true
-        },
-        {
-         "tier": 4,
-         "min": "68812",
-         "max": "74055",
+         "min": "74383",
+         "max": "80216",
          "allowed": true
         }
        ]
@@ -2095,7 +2078,41 @@
       {
        "stat": "HeatDissipationRate",
        "operation": "Multiply",
-       "pool": "ECM",
+       "pool": "Utility",
+       "group": 0,
+       "augmentedOnly": false,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "66584",
+         "max": "67633",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "67108",
+         "max": "68747",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "68222",
+         "max": "69795",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "68747",
+         "max": "70844",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "MaxHeat",
+       "operation": "Multiply",
+       "pool": "Utility",
        "group": 0,
        "augmentedOnly": false,
        "onlyOnModule": null,
@@ -2103,35 +2120,69 @@
         {
          "tier": 1,
          "min": "66846",
-         "max": "68812",
+         "max": "68091",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70123",
+         "min": "67436",
+         "max": "69337",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "71434",
+         "min": "68747",
+         "max": "70647",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "72744",
+         "min": "69337",
+         "max": "71892",
          "allowed": true
         }
        ]
       },
       {
-       "stat": "SignatureRadius",
+       "stat": "SalvageLuck",
        "operation": "Multiply",
-       "pool": "ECM",
+       "pool": "Utility",
        "group": 0,
        "augmentedOnly": false,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "66715",
+         "max": "67960",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "67371",
+         "max": "69206",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "68616",
+         "max": "70451",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "69206",
+         "max": "71630",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "ScramDuration",
+       "operation": "Multiply",
+       "pool": "Utility",
+       "group": 0,
+       "augmentedOnly": true,
        "onlyOnModule": null,
        "tiers": [
         {
@@ -2142,186 +2193,357 @@
         },
         {
          "tier": 2,
-         "min": "60949",
-         "max": "62915",
-         "allowed": true
-        },
-        {
-         "tier": 3,
-         "min": "58328",
-         "max": "62260",
-         "allowed": true
-        },
-        {
-         "tier": 4,
-         "min": "57017",
-         "max": "61604",
-         "allowed": true
-        }
-       ]
-      },
-      {
-       "stat": "SalvageLuck",
-       "operation": "Multiply",
-       "pool": "ECM",
-       "group": 0,
-       "augmentedOnly": false,
-       "onlyOnModule": null,
-       "tiers": [
-        {
-         "tier": 1,
-         "min": "66846",
-         "max": "68812",
-         "allowed": true
-        },
-        {
-         "tier": 2,
-         "min": "67502",
-         "max": "70123",
-         "allowed": true
-        },
-        {
-         "tier": 3,
-         "min": "68157",
-         "max": "71434",
-         "allowed": true
-        },
-        {
-         "tier": 4,
-         "min": "68812",
-         "max": "72744",
-         "allowed": true
-        }
-       ]
-      },
-      {
-       "stat": "MineTriggerRadius",
-       "operation": "Multiply",
-       "pool": "ECM",
-       "group": 0,
-       "augmentedOnly": false,
-       "onlyOnModule": null,
-       "tiers": [
-        {
-         "tier": 1,
-         "min": "66846",
-         "max": "68812",
-         "allowed": true
-        },
-        {
-         "tier": 2,
-         "min": "67502",
-         "max": "69468",
-         "allowed": true
-        },
-        {
-         "tier": 3,
-         "min": "68157",
-         "max": "70123",
-         "allowed": true
-        },
-        {
-         "tier": 4,
-         "min": "68812",
-         "max": "71434",
-         "allowed": true
-        }
-       ]
-      },
-      {
-       "stat": "MineRechargeTime",
-       "operation": "Multiply",
-       "pool": "ECM",
-       "group": 0,
-       "augmentedOnly": true,
-       "onlyOnModule": null,
-       "tiers": [
-        {
-         "tier": 1,
-         "min": "60949",
-         "max": "62915",
-         "allowed": true
-        },
-        {
-         "tier": 2,
-         "min": "58328",
-         "max": "62260",
+         "min": "59638",
+         "max": "62587",
          "allowed": true
         },
         {
          "tier": 3,
          "min": "57672",
-         "max": "61604",
+         "max": "60621",
          "allowed": true
         },
         {
          "tier": 4,
          "min": "55706",
+         "max": "59638",
+         "allowed": true
+        }
+       ]
+      }
+     ],
+     "suffix": [
+      {
+       "stat": "ArmorResistKinetic",
+       "operation": "DamageReduction",
+       "pool": "Utility",
+       "group": 0,
+       "augmentedOnly": false,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "1048",
+         "max": "2162",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "1638",
+         "max": "3276",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "2686",
+         "max": "4325",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "3276",
+         "max": "5439",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "SensorRange",
+       "operation": "Multiply",
+       "pool": "Utility",
+       "group": 0,
+       "augmentedOnly": false,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "67895",
+         "max": "70189",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "69009",
+         "max": "72482",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "71368",
+         "max": "74842",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "72482",
+         "max": "77135",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "Mass",
+       "operation": "Multiply",
+       "pool": "Utility",
+       "group": 0,
+       "augmentedOnly": false,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "63439",
+         "max": "64488",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "62391",
+         "max": "63964",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "61342",
+         "max": "62915",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "60294",
+         "max": "62391",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "MaxRepairAmount",
+       "operation": "Multiply",
+       "pool": "Utility",
+       "group": 0,
+       "augmentedOnly": false,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "66781",
+         "max": "68026",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "67436",
+         "max": "69271",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "68681",
+         "max": "70516",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "69271",
+         "max": "71761",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "BarrierRegenRate",
+       "operation": "Multiply",
+       "pool": "Utility",
+       "group": 0,
+       "augmentedOnly": false,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "67174",
+         "max": "68812",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "68026",
+         "max": "70451",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "69664",
+         "max": "72089",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "70451",
+         "max": "73728",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "Profile",
+       "operation": "Multiply",
+       "pool": "Utility",
+       "group": 0,
+       "augmentedOnly": false,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "61932",
+         "max": "63767",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "60031",
+         "max": "62784",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "58196",
          "max": "60949",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "56427",
+         "max": "60031",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "MiningSpeed",
+       "operation": "Multiply",
+       "pool": "Utility",
+       "group": 0,
+       "augmentedOnly": false,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "66256",
+         "max": "67043",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "66650",
+         "max": "67764",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "67371",
+         "max": "68550",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "67764",
+         "max": "69271",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "WinchSpeed",
+       "operation": "Multiply",
+       "pool": "Utility",
+       "group": 0,
+       "augmentedOnly": false,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "67567",
+         "max": "69599",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "68616",
+         "max": "71696",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "70713",
+         "max": "73728",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "71696",
+         "max": "75825",
          "allowed": true
         }
        ]
       }
      ]
     },
+    "modifierRange": "65536",
     "typeOverrides": [
      "Turret",
      "Shield",
      "Propulsion",
      "Drone",
-     "ECM",
+     "Tactical",
      "Missile",
-     "Mining",
      "Armor",
      "Utility"
     ],
     "artifacts": [],
     "regalia": [
-     "380494397485989429"
+     "440035740138681725"
     ],
     "hereticals": [
-     "273445768679449137",
-     "277269535299252145",
-     "389202597592192270",
-     "421366082003430097",
-     "429014582939690392",
-     "480188954131773226",
-     "480953009242732218",
-     "488801904439256367",
-     "508826034769534055",
-     "511066426034207871",
-     "520065309061462194",
-     "531771138748473293"
+     "273348005033744251",
+     "276233923328686596",
+     "327028156194984234",
+     "340631723957720250",
+     "341575703460743113",
+     "384198119203812031",
+     "403623045190279764",
+     "422246952293803063",
+     "424259342220093921",
+     "458925580931376598",
+     "460065845972061300",
+     "471124748824829746"
     ],
     "harmonicSets": [
+     "312114608319656631",
      "328586449861078631",
+     "337373312994577494",
+     "344638248667842878",
+     "344800270934446352",
      "355563483137070958",
      "358896232002213805",
      "377848105322041577",
      "405656166137731046",
+     "437906450661345363",
+     "445722227312063614",
      "450130648934888880",
+     "457163747080411177",
      "468976290869027801",
      "470198298653387211",
      "503168870180031669",
-     "529371378710448193"
+     "529371378710448193",
+     "530160312157722861"
     ],
     "rating": {
-     "base": 210,
-     "scalesWithQuality": true,
-     "tierShares": [
-      23,
-      46,
-      69,
-      92
-     ],
-     "regaliaShare": 157,
-     "hereticalShare": 146,
-     "ascendedHereticalShare": 367
+     "base": 262,
+     "scalesWithQuality": true
     },
     "authored": []
    },
    "art": {
-    "base": "/v1/art/67eacd752d2d344f0942872cba39b7d0.ff3d141aa4bf3e79.webp"
+    "base": "/v1/art/62930346908d6434cbf3dc2053f1c073.547e329f24386317.webp"
    }
   },
   {
@@ -2361,6 +2583,7 @@
    "targeting": "CasterAnchored",
    "autoActivateOnOverheat": false,
    "ability": null,
+   "droneController": null,
    "payloads": [],
    "shape": {
     "originRow": 1,
@@ -2470,26 +2693,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68157",
+         "min": "66499",
+         "max": "67462",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "68812",
+         "min": "66981",
+         "max": "68426",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "67502",
-         "max": "69468",
+         "min": "67944",
+         "max": "69389",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68157",
-         "max": "70778",
+         "min": "68426",
+         "max": "70352",
          "allowed": true
         }
        ]
@@ -2504,26 +2727,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "70123",
+         "min": "68632",
+         "max": "71660",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "71434",
+         "min": "70284",
+         "max": "74756",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "69468",
-         "max": "73400",
+         "min": "73311",
+         "max": "77853",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "70123",
-         "max": "75366",
+         "min": "74894",
+         "max": "80881",
          "allowed": true
         }
        ]
@@ -2538,26 +2761,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68812",
+         "min": "66912",
+         "max": "68150",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "69468",
+         "min": "67531",
+         "max": "69527",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "70778",
+         "min": "68907",
+         "max": "70834",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "72089",
+         "min": "69595",
+         "max": "72142",
          "allowed": true
         }
        ]
@@ -2572,26 +2795,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "69468",
+         "min": "66843",
+         "max": "68150",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70778",
+         "min": "67531",
+         "max": "69389",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "72089",
+         "min": "68839",
+         "max": "70696",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "75366",
+         "min": "69458",
+         "max": "72073",
          "allowed": true
         }
        ]
@@ -2608,26 +2831,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "917504",
-         "max": "1638400",
+         "min": "1857951",
+         "max": "3647089",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "1376256",
-         "max": "2490368",
+         "min": "2752520",
+         "max": "5505040",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "1638400",
-         "max": "3407872",
+         "min": "4610471",
+         "max": "7362991",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "2359296",
-         "max": "4849664",
+         "min": "5573853",
+         "max": "9220942",
          "allowed": true
         }
        ]
@@ -2642,26 +2865,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "2359296",
-         "max": "4259840",
+         "min": "2133203",
+         "max": "4266406",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "3604480",
-         "max": "4849664",
+         "min": "3165398",
+         "max": "6399609",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "3997696",
-         "max": "5439488",
+         "min": "5298601",
+         "max": "8532812",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "4980736",
-         "max": "7274496",
+         "min": "6399609",
+         "max": "10666015",
          "allowed": true
         }
        ]
@@ -2676,26 +2899,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68157",
+         "min": "67944",
+         "max": "70352",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "68812",
+         "min": "69183",
+         "max": "72830",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "67502",
-         "max": "70123",
+         "min": "71591",
+         "max": "75238",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68157",
-         "max": "71434",
+         "min": "72830",
+         "max": "77647",
          "allowed": true
         }
        ]
@@ -2710,26 +2933,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "69468",
+         "min": "66637",
+         "max": "67738",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70778",
+         "min": "67256",
+         "max": "68839",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "73400",
+         "min": "68357",
+         "max": "70008",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "74711",
+         "min": "68907",
+         "max": "71109",
          "allowed": true
         }
        ]
@@ -2744,26 +2967,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "69468",
+         "min": "66843",
+         "max": "68082",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70778",
+         "min": "67462",
+         "max": "69389",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "72089",
+         "min": "68770",
+         "max": "70628",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "73400",
+         "min": "69389",
+         "max": "71935",
          "allowed": true
         }
        ]
@@ -2779,13 +3002,13 @@
         {
          "tier": 1,
          "min": "65536",
-         "max": "65536",
+         "max": "131072",
          "allowed": true
         },
         {
          "tier": 2,
          "min": "131072",
-         "max": "131072",
+         "max": "196608",
          "allowed": true
         }
        ]
@@ -2800,40 +3023,108 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "1310",
-         "max": "3276",
+         "min": "1169",
+         "max": "2270",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "1966",
-         "max": "3932",
+         "min": "1720",
+         "max": "3440",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "2621",
-         "max": "4587",
+         "min": "2821",
+         "max": "4541",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "3276",
-         "max": "5242",
+         "min": "3440",
+         "max": "5711",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "ReflectDamage",
+       "operation": "Multiply",
+       "pool": "Armor",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "69251",
+         "max": "73105",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "71316",
+         "max": "77027",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "75101",
+         "max": "80881",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "77027",
+         "max": "84666",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "ArmorResistExplosive",
+       "operation": "DamageReduction",
+       "pool": "Armor",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "1651",
+         "max": "3371",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "2546",
+         "max": "5023",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "4197",
+         "max": "6743",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "5023",
+         "max": "8395",
          "allowed": true
         }
        ]
       }
      ]
     },
+    "modifierRange": "68813",
     "typeOverrides": [
      "Turret",
      "Shield",
      "Propulsion",
      "Drone",
-     "ECM",
+     "Tactical",
      "Missile",
-     "Mining",
      "Armor",
      "Utility"
     ],
@@ -2843,42 +3134,49 @@
     ],
     "hereticals": [
      "289273414964130488",
-     "331804870597123891",
-     "349410853447822890",
+     "311600979193381277",
+     "332948100208339087",
      "352199355482945619",
      "375639260894649849",
-     "379385589551641468",
+     "379833303202655212",
      "417561518021970979",
-     "419845879662142468",
-     "421832900024042259",
-     "442802928596557944",
+     "420246636229035880",
      "447335584261504002",
+     "457700397616443008",
+     "483570514971181652",
      "504000692289434716"
     ],
     "harmonicSets": [
+     "289808222837836629",
+     "312114608319656631",
+     "312576394052999040",
      "328586449861078631",
+     "337373312994577494",
+     "344638248667842878",
+     "344800270934446352",
+     "346961943111404135",
      "355563483137070958",
+     "358372110024049673",
      "358896232002213805",
      "377848105322041577",
+     "387752940368331742",
      "405656166137731046",
+     "437906450661345363",
+     "445722227312063614",
      "450130648934888880",
+     "457163747080411177",
      "468976290869027801",
      "470198298653387211",
+     "490992027693803112",
+     "494063223365188862",
      "503168870180031669",
-     "529371378710448193"
+     "505454203723768484",
+     "529371378710448193",
+     "530160312157722861"
     ],
     "rating": {
-     "base": 308,
-     "scalesWithQuality": true,
-     "tierShares": [
-      33,
-      67,
-      101,
-      135
-     ],
-     "regaliaShare": 231,
-     "hereticalShare": 215,
-     "ascendedHereticalShare": 538
+     "base": 374,
+     "scalesWithQuality": true
     },
     "authored": [
      {
@@ -2886,12 +3184,12 @@
       "quality": "Faction",
       "rarity": "Normal",
       "isIdentified": true,
-      "pointRating": 261
+      "pointRating": 317
      }
     ]
    },
    "art": {
-    "base": "/v1/art/a9bb5deaad42b4ea4ac08c22718da92a.e765ba993e4a87e6.webp"
+    "base": "/v1/art/28289fb35861c4025b0e8ac4bd3f40f6.03cc0acc97ef901a.webp"
    }
   },
   {
@@ -2909,11 +3207,11 @@
     },
     {
      "label": "MASS",
-     "value": "-6%",
+     "value": "-7%",
      "unit": null,
      "tone": "Positive",
      "id": "Mass",
-     "number": -5.999756
+     "number": -7.0007324
     },
     {
      "label": "MAX VELOCITY",
@@ -2931,6 +3229,7 @@
    "targeting": "CasterAnchored",
    "autoActivateOnOverheat": false,
    "ability": null,
+   "droneController": null,
    "payloads": [],
    "shape": {
     "originRow": 2,
@@ -2994,6 +3293,7 @@
      "Augmented",
      "Prototype",
      "Artifact",
+     "Regalia",
      "Harmonic",
      "Heretical"
     ],
@@ -3026,26 +3326,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68812",
+         "min": "66125",
+         "max": "66715",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "69468",
+         "min": "66453",
+         "max": "67305",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "70123",
+         "min": "67043",
+         "max": "67895",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68157",
-         "max": "71434",
+         "min": "67305",
+         "max": "68550",
          "allowed": true
         }
        ]
@@ -3060,26 +3360,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68812",
+         "min": "67698",
+         "max": "69861",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70123",
+         "min": "68812",
+         "max": "72089",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "71434",
+         "min": "70975",
+         "max": "74252",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "72744",
+         "min": "72089",
+         "max": "76349",
          "allowed": true
         }
        ]
@@ -3095,25 +3395,25 @@
         {
          "tier": 1,
          "min": "66846",
-         "max": "68157",
+         "max": "68026",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "68812",
+         "min": "67436",
+         "max": "69337",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "67502",
-         "max": "70123",
+         "min": "68747",
+         "max": "70582",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68157",
-         "max": "71434",
+         "min": "69402",
+         "max": "71827",
          "allowed": true
         }
        ]
@@ -3128,26 +3428,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68812",
+         "min": "66584",
+         "max": "67633",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "69468",
+         "min": "67174",
+         "max": "68681",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "67502",
-         "max": "70778",
+         "min": "68222",
+         "max": "69730",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68157",
-         "max": "72089",
+         "min": "68747",
+         "max": "70778",
          "allowed": true
         }
        ]
@@ -3162,26 +3462,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "69468",
+         "min": "67829",
+         "max": "69992",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70778",
+         "min": "68878",
+         "max": "72220",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "72089",
+         "min": "71106",
+         "max": "74383",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "73400",
+         "min": "72220",
+         "max": "76677",
          "allowed": true
         }
        ]
@@ -3198,26 +3498,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
+         "min": "67567",
          "max": "69468",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70778",
+         "min": "68550",
+         "max": "71434",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "72089",
+         "min": "70582",
+         "max": "73596",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "74711",
+         "min": "71565",
+         "max": "75563",
          "allowed": true
         }
        ]
@@ -3232,26 +3532,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "62915",
-         "max": "64226",
+         "min": "63439",
+         "max": "64488",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "62260",
-         "max": "63570",
+         "min": "62391",
+         "max": "63964",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "61604",
+         "min": "61342",
          "max": "62915",
          "allowed": true
         },
         {
          "tier": 4,
          "min": "60294",
-         "max": "62260",
+         "max": "62391",
          "allowed": true
         }
        ]
@@ -3266,90 +3566,91 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68812",
+         "min": "66781",
+         "max": "67960",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "69468",
+         "min": "67371",
+         "max": "69206",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "67502",
-         "max": "70778",
+         "min": "68616",
+         "max": "70385",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68157",
-         "max": "72089",
+         "min": "69206",
+         "max": "71630",
          "allowed": true
         }
        ]
       }
      ]
     },
+    "modifierRange": "65536",
     "typeOverrides": [
      "Turret",
      "Shield",
      "Propulsion",
      "Drone",
-     "ECM",
+     "Tactical",
      "Missile",
-     "Mining",
      "Armor",
      "Utility"
     ],
     "artifacts": [
      "442331544196374989"
     ],
-    "regalia": [],
+    "regalia": [
+     "467049357686335202"
+    ],
     "hereticals": [
      "280927685736360386",
-     "347097589403001214",
+     "365694271080720089",
+     "427290929439511251",
      "458374949384075336",
      "474955037326832127",
      "489740520453018007",
      "491442517304958230",
      "495455446172856611",
-     "495996874474364707",
      "503946266686376183",
+     "505944070966755692",
      "520232485227331586",
-     "522514222274932859",
-     "524811216334225875"
+     "522514222274932859"
     ],
     "harmonicSets": [
+     "312114608319656631",
      "328586449861078631",
+     "337373312994577494",
+     "344638248667842878",
+     "344800270934446352",
      "355563483137070958",
      "358896232002213805",
      "377848105322041577",
      "405656166137731046",
+     "437906450661345363",
+     "445722227312063614",
      "450130648934888880",
+     "457163747080411177",
      "468976290869027801",
      "470198298653387211",
      "503168870180031669",
-     "529371378710448193"
+     "529371378710448193",
+     "530160312157722861"
     ],
     "rating": {
-     "base": 198,
-     "scalesWithQuality": true,
-     "tierShares": [
-      21,
-      43,
-      65,
-      87
-     ],
-     "regaliaShare": 148,
-     "hereticalShare": 138,
-     "ascendedHereticalShare": 346
+     "base": 254,
+     "scalesWithQuality": true
     },
     "authored": []
    },
    "art": {
-    "base": "/v1/art/2e07f2cd0c8a64467ae17c3764b8009c.b34a7d0447bfe87a.webp"
+    "base": "/v1/art/f5359b63da2054462a39f64316a5abd7.1fa21c5f5987fc49.webp"
    }
   },
   {
@@ -3359,19 +3660,19 @@
    "facts": [
     {
      "label": "MISSILE DAMAGE",
-     "value": "+10%",
+     "value": "+13%",
      "unit": null,
      "tone": "Positive",
      "id": "GuidedDamageMultiplier",
-     "number": 10.00061
+     "number": 13.000488
     },
     {
      "label": "MAX HEAT CAPACITY",
-     "value": "-8%",
+     "value": "-6%",
      "unit": null,
      "tone": "Negative",
      "id": "MaxHeatCapacity",
-     "number": -8.000183
+     "number": -5.999756
     }
    ],
    "category": "Module",
@@ -3381,6 +3682,7 @@
    "targeting": "CasterAnchored",
    "autoActivateOnOverheat": false,
    "ability": null,
+   "droneController": null,
    "payloads": [],
    "shape": {
     "originRow": 2,
@@ -3475,26 +3777,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "67502",
+         "min": "66453",
+         "max": "67371",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "66846",
-         "max": "68157",
+         "min": "66912",
+         "max": "68288",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "67502",
-         "max": "68812",
+         "min": "67829",
+         "max": "69206",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68157",
-         "max": "69468",
+         "min": "68288",
+         "max": "70057",
          "allowed": true
         }
        ]
@@ -3509,26 +3811,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "70123",
+         "min": "67829",
+         "max": "70057",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "71434",
+         "min": "68943",
+         "max": "72286",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "72744",
+         "min": "71172",
+         "max": "74514",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "74055",
+         "min": "72286",
+         "max": "76742",
          "allowed": true
         }
        ]
@@ -3543,26 +3845,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66191",
-         "max": "67502",
+         "min": "67895",
+         "max": "70189",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "66846",
-         "max": "68812",
+         "min": "69009",
+         "max": "72482",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "67502",
-         "max": "69468",
+         "min": "71368",
+         "max": "74842",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "67502",
-         "max": "70123",
+         "min": "72482",
+         "max": "77135",
          "allowed": true
         }
        ]
@@ -3577,32 +3879,32 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68812",
+         "min": "67764",
+         "max": "69992",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "69468",
+         "min": "68878",
+         "max": "72220",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "70123",
+         "min": "71106",
+         "max": "74383",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "72089",
+         "min": "72220",
+         "max": "76611",
          "allowed": true
         }
        ]
       },
       {
-       "stat": "ECMMaxRange",
+       "stat": "TacticalMaxRange",
        "operation": "Multiply",
        "pool": "Missile",
        "group": 0,
@@ -3611,26 +3913,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "69468",
+         "min": "67764",
+         "max": "69992",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70778",
+         "min": "68943",
+         "max": "72351",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "72744",
+         "min": "71237",
+         "max": "74579",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "74711",
+         "min": "72351",
+         "max": "76873",
          "allowed": true
         }
        ]
@@ -3647,26 +3949,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "67502",
+         "min": "68354",
+         "max": "71106",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "66846",
-         "max": "68157",
+         "min": "69730",
+         "max": "73859",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "67502",
-         "max": "68812",
+         "min": "72482",
+         "max": "76677",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "67502",
-         "max": "70123",
+         "min": "73859",
+         "max": "79429",
          "allowed": true
         }
        ]
@@ -3681,26 +3983,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "60949",
-         "max": "63570",
+         "min": "62653",
+         "max": "64095",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "58983",
-         "max": "62260",
+         "min": "61277",
+         "max": "63374",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "56361",
-         "max": "61604",
+         "min": "59835",
+         "max": "61932",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "53740",
-         "max": "60949",
+         "min": "58393",
+         "max": "61277",
          "allowed": true
         }
        ]
@@ -3715,33 +4017,33 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "69468",
+         "min": "66584",
+         "max": "67633",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70123",
+         "min": "67108",
+         "max": "68747",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "70778",
+         "min": "68222",
+         "max": "69795",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "72744",
+         "min": "68747",
+         "max": "70844",
          "allowed": true
         }
        ]
       },
       {
        "stat": "MaxMissiles",
-       "operation": "Add",
+       "operation": "Multiply",
        "pool": "Missile",
        "group": 0,
        "augmentedOnly": true,
@@ -3749,88 +4051,121 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "65536",
-         "max": "65536",
+         "min": "67960",
+         "max": "70320",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "65536",
-         "max": "65536",
+         "min": "69140",
+         "max": "72679",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "65536",
-         "max": "65536",
+         "min": "71499",
+         "max": "75038",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "65536",
-         "max": "65536",
+         "min": "72679",
+         "max": "77398",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "MissileBlastRadius",
+       "operation": "Multiply",
+       "pool": "Missile",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "67502",
+         "max": "69468",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "68485",
+         "max": "71434",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "70451",
+         "max": "73400",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "71434",
+         "max": "75366",
          "allowed": true
         }
        ]
       }
      ]
     },
+    "modifierRange": "65536",
     "typeOverrides": [
      "Turret",
      "Shield",
      "Propulsion",
      "Drone",
-     "ECM",
+     "Tactical",
      "Missile",
-     "Mining",
      "Armor",
      "Utility"
     ],
     "artifacts": [],
     "regalia": [],
     "hereticals": [
-     "274708230701435833",
-     "287389899665212534",
      "315815665894295977",
      "319174177868921608",
      "356887229984011192",
-     "374853203525913872",
-     "375306639517716533",
      "377408589991319221",
      "379721108944761365",
      "390785584445147492",
-     "423060597797749739",
-     "461015603556779592"
+     "454600010581365634",
+     "461015603556779592",
+     "481640156435971643",
+     "504267651683002350",
+     "504534355418759518",
+     "527202801478722671"
     ],
     "harmonicSets": [
+     "312114608319656631",
      "328586449861078631",
+     "337373312994577494",
+     "344638248667842878",
+     "344800270934446352",
      "355563483137070958",
      "358896232002213805",
      "377848105322041577",
      "405656166137731046",
+     "437906450661345363",
+     "445722227312063614",
      "450130648934888880",
+     "457163747080411177",
      "468976290869027801",
      "470198298653387211",
      "503168870180031669",
-     "529371378710448193"
+     "529371378710448193",
+     "530160312157722861"
     ],
     "rating": {
-     "base": 206,
-     "scalesWithQuality": true,
-     "tierShares": [
-      22,
-      45,
-      67,
-      90
-     ],
-     "regaliaShare": 154,
-     "hereticalShare": 144,
-     "ascendedHereticalShare": 360
+     "base": 188,
+     "scalesWithQuality": true
     },
     "authored": []
    },
    "art": {
-    "base": "/v1/art/240f81d4228e2414aa8d5a69b091f1ce.6a609c4172142e71.webp"
+    "base": "/v1/art/21c78c0b7de934d5f89ffb20db3a8b3c.70d5a26a9d73e626.webp"
    }
   },
   {
@@ -3840,27 +4175,27 @@
    "facts": [
     {
      "label": "ARMOR KINETIC RESIST",
-     "value": "-4%",
+     "value": "-6%",
      "unit": null,
      "tone": "Negative",
      "id": "ResistanceKinetic",
-     "number": -3.9993286
+     "number": -5.999756
     },
     {
      "label": "MASS",
-     "value": "-2%",
+     "value": "-5%",
      "unit": null,
      "tone": "Positive",
      "id": "Mass",
-     "number": -2.0004272
+     "number": -5.000305
     },
     {
-     "label": "SIGNATURE RADIUS",
-     "value": "-18%",
+     "label": "PROFILE",
+     "value": "-21%",
      "unit": null,
      "tone": "Positive",
-     "id": "SignatureRadius",
-     "number": -17.999268
+     "id": "Profile",
+     "number": -21.000671
     }
    ],
    "category": "Module",
@@ -3870,6 +4205,7 @@
    "targeting": "CasterAnchored",
    "autoActivateOnOverheat": false,
    "ability": null,
+   "droneController": null,
    "payloads": [],
    "shape": {
     "originRow": 2,
@@ -3964,26 +4300,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "70123",
+         "min": "68485",
+         "max": "71434",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68812",
-         "max": "72744",
+         "min": "69992",
+         "max": "74383",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "70123",
-         "max": "74711",
+         "min": "72876",
+         "max": "77332",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "76021",
+         "min": "74383",
+         "max": "80216",
          "allowed": true
         }
        ]
@@ -3998,26 +4334,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "68812",
+         "min": "66584",
+         "max": "67633",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70123",
+         "min": "67108",
+         "max": "68747",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "71434",
+         "min": "68222",
+         "max": "69795",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "73400",
+         "min": "68747",
+         "max": "70844",
          "allowed": true
         }
        ]
@@ -4033,25 +4369,25 @@
         {
          "tier": 1,
          "min": "66846",
-         "max": "68812",
+         "max": "68091",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70123",
+         "min": "67436",
+         "max": "69337",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "70778",
+         "min": "68747",
+         "max": "70647",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "72744",
+         "min": "69337",
+         "max": "71892",
          "allowed": true
         }
        ]
@@ -4066,26 +4402,60 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "69468",
+         "min": "66715",
+         "max": "67960",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70778",
+         "min": "67371",
+         "max": "69206",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "72089",
+         "min": "68616",
+         "max": "70451",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "74711",
+         "min": "69206",
+         "max": "71630",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "ScramDuration",
+       "operation": "Multiply",
+       "pool": "Utility",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "61604",
+         "max": "63570",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "59638",
+         "max": "62587",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "57672",
+         "max": "60621",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "55706",
+         "max": "59638",
          "allowed": true
         }
        ]
@@ -4102,26 +4472,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "1310",
-         "max": "2621",
+         "min": "1048",
+         "max": "2162",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "1966",
+         "min": "1638",
          "max": "3276",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "2621",
-         "max": "3932",
+         "min": "2686",
+         "max": "4325",
          "allowed": true
         },
         {
          "tier": 4,
          "min": "3276",
-         "max": "5242",
+         "max": "5439",
          "allowed": true
         }
        ]
@@ -4136,26 +4506,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66191",
-         "max": "67502",
+         "min": "67895",
+         "max": "70189",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "66846",
-         "max": "68812",
+         "min": "69009",
+         "max": "72482",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "67502",
-         "max": "69468",
+         "min": "71368",
+         "max": "74842",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "67502",
-         "max": "70123",
+         "min": "72482",
+         "max": "77135",
          "allowed": true
         }
        ]
@@ -4170,26 +4540,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "63570",
-         "max": "64881",
+         "min": "63439",
+         "max": "64488",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "62915",
-         "max": "64226",
+         "min": "62391",
+         "max": "63964",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "62260",
-         "max": "63570",
+         "min": "61342",
+         "max": "62915",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "61604",
-         "max": "62915",
+         "min": "60294",
+         "max": "62391",
          "allowed": true
         }
        ]
@@ -4204,26 +4574,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "68157",
-         "max": "70778",
+         "min": "66781",
+         "max": "68026",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68812",
-         "max": "72089",
+         "min": "67436",
+         "max": "69271",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "69468",
-         "max": "73400",
+         "min": "68681",
+         "max": "70516",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "70778",
-         "max": "75366",
+         "min": "69271",
+         "max": "71761",
          "allowed": true
         }
        ]
@@ -4238,32 +4608,32 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "68157",
-         "max": "70778",
+         "min": "67174",
+         "max": "68812",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68812",
-         "max": "72089",
+         "min": "68026",
+         "max": "70451",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "69468",
-         "max": "73400",
+         "min": "69664",
+         "max": "72089",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "70778",
-         "max": "75366",
+         "min": "70451",
+         "max": "73728",
          "allowed": true
         }
        ]
       },
       {
-       "stat": "SignatureRadius",
+       "stat": "Profile",
        "operation": "Multiply",
        "pool": "Utility",
        "group": 0,
@@ -4272,26 +4642,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "61604",
-         "max": "63570",
+         "min": "61932",
+         "max": "63767",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "60949",
-         "max": "62915",
+         "min": "60031",
+         "max": "62784",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "59638",
-         "max": "62260",
+         "min": "58196",
+         "max": "60949",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "58983",
-         "max": "61604",
+         "min": "56427",
+         "max": "60031",
          "allowed": true
         }
        ]
@@ -4306,26 +4676,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "69468",
+         "min": "66256",
+         "max": "67043",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70123",
+         "min": "66650",
+         "max": "67764",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "71434",
+         "min": "67371",
+         "max": "68550",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "72089",
+         "min": "67764",
+         "max": "69271",
          "allowed": true
         }
        ]
@@ -4340,40 +4710,40 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "69468",
+         "min": "67567",
+         "max": "69599",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70123",
+         "min": "68616",
+         "max": "71696",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "71434",
+         "min": "70713",
+         "max": "73728",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "72089",
+         "min": "71696",
+         "max": "75825",
          "allowed": true
         }
        ]
       }
      ]
     },
+    "modifierRange": "65536",
     "typeOverrides": [
      "Turret",
      "Shield",
      "Propulsion",
      "Drone",
-     "ECM",
+     "Tactical",
      "Missile",
-     "Mining",
      "Armor",
      "Utility"
     ],
@@ -4381,47 +4751,46 @@
     "regalia": [],
     "hereticals": [
      "273348005033744251",
+     "276233923328686596",
+     "327028156194984234",
+     "340631723957720250",
+     "341575703460743113",
      "384198119203812031",
      "403623045190279764",
-     "404940237732457155",
      "422246952293803063",
      "424259342220093921",
-     "427290929439511251",
      "458925580931376598",
      "460065845972061300",
-     "464864253914993658",
-     "471124748824829746",
-     "509558342704662516"
+     "471124748824829746"
     ],
     "harmonicSets": [
+     "312114608319656631",
      "328586449861078631",
+     "337373312994577494",
+     "344638248667842878",
+     "344800270934446352",
      "355563483137070958",
      "358896232002213805",
      "377848105322041577",
      "405656166137731046",
+     "437906450661345363",
+     "445722227312063614",
      "450130648934888880",
+     "457163747080411177",
      "468976290869027801",
      "470198298653387211",
      "503168870180031669",
-     "529371378710448193"
+     "529371378710448193",
+     "530160312157722861"
     ],
     "rating": {
-     "base": 210,
-     "scalesWithQuality": true,
-     "tierShares": [
-      23,
-      46,
-      69,
-      92
-     ],
-     "regaliaShare": 157,
-     "hereticalShare": 146,
-     "ascendedHereticalShare": 367
+     "base": 212,
+     "scalesWithQuality": true
     },
     "authored": []
    },
    "art": {
-    "base": "/v1/art/929da42b2da6346d3b8c7ae0b983138b.e768963b17ea16a1.webp"
+    "base": "/v1/art/f9c69c9da1a844110a303634ee0a54c5.3c2b20b9d3b5924a.webp"
    }
   },
   {
@@ -4435,22 +4804,22 @@
      "unit": null,
      "tone": "Positive",
      "id": "TurretTrackingSpeed",
-     "number": 9.999084
+     "number": 10.00061
     },
     {
      "label": "TURRET RANGE",
-     "value": "+14%",
+     "value": "+12%",
      "unit": null,
      "tone": "Positive",
      "id": "TurretRangeMultiplier",
-     "number": 13.999939
+     "number": 11.999512
     },
     {
-     "label": "SIGNATURE RADIUS",
+     "label": "PROFILE",
      "value": "+10%",
      "unit": null,
      "tone": "Negative",
-     "id": "SignatureRadius",
+     "id": "Profile",
      "number": 10.00061
     }
    ],
@@ -4461,6 +4830,7 @@
    "targeting": "CasterAnchored",
    "autoActivateOnOverheat": false,
    "ability": null,
+   "droneController": null,
    "payloads": [],
    "shape": {
     "originRow": 2,
@@ -4557,26 +4927,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66191",
-         "max": "66846",
+         "min": "66256",
+         "max": "66912",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "66846",
-         "max": "67502",
+         "min": "66584",
+         "max": "67633",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "66846",
-         "max": "68812",
+         "min": "67305",
+         "max": "68354",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "67502",
-         "max": "69468",
+         "min": "67633",
+         "max": "69009",
          "allowed": true
         }
        ]
@@ -4591,26 +4961,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68812",
+         "min": "68878",
+         "max": "72351",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70123",
+         "min": "70713",
+         "max": "75694",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "71434",
+         "min": "74055",
+         "max": "79036",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "73400",
+         "min": "75694",
+         "max": "82509",
          "allowed": true
         }
        ]
@@ -4625,26 +4995,60 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "62915",
-         "max": "64226",
+         "min": "63308",
+         "max": "64357",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "62260",
-         "max": "63570",
+         "min": "62194",
+         "max": "63833",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "60949",
-         "max": "63570",
+         "min": "61015",
+         "max": "62653",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "59638",
-         "max": "62915",
+         "min": "59900",
+         "max": "62129",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "TurretAbilityCooldown",
+       "operation": "Multiply",
+       "pool": "Turret",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "58524",
+         "max": "61998",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "54985",
+         "max": "60294",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "51512",
+         "max": "56755",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "47973",
+         "max": "54985",
          "allowed": true
         }
        ]
@@ -4661,26 +5065,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
+         "min": "67174",
          "max": "68812",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70123",
+         "min": "68026",
+         "max": "70516",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "72744",
+         "min": "69730",
+         "max": "72089",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "74711",
+         "min": "70516",
+         "max": "73859",
          "allowed": true
         }
        ]
@@ -4695,26 +5099,26 @@
        "tiers": [
         {
          "tier": 1,
+         "min": "66387",
+         "max": "67305",
+         "allowed": true
+        },
+        {
+         "tier": 2,
          "min": "66846",
          "max": "68157",
          "allowed": true
         },
         {
-         "tier": 2,
-         "min": "67502",
-         "max": "69468",
-         "allowed": true
-        },
-        {
          "tier": 3,
-         "min": "68157",
-         "max": "70123",
+         "min": "67764",
+         "max": "69009",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "72089",
+         "min": "68157",
+         "max": "69926",
          "allowed": true
         }
        ]
@@ -4729,33 +5133,33 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "68812",
+         "min": "66781",
+         "max": "67960",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70123",
+         "min": "67371",
+         "max": "69206",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "71434",
+         "min": "68616",
+         "max": "70385",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "73400",
+         "min": "69206",
+         "max": "71565",
          "allowed": true
         }
        ]
       },
       {
        "stat": "MaxAmmoCount",
-       "operation": "Add",
+       "operation": "Multiply",
        "pool": "Turret",
        "group": 0,
        "augmentedOnly": true,
@@ -4763,28 +5167,108 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "65536",
-         "max": "65536",
+         "min": "67174",
+         "max": "68812",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "131072",
-         "max": "131072",
+         "min": "68026",
+         "max": "70385",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "69599",
+         "max": "72024",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "70385",
+         "max": "73662",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "TurretCritDamage",
+       "operation": "Multiply",
+       "pool": "Turret",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "67698",
+         "max": "69861",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "68747",
+         "max": "72024",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "70909",
+         "max": "74186",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "72024",
+         "max": "76349",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "TurretReloadTime",
+       "operation": "Multiply",
+       "pool": "Turret",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "61735",
+         "max": "63636",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "59835",
+         "max": "62718",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "58000",
+         "max": "60818",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "56099",
+         "max": "59835",
          "allowed": true
         }
        ]
       }
      ]
     },
+    "modifierRange": "65536",
     "typeOverrides": [
      "Turret",
      "Shield",
      "Propulsion",
      "Drone",
-     "ECM",
+     "Tactical",
      "Missile",
-     "Mining",
      "Armor",
      "Utility"
     ],
@@ -4792,51 +5276,50 @@
      "403671240517905438"
     ],
     "regalia": [
-     "398496575653313900"
+     "427127664868889153"
     ],
     "hereticals": [
      "274880764621880714",
-     "275358414527684314",
      "276059728624600177",
+     "306105546144495686",
      "316013086141699315",
-     "322411867475404507",
      "357599346201734503",
+     "360681399770534524",
      "415860085692985896",
      "447208900674634138",
      "448044838534875217",
-     "460346436721268090",
      "505992779918566756",
+     "514916141781855865",
      "529756410021538794"
     ],
     "harmonicSets": [
+     "312114608319656631",
      "328586449861078631",
+     "337373312994577494",
+     "344638248667842878",
+     "344800270934446352",
      "355563483137070958",
      "358896232002213805",
      "377848105322041577",
      "405656166137731046",
+     "437906450661345363",
+     "445722227312063614",
      "450130648934888880",
+     "457163747080411177",
      "468976290869027801",
      "470198298653387211",
      "503168870180031669",
-     "529371378710448193"
+     "529371378710448193",
+     "530160312157722861"
     ],
     "rating": {
-     "base": 206,
-     "scalesWithQuality": true,
-     "tierShares": [
-      22,
-      45,
-      67,
-      90
-     ],
-     "regaliaShare": 154,
-     "hereticalShare": 144,
-     "ascendedHereticalShare": 360
+     "base": 280,
+     "scalesWithQuality": true
     },
     "authored": []
    },
    "art": {
-    "base": "/v1/art/a48cde2a5b27b4f688f7d458c5e097dd.dcaaa5c3923af79e.webp"
+    "base": "/v1/art/9d1e8c65ea55143e38e235ce3a9a3c8c.242f3195fd1b243b.webp"
    }
   },
   {
@@ -4854,11 +5337,11 @@
     },
     {
      "label": "BARRIER HP",
-     "value": "+22%",
+     "value": "+21%",
      "unit": null,
      "tone": "Positive",
      "id": "BarrierHitPoints",
-     "number": 22.000122
+     "number": 21.000671
     },
     {
      "label": "MASS",
@@ -4876,6 +5359,7 @@
    "targeting": "CasterAnchored",
    "autoActivateOnOverheat": false,
    "ability": null,
+   "droneController": null,
    "payloads": [],
    "shape": {
     "originRow": 2,
@@ -4970,26 +5454,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "70123",
+         "min": "67108",
+         "max": "68681",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68812",
-         "max": "72744",
+         "min": "67895",
+         "max": "70254",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "70123",
-         "max": "74711",
+         "min": "69468",
+         "max": "71827",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "76021",
+         "min": "70254",
+         "max": "73400",
          "allowed": true
         }
        ]
@@ -5004,26 +5488,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "68812",
+         "min": "66584",
+         "max": "67633",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70123",
+         "min": "67108",
+         "max": "68747",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "71434",
+         "min": "68222",
+         "max": "69795",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "73400",
+         "min": "68747",
+         "max": "70844",
          "allowed": true
         }
        ]
@@ -5039,25 +5523,25 @@
         {
          "tier": 1,
          "min": "66846",
-         "max": "68812",
+         "max": "68091",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70123",
+         "min": "67436",
+         "max": "69337",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "70778",
+         "min": "68747",
+         "max": "70647",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "72744",
+         "min": "69337",
+         "max": "71892",
          "allowed": true
         }
        ]
@@ -5074,26 +5558,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "69468",
+         "min": "67174",
+         "max": "68812",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70778",
+         "min": "68026",
+         "max": "70451",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
+         "min": "69664",
          "max": "72089",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "74711",
+         "min": "70451",
+         "max": "73728",
          "allowed": true
         }
        ]
@@ -5108,26 +5592,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66191",
-         "max": "67502",
+         "min": "67895",
+         "max": "70189",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "66846",
-         "max": "68812",
+         "min": "69009",
+         "max": "72482",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "67502",
-         "max": "69468",
+         "min": "71368",
+         "max": "74842",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "67502",
-         "max": "70123",
+         "min": "72482",
+         "max": "77135",
          "allowed": true
         }
        ]
@@ -5142,32 +5626,32 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "63570",
-         "max": "64881",
+         "min": "63439",
+         "max": "64488",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "62915",
-         "max": "64226",
+         "min": "62391",
+         "max": "63964",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "62260",
-         "max": "63570",
+         "min": "61342",
+         "max": "62915",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "61604",
-         "max": "62915",
+         "min": "60294",
+         "max": "62391",
          "allowed": true
         }
        ]
       },
       {
-       "stat": "SignatureRadius",
+       "stat": "Profile",
        "operation": "Multiply",
        "pool": "Shield",
        "group": 0,
@@ -5176,26 +5660,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "61604",
-         "max": "63570",
+         "min": "61932",
+         "max": "63767",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "60949",
-         "max": "62915",
+         "min": "60031",
+         "max": "62784",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "59638",
-         "max": "62260",
+         "min": "58196",
+         "max": "60949",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "58983",
-         "max": "61604",
+         "min": "56427",
+         "max": "60031",
          "allowed": true
         }
        ]
@@ -5210,40 +5694,40 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "2621",
-         "max": "4587",
+         "min": "2883",
+         "max": "5701",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "3276",
-         "max": "5242",
+         "min": "4325",
+         "max": "8585",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "3932",
-         "max": "5898",
+         "min": "7143",
+         "max": "11403",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "4587",
-         "max": "6553",
+         "min": "8585",
+         "max": "14286",
          "allowed": true
         }
        ]
       }
      ]
     },
+    "modifierRange": "65536",
     "typeOverrides": [
      "Turret",
      "Shield",
      "Propulsion",
      "Drone",
-     "ECM",
+     "Tactical",
      "Missile",
-     "Mining",
      "Armor",
      "Utility"
     ],
@@ -5264,41 +5748,48 @@
      "527604196438151787"
     ],
     "harmonicSets": [
+     "312114608319656631",
      "328586449861078631",
+     "337373312994577494",
+     "344638248667842878",
+     "344800270934446352",
      "355563483137070958",
      "358896232002213805",
      "377848105322041577",
      "405656166137731046",
+     "437906450661345363",
+     "445722227312063614",
      "450130648934888880",
+     "457163747080411177",
      "468976290869027801",
      "470198298653387211",
      "503168870180031669",
-     "529371378710448193"
+     "529371378710448193",
+     "530160312157722861"
     ],
     "rating": {
-     "base": 210,
-     "scalesWithQuality": true,
-     "tierShares": [
-      23,
-      46,
-      69,
-      92
-     ],
-     "regaliaShare": 157,
-     "hereticalShare": 146,
-     "ascendedHereticalShare": 367
+     "base": 212,
+     "scalesWithQuality": true
     },
     "authored": []
    },
    "art": {
-    "base": "/v1/art/8eecdedbf98ba40a09363ee0e91b3521.24190a2fa2e26f87.webp"
+    "base": "/v1/art/96019d558b22c41eea3e64a6d56e92bc.58871ce3373f8329.webp"
    }
   },
   {
    "def": "1387039041809030747",
    "name": "PROPULSION CONDUIT",
-   "description": "Connects to ports of propulsion type modules to increase effectiveness. Regalia pieces of the same set that connect to it are linked.",
+   "description": "CONNECTS TO PORTS OF PROPULSION TYPE MODULES TO INCREASE EFFECTIVENESS. REGALIA PIECES OF THE SAME SET THAT CONNECT TO IT ARE LINKED.",
    "facts": [
+    {
+     "label": "HEAT DISSIPATION",
+     "value": "-0.5%",
+     "unit": null,
+     "tone": "Negative",
+     "id": "HeatDissipation",
+     "number": -0.4989624
+    },
     {
      "label": "MAX VELOCITY",
      "value": "+2%",
@@ -5331,6 +5822,7 @@
    "targeting": "CasterAnchored",
    "autoActivateOnOverheat": false,
    "ability": null,
+   "droneController": null,
    "payloads": [],
    "shape": {
     "originRow": 2,
@@ -5383,26 +5875,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68812",
+         "min": "66125",
+         "max": "66715",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "69468",
+         "min": "66453",
+         "max": "67305",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "70123",
+         "min": "67043",
+         "max": "67895",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68157",
-         "max": "71434",
+         "min": "67305",
+         "max": "68550",
          "allowed": true
         }
        ]
@@ -5417,26 +5909,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68812",
+         "min": "67698",
+         "max": "69861",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70123",
+         "min": "68812",
+         "max": "72089",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "71434",
+         "min": "70975",
+         "max": "74252",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "72744",
+         "min": "72089",
+         "max": "76349",
          "allowed": true
         }
        ]
@@ -5452,25 +5944,25 @@
         {
          "tier": 1,
          "min": "66846",
-         "max": "68157",
+         "max": "68026",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "68812",
+         "min": "67436",
+         "max": "69337",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "67502",
-         "max": "70123",
+         "min": "68747",
+         "max": "70582",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68157",
-         "max": "71434",
+         "min": "69402",
+         "max": "71827",
          "allowed": true
         }
        ]
@@ -5485,26 +5977,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68812",
+         "min": "66584",
+         "max": "67633",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "69468",
+         "min": "67174",
+         "max": "68681",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "67502",
-         "max": "70778",
+         "min": "68222",
+         "max": "69730",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68157",
-         "max": "72089",
+         "min": "68747",
+         "max": "70778",
          "allowed": true
         }
        ]
@@ -5519,26 +6011,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "69468",
+         "min": "67829",
+         "max": "69992",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70778",
+         "min": "68878",
+         "max": "72220",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "72089",
+         "min": "71106",
+         "max": "74383",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "73400",
+         "min": "72220",
+         "max": "76677",
          "allowed": true
         }
        ]
@@ -5555,26 +6047,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
+         "min": "67567",
          "max": "69468",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70778",
+         "min": "68550",
+         "max": "71434",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "72089",
+         "min": "70582",
+         "max": "73596",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "74711",
+         "min": "71565",
+         "max": "75563",
          "allowed": true
         }
        ]
@@ -5589,26 +6081,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "62915",
-         "max": "64226",
+         "min": "63439",
+         "max": "64488",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "62260",
-         "max": "63570",
+         "min": "62391",
+         "max": "63964",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "61604",
+         "min": "61342",
          "max": "62915",
          "allowed": true
         },
         {
          "tier": 4,
          "min": "60294",
-         "max": "62260",
+         "max": "62391",
          "allowed": true
         }
        ]
@@ -5623,54 +6115,46 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68812",
+         "min": "66781",
+         "max": "67960",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "69468",
+         "min": "67371",
+         "max": "69206",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "67502",
-         "max": "70778",
+         "min": "68616",
+         "max": "70385",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68157",
-         "max": "72089",
+         "min": "69206",
+         "max": "71630",
          "allowed": true
         }
        ]
       }
      ]
     },
+    "modifierRange": "65536",
     "typeOverrides": [],
     "artifacts": [],
     "regalia": [],
     "hereticals": [],
     "harmonicSets": [],
     "rating": {
-     "base": 190,
-     "scalesWithQuality": true,
-     "tierShares": [
-      20,
-      41,
-      62,
-      83
-     ],
-     "regaliaShare": 142,
-     "hereticalShare": 132,
-     "ascendedHereticalShare": 332
+     "base": 150,
+     "scalesWithQuality": true
     },
     "authored": []
    },
    "art": {
-    "base": "/v1/art/2ff7e7854208048deb0cce4f89050eee.aff2aebf4df77936.webp"
+    "base": "/v1/art/6643219ffe379496795f05efab0ce946.b045e15cc870e7b2.webp"
    }
   },
   {
@@ -5702,6 +6186,7 @@
    "targeting": "CasterAnchored",
    "autoActivateOnOverheat": false,
    "ability": null,
+   "droneController": null,
    "payloads": [],
    "shape": {
     "originRow": 2,
@@ -5784,26 +6269,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68812",
+         "min": "66007",
+         "max": "66479",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "69468",
+         "min": "66270",
+         "max": "66951",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "70123",
+         "min": "66741",
+         "max": "67423",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68157",
-         "max": "71434",
+         "min": "66951",
+         "max": "67947",
          "allowed": true
         }
        ]
@@ -5818,26 +6303,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68812",
+         "min": "67266",
+         "max": "68996",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70123",
+         "min": "68157",
+         "max": "70778",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "71434",
+         "min": "69887",
+         "max": "72509",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "72744",
+         "min": "70778",
+         "max": "74186",
          "allowed": true
         }
        ]
@@ -5852,26 +6337,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68157",
+         "min": "66584",
+         "max": "67528",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "68812",
+         "min": "67056",
+         "max": "68576",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "67502",
-         "max": "70123",
+         "min": "68105",
+         "max": "69573",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68157",
-         "max": "71434",
+         "min": "68629",
+         "max": "70569",
          "allowed": true
         }
        ]
@@ -5886,26 +6371,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68812",
+         "min": "66374",
+         "max": "67213",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "69468",
+         "min": "66846",
+         "max": "68052",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "67502",
-         "max": "70778",
+         "min": "67685",
+         "max": "68891",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68157",
-         "max": "72089",
+         "min": "68105",
+         "max": "69730",
          "allowed": true
         }
        ]
@@ -5920,26 +6405,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "69468",
+         "min": "67371",
+         "max": "69101",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70778",
+         "min": "68209",
+         "max": "70883",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "72089",
+         "min": "69992",
+         "max": "72613",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "73400",
+         "min": "70883",
+         "max": "74448",
          "allowed": true
         }
        ]
@@ -5956,26 +6441,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "69468",
+         "min": "67161",
+         "max": "68681",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70778",
+         "min": "67947",
+         "max": "70254",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "72089",
+         "min": "69573",
+         "max": "71984",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "74711",
+         "min": "70359",
+         "max": "73557",
          "allowed": true
         }
        ]
@@ -5990,26 +6475,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "62915",
-         "max": "64226",
+         "min": "63859",
+         "max": "64698",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "62260",
-         "max": "63570",
+         "min": "63020",
+         "max": "64278",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "61604",
-         "max": "62915",
+         "min": "62181",
+         "max": "63439",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "60294",
-         "max": "62260",
+         "min": "61342",
+         "max": "63020",
          "allowed": true
         }
        ]
@@ -6024,40 +6509,40 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68812",
+         "min": "66532",
+         "max": "67475",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "69468",
+         "min": "67004",
+         "max": "68472",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "67502",
-         "max": "70778",
+         "min": "68000",
+         "max": "69415",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68157",
-         "max": "72089",
+         "min": "68472",
+         "max": "70411",
          "allowed": true
         }
        ]
       }
      ]
     },
+    "modifierRange": "52429",
     "typeOverrides": [
      "Turret",
      "Shield",
      "Propulsion",
      "Drone",
-     "ECM",
+     "Tactical",
      "Missile",
-     "Mining",
      "Armor",
      "Utility"
     ],
@@ -6069,46 +6554,37 @@
     ],
     "hereticals": [
      "280927685736360386",
-     "347097589403001214",
+     "365694271080720089",
+     "427290929439511251",
      "458374949384075336",
      "474955037326832127",
      "489740520453018007",
      "491442517304958230",
      "495455446172856611",
-     "495996874474364707",
      "503946266686376183",
+     "505944070966755692",
      "520232485227331586",
-     "522514222274932859",
-     "524811216334225875"
+     "522514222274932859"
     ],
     "harmonicSets": [
      "355563483137070958",
      "358896232002213805",
      "377848105322041577",
      "405656166137731046",
+     "437906450661345363",
      "450130648934888880",
      "468976290869027801",
-     "470198298653387211",
      "503168870180031669",
      "529371378710448193"
     ],
     "rating": {
-     "base": 162,
-     "scalesWithQuality": true,
-     "tierShares": [
-      17,
-      35,
-      53,
-      71
-     ],
-     "regaliaShare": 121,
-     "hereticalShare": 113,
-     "ascendedHereticalShare": 283
+     "base": 144,
+     "scalesWithQuality": true
     },
     "authored": []
    },
    "art": {
-    "base": "/v1/art/06fa61383f13d43b9b08733095e0238e.fe0c38ee8d1aea6b.webp"
+    "base": "/v1/art/b4a2c695df84f4d86b954de1e45d705a.adcad7b12207c3e4.webp"
    }
   },
   {
@@ -6125,28 +6601,28 @@
      "number": 25
     },
     {
-     "label": "MAX HEAT CAPACITY",
-     "value": "+15%",
+     "label": "HEAT DISSIPATION",
+     "value": "+10%",
      "unit": null,
      "tone": "Positive",
-     "id": "MaxHeatCapacity",
-     "number": 14.99939
+     "id": "HeatDissipation",
+     "number": 10.00061
     },
     {
      "label": "MASS",
-     "value": "+2%",
+     "value": "+4%",
      "unit": null,
      "tone": "Negative",
      "id": "Mass",
-     "number": 2.0004272
+     "number": 3.9993286
     },
     {
      "label": "CARGO CAPACITY",
-     "value": "-2",
+     "value": "-3",
      "unit": null,
      "tone": "Negative",
      "id": "CargoCapacity",
-     "number": -2
+     "number": -3
     }
    ],
    "category": "Module",
@@ -6156,6 +6632,7 @@
    "targeting": "CasterAnchored",
    "autoActivateOnOverheat": false,
    "ability": null,
+   "droneController": null,
    "payloads": [],
    "shape": {
     "originRow": 2,
@@ -6260,26 +6737,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66191",
-         "max": "66846",
+         "min": "66292",
+         "max": "66981",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "66846",
-         "max": "67502",
+         "min": "66637",
+         "max": "67738",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "66846",
-         "max": "68812",
+         "min": "67393",
+         "max": "68494",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "67502",
-         "max": "69468",
+         "min": "67738",
+         "max": "69183",
          "allowed": true
         }
        ]
@@ -6294,26 +6771,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68812",
+         "min": "69045",
+         "max": "72692",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70123",
+         "min": "70972",
+         "max": "76202",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "71434",
+         "min": "74481",
+         "max": "79711",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "73400",
+         "min": "76202",
+         "max": "83358",
          "allowed": true
         }
        ]
@@ -6328,26 +6805,60 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "62915",
-         "max": "64226",
+         "min": "63197",
+         "max": "64298",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "62260",
-         "max": "63570",
+         "min": "62027",
+         "max": "63747",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "60949",
-         "max": "63570",
+         "min": "60788",
+         "max": "62509",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "59638",
-         "max": "62915",
+         "min": "59619",
+         "max": "61958",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "TurretAbilityCooldown",
+       "operation": "Multiply",
+       "pool": "Turret",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "58174",
+         "max": "61821",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "54458",
+         "max": "60031",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "50811",
+         "max": "56316",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "47095",
+         "max": "54458",
          "allowed": true
         }
        ]
@@ -6364,26 +6875,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68812",
+         "min": "67256",
+         "max": "68976",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "70123",
+         "min": "68150",
+         "max": "70765",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "72744",
+         "min": "69940",
+         "max": "72417",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "74711",
+         "min": "70765",
+         "max": "74275",
          "allowed": true
         }
        ]
@@ -6398,26 +6909,26 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "66846",
-         "max": "68157",
+         "min": "66430",
+         "max": "67393",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "67502",
-         "max": "69468",
+         "min": "66912",
+         "max": "68288",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68157",
-         "max": "70123",
+         "min": "67875",
+         "max": "69183",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "68812",
-         "max": "72089",
+         "min": "68288",
+         "max": "70146",
          "allowed": true
         }
        ]
@@ -6432,33 +6943,33 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "67502",
-         "max": "68812",
+         "min": "66843",
+         "max": "68082",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "68157",
-         "max": "70123",
+         "min": "67462",
+         "max": "69389",
          "allowed": true
         },
         {
          "tier": 3,
-         "min": "68812",
-         "max": "71434",
+         "min": "68770",
+         "max": "70628",
          "allowed": true
         },
         {
          "tier": 4,
-         "min": "69468",
-         "max": "73400",
+         "min": "69389",
+         "max": "71866",
          "allowed": true
         }
        ]
       },
       {
        "stat": "MaxAmmoCount",
-       "operation": "Add",
+       "operation": "Multiply",
        "pool": "Turret",
        "group": 0,
        "augmentedOnly": true,
@@ -6466,28 +6977,108 @@
        "tiers": [
         {
          "tier": 1,
-         "min": "65536",
-         "max": "65536",
+         "min": "67256",
+         "max": "68976",
          "allowed": true
         },
         {
          "tier": 2,
-         "min": "131072",
-         "max": "131072",
+         "min": "68150",
+         "max": "70628",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "69802",
+         "max": "72348",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "70628",
+         "max": "74068",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "TurretCritDamage",
+       "operation": "Multiply",
+       "pool": "Turret",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "67806",
+         "max": "70077",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "68907",
+         "max": "72348",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "71178",
+         "max": "74619",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "72348",
+         "max": "76890",
+         "allowed": true
+        }
+       ]
+      },
+      {
+       "stat": "TurretReloadTime",
+       "operation": "Multiply",
+       "pool": "Turret",
+       "group": 0,
+       "augmentedOnly": true,
+       "onlyOnModule": null,
+       "tiers": [
+        {
+         "tier": 1,
+         "min": "61545",
+         "max": "63541",
+         "allowed": true
+        },
+        {
+         "tier": 2,
+         "min": "59550",
+         "max": "62578",
+         "allowed": true
+        },
+        {
+         "tier": 3,
+         "min": "57623",
+         "max": "60582",
+         "allowed": true
+        },
+        {
+         "tier": 4,
+         "min": "55627",
+         "max": "59550",
          "allowed": true
         }
        ]
       }
      ]
     },
+    "modifierRange": "68813",
     "typeOverrides": [
      "Turret",
      "Shield",
      "Propulsion",
      "Drone",
-     "ECM",
+     "Tactical",
      "Missile",
-     "Mining",
      "Armor",
      "Utility"
     ],
@@ -6497,47 +7088,54 @@
     ],
     "hereticals": [
      "274880764621880714",
-     "275358414527684314",
      "276059728624600177",
+     "306105546144495686",
      "316013086141699315",
-     "322411867475404507",
      "357599346201734503",
+     "360681399770534524",
      "415860085692985896",
      "447208900674634138",
      "448044838534875217",
-     "460346436721268090",
      "505992779918566756",
+     "514916141781855865",
      "529756410021538794"
     ],
     "harmonicSets": [
+     "289808222837836629",
+     "312114608319656631",
+     "312576394052999040",
      "328586449861078631",
+     "337373312994577494",
+     "344638248667842878",
+     "344800270934446352",
+     "346961943111404135",
      "355563483137070958",
+     "358372110024049673",
      "358896232002213805",
      "377848105322041577",
+     "387752940368331742",
      "405656166137731046",
+     "437906450661345363",
+     "445722227312063614",
      "450130648934888880",
+     "457163747080411177",
      "468976290869027801",
      "470198298653387211",
+     "490992027693803112",
+     "494063223365188862",
      "503168870180031669",
-     "529371378710448193"
+     "505454203723768484",
+     "529371378710448193",
+     "530160312157722861"
     ],
     "rating": {
-     "base": 302,
-     "scalesWithQuality": true,
-     "tierShares": [
-      33,
-      66,
-      99,
-      132
-     ],
-     "regaliaShare": 226,
-     "hereticalShare": 211,
-     "ascendedHereticalShare": 528
+     "base": 354,
+     "scalesWithQuality": true
     },
     "authored": []
    },
    "art": {
-    "base": "/v1/art/9c695031e2a34475799df0b5596b03a0.92678a655a59e3a7.webp"
+    "base": "/v1/art/43a78a2ff248440bb8c4cdfb020ef2f2.b6421ab7ddea087b.webp"
    }
   }
  ]

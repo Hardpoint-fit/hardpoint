@@ -37,7 +37,7 @@ function fakeTimers() {
 }
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
-const fit = (n) => ({ ...FIXTURES.fit, progression: { ...FIXTURES.fit.progression, affinityXp: n } });
+const fit = (n) => ({ ...FIXTURES.fit, progression: { ...FIXTURES.fit.progression, xp: n } });
 
 function harness(answer) {
   const timers = fakeTimers();
@@ -69,7 +69,7 @@ test("changes within 150 ms make one request, for the last fit", async () => {
   assert.equal(calls.length, 0);
   timers.tick(1);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].fit.progression.affinityXp, 3);
+  assert.equal(calls[0].fit.progression.xp, 3);
   await settle();
   assert.equal(evaluator.current().status, "ready");
   assert.equal(evaluator.current().result.key, fitKey(fit(3)));
@@ -88,7 +88,7 @@ test("changes while a request is in flight queue; only the newest is sent, when 
   calls[0].resolve(ok({ ...FIXTURES.evaluateValid, rating: 1 }));
   await settle();
   assert.equal(calls.length, 2, "the newest change goes as soon as the answer arrives");
-  assert.equal(calls[1].fit.progression.affinityXp, 3, "fit 2 was skipped");
+  assert.equal(calls[1].fit.progression.xp, 3, "fit 2 was skipped");
   assert.equal(evaluator.current().status, "checking");
   assert.equal(evaluator.current().result.key, fitKey(fit(1)), "the older answer is kept, keyed to its fit");
   calls[1].resolve(ok());
@@ -112,7 +112,7 @@ test("a 429 pauses checks, says so, and retries the newest fit after Retry-After
   assert.equal(calls.length, 1);
   timers.tick(1);
   assert.equal(calls.length, 2, "retried after Retry-After");
-  assert.equal(calls[1].fit.progression.affinityXp, 2, "with the newest fit");
+  assert.equal(calls[1].fit.progression.xp, 2, "with the newest fit");
   assert.equal(evaluator.current().outage, "limited", "still shown as paused while the retry runs");
   calls[1].resolve({ ok: false, error: { kind: "rateLimited", message: "Too many requests." } });
   await settle();
@@ -153,7 +153,7 @@ test("an engine that is down is reported, keeps the last answer, and is retried 
   assert.equal(evaluator.current().outage, "down", "still down while the retry waits");
   timers.tick(RETRY_MS);
   await settle();
-  assert.equal(calls[2].fit.progression.affinityXp, 2);
+  assert.equal(calls[2].fit.progression.xp, 2);
   assert.deepEqual([evaluator.current().status, evaluator.current().outage], ["ready", null]);
 });
 
@@ -174,7 +174,7 @@ test("a fit the engine can't read is 'rejected' with its message; dispose stops 
 
 test("a fit too large for the engine is final: not sent again until it changes", async () => {
   const { timers, calls, evaluator } = harness(async (sent) =>
-    sent.progression.affinityXp === 1 ? { ok: false, error: { kind: "tooLarge", message: "That fit is too large for the engine." } } : ok(),
+    sent.progression.xp === 1 ? { ok: false, error: { kind: "tooLarge", message: "That fit is too large for the engine." } } : ok(),
   );
   evaluator.request(fit(1));
   timers.tick(EVALUATION_DELAY_MS);

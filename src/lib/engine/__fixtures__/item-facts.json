@@ -43,7 +43,7 @@
   {
    "label": "FIRE RATE",
    "value": "1",
-   "unit": "S",
+   "unit": "s",
    "tone": "Neutral",
    "id": "CycleDuration",
    "number": 1

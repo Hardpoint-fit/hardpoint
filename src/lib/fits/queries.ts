@@ -74,12 +74,10 @@ export type FitSummary = {
   lastValidEvaluation: Evaluation | null;
   /** Each fitted module's item, in mount order: what a fit card shows the icons of. Read from `fits.fit`. */
   moduleItems: ModuleItemRef[];
-  /** `progression.affinityType` of the stored fit ("None" without an affinity), or null when the JSON has none. Read from `fits.fit`. */
-  affinityType: string | null;
-  /** `progression.affinityXp`, null when the JSON has none; a card turns it into a level with the catalog. */
-  affinityXp: number | null;
-  /** `progression.allocatedPoints` when it is a short array of whole numbers (the layout has 44 slots), else null: the card names the type holding the most. */
-  affinityPoints: number[] | null;
+  /** `progression.xp`, null when the JSON has none; a card turns it into a level with the catalog. Read from `fits.fit`. */
+  xp: number | null;
+  /** The ids of the Atlas nodes the fit holds, null when the JSON has none (a fit from before the Atlas): the card names the region with most. */
+  atlasNodes: number[] | null;
 };
 
 /** The parts of a fitted module's item that pick its icon (art/item-icon.ts). */
@@ -302,19 +300,16 @@ const MODULE_ITEMS_SQL = `COALESCE((SELECT jsonb_agg(jsonb_build_object(
       'isIdentified', m.value #> '{item,roll,isIdentified}', 'artifact', m.value #>> '{item,roll,artifact}') ORDER BY m.n)
     FROM jsonb_path_query(f.fit, 'lax $.modules[*]') WITH ORDINALITY AS m(value, n)), '[]'::jsonb)`;
 
-// Only the two progression fields a card needs, bounded, not the whole progression: type capped in length,
-// XP only when it is a sane number (a hostile or damaged value reads as null rather than failing the query).
-const AFFINITY_TYPE_SQL = `CASE WHEN jsonb_typeof(f.fit #> '{progression,affinityType}') = 'string' THEN left(f.fit #>> '{progression,affinityType}', 40) END`;
-const AFFINITY_XP_SQL = `CASE WHEN jsonb_typeof(f.fit #> '{progression,affinityXp}') = 'number' THEN
-    CASE WHEN (f.fit #>> '{progression,affinityXp}')::numeric BETWEEN 0 AND 1000000000 THEN (f.fit #>> '{progression,affinityXp}')::float8 END END`;
-
-// The first 64 allocated-point slots, as numbers only: a slot holding anything else (a string, an object, null)
-// reads as 0 so the others keep their positions (a slot's index is its module type and option). The payload
-// per card is at most 64 numbers however large the stored array is. Every cast sits inside the type check.
-const AFFINITY_POINTS_SQL = `CASE WHEN jsonb_typeof(f.fit #> '{progression,allocatedPoints}') = 'array' THEN
-    (SELECT jsonb_agg(CASE WHEN jsonb_typeof(p.value) = 'number' THEN p.value ELSE '0'::jsonb END ORDER BY p.n)
-     FROM (SELECT e.value, e.n FROM jsonb_array_elements(f.fit #> '{progression,allocatedPoints}') WITH ORDINALITY AS e(value, n)
-           ORDER BY e.n LIMIT 64) AS p) END`;
+// Only the progression fields a card needs, bounded, not the whole progression: XP only when it is a sane
+// number (a hostile or damaged value reads as null rather than failing the query), and the ids of the first 120
+// Atlas nodes (the most a hull holds), as numbers only. Every cast sits inside its type check.
+const XP_SQL = `CASE WHEN jsonb_typeof(f.fit #> '{progression,xp}') = 'number' THEN
+    CASE WHEN (f.fit #>> '{progression,xp}')::numeric BETWEEN 0 AND 1000000000 THEN (f.fit #>> '{progression,xp}')::float8 END END`;
+const ATLAS_NODES_SQL = `CASE WHEN jsonb_typeof(f.fit #> '{progression,nodes}') = 'array' THEN
+    (SELECT jsonb_agg(p.value -> 'id' ORDER BY p.n)
+     FROM (SELECT e.value, e.n FROM jsonb_array_elements(f.fit #> '{progression,nodes}') WITH ORDINALITY AS e(value, n)
+           ORDER BY e.n LIMIT 120) AS p
+     WHERE jsonb_typeof(p.value -> 'id') = 'number') END`;
 
 export function summaryColumns(shaRef: string, viewerRef: string): string {
   return `f.id, f.author_user_id, p.name AS author_name, f.title, f.hull_item, f.tags, f.status,
@@ -327,9 +322,8 @@ export function summaryColumns(shaRef: string, viewerRef: string): string {
     (SELECT ${EVALUATION_JSON} FROM fit_evaluations e WHERE e.fit_id = f.id AND e.valid
        ORDER BY e.evaluated_at DESC, e.build_sha DESC LIMIT 1) AS last_valid_evaluation,
     ${MODULE_ITEMS_SQL} AS module_items,
-    ${AFFINITY_TYPE_SQL} AS affinity_type,
-    ${AFFINITY_XP_SQL} AS affinity_xp,
-    ${AFFINITY_POINTS_SQL} AS affinity_points`;
+    ${XP_SQL} AS xp,
+    ${ATLAS_NODES_SQL} AS atlas_nodes`;
 }
 
 function mapModuleItems(value: unknown): ModuleItemRef[] {
@@ -373,9 +367,8 @@ export function mapSummary(row: Row): FitSummary {
     evaluation: mapEvaluation(row.evaluation),
     lastValidEvaluation: mapEvaluation(row.last_valid_evaluation),
     moduleItems: mapModuleItems(row.module_items),
-    affinityType: typeof row.affinity_type === "string" ? row.affinity_type : null,
-    affinityXp: row.affinity_xp === null || row.affinity_xp === undefined ? null : Number(row.affinity_xp),
-    affinityPoints: Array.isArray(row.affinity_points) && row.affinity_points.every((each: unknown) => Number.isInteger(each)) ? row.affinity_points : null,
+    xp: row.xp === null || row.xp === undefined ? null : Number(row.xp),
+    atlasNodes: Array.isArray(row.atlas_nodes) ? row.atlas_nodes.filter((id: unknown): id is number => Number.isInteger(id)) : null,
   };
 }
 

@@ -13,8 +13,6 @@ import { createTestDb } from "../../lib/fits/test-db.mjs";
 import { createFit, deleteFit, publishFit, unpublishFit, updateFit } from "../../lib/fits/queries.ts";
 import { setBookmark } from "../../lib/fits/bookmarks.ts";
 import { toEvaluationInput } from "../../lib/fits/service.ts";
-import { AffinityPanel } from "../affinity/affinity-panel.tsx";
-import { affinityTag } from "../affinity/affinity.ts";
 import { cardModules, loadBrowse, loadCompare, loadFitPage } from "../../lib/site/loaders.ts";
 import { ALICE, BOB, seedSite } from "../../lib/site/seed.mjs";
 import { FitCards } from "./browse-view.tsx";
@@ -83,7 +81,7 @@ test("the fit page shows the hull's art, every module's art, descriptions, fact 
   assert.equal(count(html, 'class="fg-module__icon"'), 13 + 1, "each module's art, and the cipher's in its cell");
   assert.match(html, /item-icon item-icon--mirrored"[^>]* src="https?:\/\/[^"\/]+\/v1\/art\//, "the cipher's art faces the other way, as in the game");
   // AUTO VENTING's tooltip: its description and its catalog fact rows.
-  assert.match(html, /<p class="item-desc">AUTOMATICALLY VENTS HEAT WHEN UNSTABLE, TEMPORARILY REDUCING YOUR TURNING ABILITY\.<\/p>/);
+  assert.match(html, /<p class="item-desc">VENTS HEAT AUTOMATICALLY WHEN YOU ENTER THE UNSTABLE HEAT ZONE\. YOUR SHIP TURNS SLOWER WHILE IT VENTS\.<\/p>/);
   assert.match(html, /<span class="facts__label">DEACTIVATION COOLDOWN<\/span>/);
   assert.match(html, /<span class="facts__value positive">\+1,200%<\/span>/);
   // A rolled module (the Augmented turret) shows its plainest roll's rows, named for what they are.
@@ -91,10 +89,10 @@ test("the fit page shows the hull's art, every module's art, descriptions, fact 
   // The hull specs panel, from the stored verdict: sections, headline values, rows, units and help.
   assert.match(html, /HULL SPECS/);
   for (const section of FIXTURES.evaluateShowcase.sections) assert.ok(html.includes(`aria-label="${section.label}"`), section.label);
-  assert.match(html, /<span class="specs__title">DEFENSE<\/span><span class="specs__summary"><span class="specs__value ">3,644<\/span><span class="specs__unit">HP<\/span>/);
-  assert.match(html, /data-spec="time-to-scram"><span class="specs__label">TIME TO SCRAM<\/span><span class="specs__values"><span class="specs__value ">01:05<\/span><\/span>/);
-  assert.match(html, /<span class="specs__value ">24<\/span><span class="specs__arrow">→<\/span><span class="specs__value negative">21<\/span><span class="specs__unit">%<\/span>/, "a comparison row, toned as the engine tones it");
-  assert.match(html, /COMBINED SURVIVABILITY OF ARMOR AND HULL, WEIGHTED BY RESISTANCE\./, "the row's help");
+  assert.match(html, /<span class="specs__title">DEFENSE<\/span><span class="specs__summary"><span class="specs__value ">3,609<\/span><span class="specs__unit">HP<\/span>/);
+  assert.match(html, /data-spec="time-to-scram"><span class="specs__label">TIME TO SCRAM<\/span><span class="specs__values"><span class="specs__value ">01:04<\/span><\/span>/);
+  assert.match(html, /<span class="specs__value ">24<\/span><span class="specs__arrow">→<\/span><span class="specs__value negative">19<\/span><span class="specs__unit">%<\/span>/, "a comparison row, toned as the engine tones it");
+  assert.match(html, /DAMAGE YOUR ARMOR AND HULL CAN TAKE AFTER RESISTANCES \(NO BARRIERS\)\./, "the row's help");
   assert.match(html, /<span>MODIFIERS<\/span>/);
 });
 
@@ -191,11 +189,11 @@ test("browse cards show hull, title, author, counts and the outdated badge", asy
   // Each card's modules: one icon per item kind (def), in mount order, by the grid's icon rule.
   const showcase = data.cards.find((card) => card.title === "Scarab cipher brawler");
   assert.equal(showcase.modules.reduce((sum, module) => sum + module.count, 0), 13);
-  assert.equal(showcase.modules[0].name, "REPAIR PROJECTOR");
+  assert.equal(showcase.modules[0].name, "REPAIR BEAM");
   assert.ok(showcase.modules.every((module) => /^https?:\/\/[^/]+\/v1\/art\//.test(module.icon ?? "")));
   const shown = data.cards.reduce((sum, card) => sum + Math.min(10, card.modules.length), 0);
   assert.equal(count(html, 'class="fit-card__module"'), shown, "ten kinds a card at most");
-  assert.match(html, /<span class="fit-card__modules" role="img" aria-label="Modules: REPAIR PROJECTOR x2, /, "the strip is named for screen readers");
+  assert.match(html, /<span class="fit-card__modules" role="img" aria-label="Modules: REPAIR BEAM x2, /, "the strip is named for screen readers");
   assert.match(html, /<span class="fit-card__module-more">\+2<\/span>/, "the showcase's other two summed up");
   // A kind fitted twice is one icon with its count; an item the build lacks is UNKNOWN ITEM with no art.
   const twice = cardModules({ moduleItems: [showcase, showcase].map(() => ({ def: FIXTURES.catalog.items[0].def, rarity: "Normal", isIdentified: true, artifact: null })).concat([{ def: "gone", rarity: "Normal", isIdentified: true, artifact: null }]) }, FIXTURES.catalog);
@@ -413,13 +411,14 @@ test("a live admin sees a hidden fit with UNHIDE FIT; the re-verify link returns
   assert.match(html, new RegExp(`returnTo=%2Ffits%2F${ids.showcase}%3Frev%3D${latest.revision}&amp;reverify=1`));
 });
 
-// ---- Affinity on published fits ---------------------------------------------------------------------------
+// ---- The Atlas on published fits ---------------------------------------------------------------------------
 
-// Turret affinity at level 5 (XP 2164): 3 and 2 points in two bonuses, and the 5-point threshold's second choice.
-const TURRET_PROGRESSION = { affinityType: "Turret", affinityXp: 2164, allocatedPoints: [0, 0, 0, 0, 3, 2], thresholdSelections: [...Array(8).fill(255), 1] };
+const { atlas } = FIXTURES.catalog;
+/** The recorded showcase fit holds the game's first example build. */
+const HELD = FIXTURES.fitShowcase.progression;
+const EMPTY = { xp: 0, atlasRevision: 0, nodes: [], sigilPoints: 0, sigilRegion: null };
 
-async function publishWith(progression, title) {
-  const fit = { ...FIXTURES.fitShowcase, progression };
+async function publishFitJson(fit, title) {
   const created = await createFit(db, {
     authorUserId: ALICE.userId,
     authorName: ALICE.name,
@@ -431,121 +430,106 @@ async function publishWith(progression, title) {
   await publishFit(db, { id: created.id, authorUserId: ALICE.userId, buildSha: FIXTURES.status.build });
   return created.id;
 }
+const publishWith = (progression, title) => publishFitJson({ ...FIXTURES.fitShowcase, progression }, title);
 
-/** The AFFINITY panel's markup. */
-const affinityPanel = (html) => /<section class="panel affinity">.*?<\/section>/s.exec(html)?.[0] ?? "";
+/** The ATLAS panel's markup. */
+const atlasPanel = (html) => /<section class="panel atlas">.*?<\/section>/s.exec(html)?.[0] ?? "";
 
-test("a fit with an affinity shows it read-only: type, level, points per node, chosen threshold, and no controls", async () => {
-  const id = await publishWith(TURRET_PROGRESSION, "Turret affinity fit");
-  const html = await renderFit(stub.url, id, anonymous(false));
-  const panel = affinityPanel(html);
-  assert.match(panel, /<span>AFFINITY<\/span>/);
-  assert.match(panel, /TURRET AFFINITY/);
-  assert.match(panel, /SHIP LEVEL 5/);
-  assert.match(panel, /5\/5 AFFINITY POINTS/);
-  assert.match(panel, /affinity-type__points">5\/20</, "the points held in the type");
-  assert.match(panel, /TURRET DAMAGE[\s\S]*?stepper__value">3</, "points on the first bonus");
-  assert.match(panel, /OPTIMAL RANGE[\s\S]*?stepper__value">2</, "points on the second bonus");
-  assert.match(panel, /AT 5 POINTS/);
-  assert.doesNotMatch(panel, /CHOOSE ONE|NEEDS \d+ POINTS/, "only the reached thresholds, as chosen");
-  assert.doesNotMatch(panel, /<(button|select|input|textarea)\b/, "read-only: no control");
-  assert.doesNotMatch(panel, /aria-expanded|role="radio"/);
+test("a fit's Atlas reads as its level, points by region, named nodes and small nodes added up; nothing edits it", async () => {
+  const panel = atlasPanel(await renderFit(stub.url, ids.showcase, anonymous(false)));
+  assert.match(panel, /<span>ATLAS<\/span>/);
+  assert.match(panel, new RegExp(`${HELD.nodes.length}/${Math.ceil(HELD.nodes.length / 2) * 2} POINTS`));
+  assert.match(panel, new RegExp(`SHIP LEVEL ${Math.ceil(HELD.nodes.length / 2)}`));
+  assert.match(panel, /ACTIVE PER MODULE/);
+  const keystone = atlas.nodes.find((node) => node.kind === "Keystone" && HELD.nodes.some((held) => held.id === node.id));
+  assert.ok(panel.includes(keystone.name.replace(/&/g, "&amp;").replace(/'/g, "&#x27;")));
+  assert.match(panel, /· KEYSTONE/);
+  assert.match(panel, />SHOW THE MAP</);
+  assert.equal(count(panel, "<button"), 1, "the map's own button is the only control");
+  assert.doesNotMatch(panel, /<(select|input|textarea|canvas)\b/);
 });
 
-test("a fit without an affinity says NO AFFINITY, on the page and on a revision with none", async () => {
-  assert.match(affinityPanel(await renderFit(stub.url, ids.showcase, anonymous(false))), /NO AFFINITY\./);
-  const id = await publishWith(TURRET_PROGRESSION, "Affinity then none");
-  const plain = { ...FIXTURES.fitShowcase, progression: { ...TURRET_PROGRESSION, affinityType: "None", affinityXp: 0, allocatedPoints: [], thresholdSelections: [] } };
+test("a fit without nodes says so, on the page and on a revision with none", async () => {
+  const id = await publishWith(HELD, "Atlas then none");
+  const plain = { ...FIXTURES.fitShowcase, progression: EMPTY };
   await updateFit(db, { id, authorUserId: ALICE.userId, content: { hullItem: plain.hull.def, fit: plain }, evaluation: { ...toEvaluationInput(FIXTURES.evaluateShowcase), buildSha: FIXTURES.status.build } });
-  assert.match(affinityPanel(await renderFit(stub.url, id, anonymous(false))), /NO AFFINITY\./, "the latest has none");
-  const older = affinityPanel(await renderFit(stub.url, id, anonymous(false), "1"));
-  assert.match(older, /TURRET AFFINITY/, "revision 1 shows its own affinity");
-  assert.doesNotMatch(older, /NO AFFINITY/);
+  const latest = atlasPanel(await renderFit(stub.url, id, anonymous(false)));
+  assert.match(latest, /NO ATLAS NODES/);
+  assert.doesNotMatch(latest, /SHOW THE MAP/);
+  assert.match(atlasPanel(await renderFit(stub.url, id, anonymous(false), "1")), /ACTIVE PER MODULE/, "revision 1 shows its own nodes");
 });
 
-test("browse cards and the share card tag the affinity type and level, and only when there is a type", async () => {
-  const id = await publishWith(TURRET_PROGRESSION, "Tagged by affinity");
+test("nodes from another revision of the tree still read, with a note", async () => {
+  const id = await publishWith({ ...HELD, atlasRevision: 99, nodes: [...HELD.nodes, { id: 999999, choice: 0 }] }, "Older tree");
+  const panel = atlasPanel(await renderFit(stub.url, id, anonymous(false)));
+  assert.match(panel, /THE ATLAS CHANGED SINCE THESE NODES WERE PICKED/);
+  assert.match(panel, /ACTIVE PER MODULE/);
+});
+
+test("a fit from before the Atlas is drawn converted, with a note and, for its author, a way to update it", async () => {
+  const id = await publishFitJson(FIXTURES.fitLegacy, "Before the Atlas");
+  const page = await loadFitPage(deps(stub.url), id, anonymous(true));
+  assert.equal(page.fit.fit.version, 2, "what COPY FIT STRING sends the engine");
+  assert.deepEqual(page.fit.fit.modules, FIXTURES.fit.modules);
+  const html = await renderFit(stub.url, id, anonymous(true));
+  assert.match(html, /MADE BEFORE THE ATLAS\. ITS AFFINITY POINTS ARE GONE AND 1 ROLL WAS ADJUSTED/);
+  assert.doesNotMatch(html, /UPDATE YOUR FIT/);
+  assert.match(await renderFit(stub.url, id, signedIn(ALICE)), new RegExp(`href="/fits/${id}/edit">UPDATE YOUR FIT`));
+  const { rows } = await db.query("SELECT fit FROM fits WHERE id = $1", [id]);
+  assert.deepEqual(rows[0].fit, FIXTURES.fitLegacy, "reading never rewrites it");
+  const card = (await loadBrowse(deps(stub.url), {}, anonymous(false))).cards.find((each) => each.id === id);
+  assert.equal(card.atlas, null);
+  // With the engine down it can't be checked against the current ranges, but the page still opens.
+  const down = await loadFitPage(deps(deadUrl), id, anonymous(false));
+  assert.equal(down.status, "ok");
+  assert.equal(down.conversion.adjustedRolls, 0);
+  assert.match(atlasPanel(await renderFit(deadUrl, id, anonymous(false))), /THE ATLAS NEEDS THE ENGINE/);
+});
+
+test("browse cards tag the main region and level, and only when a fit holds nodes", async () => {
+  const id = await publishWith(HELD, "Tagged by region");
+  const none = await publishWith(EMPTY, "Untagged");
   const data = await loadBrowse(deps(stub.url), {}, anonymous(false));
-  assert.equal(data.cards.find((card) => card.id === id).affinity, "TURRET 5");
-  assert.equal(data.cards.find((card) => card.id === ids.showcase).affinity, null);
+  const tag = data.cards.find((card) => card.id === id).atlas;
+  assert.match(tag, new RegExp(`^(${atlas.regions.slice(1).map((region) => region.name).join("|")}) ${Math.ceil(HELD.nodes.length / 2)}$`));
+  assert.equal(data.cards.find((card) => card.id === none).atlas, null);
   const cards = renderToStaticMarkup(h(PublicConfigProvider, { config: { apiUrl: stub.url, authEnabled: false } }, h(FitCards, { cards: data.cards, empty: "" })));
-  assert.ok(count(cards, ">TURRET 5<") >= 1, "the tag is on the card");
-  assert.doesNotMatch(cards, />NONE \d|>NONE</, "a fit without a type has no tag");
-  const page = await loadFitPage(deps(stub.url), id, anonymous(false));
-  assert.equal(affinityTag(page.engine.catalog.affinity, page.progression.affinityType, page.progression.affinityXp, page.progression.allocatedPoints), "TURRET 5", "what the share card prints");
-  const catalog = page.engine.catalog.affinity;
-  assert.equal(affinityTag(null, "Turret", 2164, []), "TURRET", "no catalog, no level");
-  assert.equal(affinityTag(catalog, "None", 2164, []), null, "no focus and no points is no affinity");
-  assert.equal(affinityTag(catalog, "None", 2164, [0, 0, 0, 0, 3, 2]), "TURRET 5", "no focus: the type with most points");
-  assert.equal(affinityTag(catalog, "Shield", 2164, [0, 0, 0, 0, 3, 2]), "SHIELD 5", "the focus names the tag, whatever holds the points");
-  assert.equal(affinityTag(catalog, "Shield", 2164, []), "SHIELD 5", "a focus alone is enough");
-  assert.equal(affinityTag(catalog, "None", 2164, [0, 0, 0, 0, 1, 0, 0, 0, 1]), "TURRET 5", "a tie goes to the earlier type in the layout (Turret=1, Shield=2)");
-  assert.equal(affinityTag(catalog, "None", 2164, [0, 0, 0, 0, 1, 0, 0, 0, 2]), "SHIELD 5");
-  // A builder fit: focus None, points spent.
-  const builder = await publishWith({ ...TURRET_PROGRESSION, affinityType: "None" }, "Builder style affinity");
-  const again = await loadBrowse(deps(stub.url), {}, anonymous(false));
-  assert.equal(again.cards.find((card) => card.id === builder).affinity, "TURRET 5");
+  assert.ok(cards.includes(`>${tag}<`), "the tag is on the card");
 });
 
-test("compare lines up affinity type, level and points per node", async () => {
-  const a = await publishWith(TURRET_PROGRESSION, "Compare affinity A");
-  const b = await publishWith({ ...TURRET_PROGRESSION, affinityXp: 458, allocatedPoints: [0, 0, 0, 0, 1] , thresholdSelections: [] }, "Compare affinity B");
+test("compare lines up level, points by region and the named nodes only one fit holds", async () => {
+  const a = await publishWith(HELD, "Compare Atlas A");
+  const b = await publishWith({ ...HELD, nodes: atlas.examples[1].nodes }, "Compare Atlas B");
   const data = await loadCompare(deps(stub.url), { a, b }, anonymous(false));
-  assert.equal(data.status, "ok");
-  const row = (id) => data.affinity.find((each) => each.id === id);
-  assert.deepEqual([row("type").a, row("type").b, row("type").differs], ["TURRET", "TURRET", false]);
-  assert.deepEqual([row("level").a, row("level").b, row("level").differs], ["5", "2", true]);
-  assert.deepEqual([row("Turret:0").a, row("Turret:0").b], ["3", "1"]);
-  assert.deepEqual([row("Turret:1").a, row("Turret:1").b], ["2", "0"]);
+  assert.equal(data.atlas[0].label, "SHIP LEVEL");
+  assert.ok(data.atlas.some((row) => row.id.startsWith("node:") && row.differs));
   const html = renderToStaticMarkup(h(CompareView, { data, signedIn: false }));
-  assert.match(html, /<span>AFFINITY<\/span>/);
-  assert.match(html, /SHIP LEVEL/);
-  assert.match(html, /TURRET · TURRET DAMAGE/);
-  const none = await loadCompare(deps(stub.url), { a: ids.showcase, b: ids.removed }, anonymous(false));
-  assert.deepEqual(none.affinity, [], "neither fit has an affinity: no rows");
+  assert.match(html, /<span>ATLAS<\/span>/);
+  assert.match(html, / POINTS</);
+  const plain = [await publishWith(EMPTY, "Plain A"), await publishWith(EMPTY, "Plain B")];
+  assert.deepEqual((await loadCompare(deps(stub.url), { a: plain[0], b: plain[1] }, anonymous(false))).atlas, [], "nothing to compare");
 });
 
-test("the same panel is editable with an editor: level select, steppers and threshold choices", async () => {
-  const noop = () => {};
-  const affinity = (await loadFitPage(deps(stub.url), ids.showcase, anonymous(false))).engine.catalog.affinity;
-  const html = renderToStaticMarkup(h(AffinityPanel, { affinity, progression: TURRET_PROGRESSION, editor: { open: "Turret", onToggle: noop, onLevel: noop, onAllocate: noop, onThreshold: noop } }));
-  assert.match(html, /<select/);
-  assert.match(html, /aria-label="Add a point to TURRET DAMAGE"/);
-  assert.match(html, /role="radio"/);
-});
-
-test("a stored fit's odd affinity values read as nothing on a card rather than failing the query", async () => {
-  const odd = { ...FIXTURES.fitShowcase, progression: { affinityType: 7, affinityXp: 1e300, allocatedPoints: [], thresholdSelections: [] } };
-  const created = await createFit(db, { authorUserId: ALICE.userId, authorName: ALICE.name, title: "Odd affinity", content: { hullItem: odd.hull.def, fit: odd }, buildSha: FIXTURES.status.build, evaluation: { ...toEvaluationInput(FIXTURES.evaluateShowcase), buildSha: FIXTURES.status.build } });
-  await publishFit(db, { id: created.id, authorUserId: ALICE.userId, buildSha: FIXTURES.status.build });
+test("a stored fit's odd Atlas values read as nothing on a card rather than failing the query", async () => {
+  const id = await publishWith({ xp: 1e300, atlasRevision: "x", nodes: [{ id: "7", choice: 0 }, null], sigilPoints: 0, sigilRegion: 4 }, "Odd Atlas");
   const data = await loadBrowse(deps(stub.url), {}, anonymous(false));
-  assert.equal(data.cards.find((card) => card.id === created.id).affinity, null);
-  const page = await loadFitPage(deps(stub.url), created.id, anonymous(false));
-  assert.equal(page.progression, null, "a progression of the wrong shape is unreadable, not drawn");
-  assert.match(await renderFit(stub.url, created.id, anonymous(false)), /AFFINITY CAN&#x27;T BE READ|AFFINITY CAN&apos;T BE READ/);
+  assert.equal(data.cards.find((card) => card.id === id).atlas, null);
+  assert.equal((await loadFitPage(deps(stub.url), id, anonymous(false))).progression, null);
+  assert.match(atlasPanel(await renderFit(stub.url, id, anonymous(false))), /ATLAS CAN&#x27;T BE READ/);
 });
 
-test("an older engine without the grid style or the affinity layout: the page says so where the grid and points go, and the stats still read", async (t) => {
+test("an engine without the grid style: the page says so where the grid goes, and the rest still reads", async (t) => {
   t.mock.method(console, "warn", () => {});
-  const { layout, ...tree } = FIXTURES.parts.affinity.affinity;
   const older = await startStubEngine({
     "GET /v1/ui/fitting-grid": (req, res) => {
       res.writeHead(404, { "content-type": "application/json" });
       res.end(JSON.stringify({ error: { code: "not_found", message: "No such route." } }));
     },
-    "GET /v1/affinity": (req, res) => {
-      res.writeHead(200, { "content-type": "application/json" });
-      res.end(JSON.stringify({ build: FIXTURES.parts.affinity.build, affinity: tree }));
-    },
   });
   t.after(() => older.close());
-  assert.ok(layout);
-  const id = await publishWith(TURRET_PROGRESSION, "Older engine fit");
-  const html = await renderFit(older.url, id, anonymous(false));
+  const html = await renderFit(older.url, ids.showcase, anonymous(false));
   assert.match(html, /THE GRID CAN&#x27;T BE DRAWN RIGHT NOW/);
   assert.doesNotMatch(html, /class="fg"/, "no grid drawn");
-  const panel = affinityPanel(html);
-  assert.match(panel, /AFFINITY POINTS AREN&#x27;T AVAILABLE FROM THE ENGINE RIGHT NOW/);
-  assert.match(panel, /TURRET AFFINITY · SHIP LEVEL 5/, "the type and level still read");
+  assert.match(atlasPanel(html), /ACTIVE PER MODULE/);
   assert.match(html, /MAX VELOCITY|HULL HP|MASS/, "the stats keep the game's wording");
 });

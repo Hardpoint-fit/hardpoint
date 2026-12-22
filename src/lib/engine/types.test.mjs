@@ -92,7 +92,7 @@ const cases = [
   ["ciphers.json", "CiphersBody", FIXTURES.parts.ciphers],
   ["artifacts.json", "ArtifactsBody", FIXTURES.parts.artifacts],
   ["regalia-sets.json", "RegaliaSetsBody", FIXTURES.parts.regaliaSets],
-  ["affinity.json", "AffinityBody", FIXTURES.parts.affinity],
+  ["atlas.json", "AtlasBody", FIXTURES.parts.atlas],
   ["regalia.json", "RegaliaBody", FIXTURES.parts.regalia],
   ["heretical-specials.json", "HereticalSpecialsBody", FIXTURES.parts.hereticalSpecials],
   ["harmonic-sets.json", "HarmonicSetsBody", FIXTURES.parts.harmonicSets],

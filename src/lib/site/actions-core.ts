@@ -10,7 +10,7 @@ import type { EvaluationIssue, OpenFit } from "../engine/types";
 import type { DatabaseState, Db } from "../fits/db";
 import { spendWriteBudget, type WriteAction } from "../fits/write-limits";
 import { slowDownMessage } from "../slow-down";
-import { publish as publishService, saveDraft, type Refusal } from "../fits/service";
+import { publish as publishService, saveDraft, type FitServiceDeps, type Refusal } from "../fits/service";
 import { listBookmarks, setBookmark } from "../fits/bookmarks";
 import { parseBrowseParams } from "../fits/filters";
 import { DESCRIPTION_MAX } from "../fits/limits";
@@ -49,6 +49,7 @@ export type ActionDeps = {
   database: () => DatabaseState;
   auth: ActionAuth;
   engine: Pick<EngineClient, "evaluate">;
+  catalog: FitServiceDeps["catalog"];
   /** The build of the catalog the server holds: what a draft the engine couldn't check is recorded against. */
   currentBuild?: () => string | null;
   /** For tests: the clock write budgets count by. */
@@ -277,7 +278,7 @@ export function saveFit(
 /** Publishes the author's saved fit if the engine, asked now, says it is valid; otherwise says why. */
 export function publishFit(deps: ActionDeps, input: { fitId: string }): Promise<ActionResult<{ fitId: string }>> {
   return withAuthor(deps, "fit publish", { budget: "fit" }, async (db, author) => {
-    const result = await publishService({ db, engine: deps.engine }, { fitId: input.fitId, authorUserId: author.userId });
+    const result = await publishService({ db, engine: deps.engine, catalog: deps.catalog }, { fitId: input.fitId, authorUserId: author.userId });
     return result.ok ? { ok: true, fitId: result.fit.id } : serviceRefusal(result);
   });
 }

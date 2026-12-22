@@ -63,7 +63,7 @@ test("a storage that throws (blocked, full) reads as empty and refuses writes qu
 
 test("opening a copy never touches an unsaved new fit: it autosaves to its own slot, and only once edited", () => {
   const storage = memoryStorage();
-  const mine = { ...FIXTURES.fit, progression: { ...FIXTURES.fit.progression, affinityXp: 458 } };
+  const mine = { ...FIXTURES.fit, progression: { ...FIXTURES.fit.progression, xp: 458 } };
   writeDraft(storage, "new", { fit: mine, meta, base: null });
   const start = { fitId: null, copiedFrom: { id: "Src1234567" }, updatedAt: null };
   assert.equal(bootDraft(storage, start), null, "the copy starts from the server's fit, not the new slot");
@@ -98,6 +98,24 @@ test("the test flight hand-off round-trips the fit and title, and an unreadable 
   assert.equal(readTestFlight(storage), null);
   storage.setItem(`citadel-fits:test-flight:v${DRAFT_VERSION}`, JSON.stringify({ fit: { hull: 1 }, title: "x" }));
   assert.equal(readTestFlight(storage), null);
+  // One left in the browser from before the Atlas: the test flight converts it.
+  writeTestFlight(storage, { fit: FIXTURES.fitLegacy, title: "Old" });
+  assert.deepEqual(readTestFlight(storage), { fit: FIXTURES.fitLegacy, title: "Old" });
   assert.equal(readTestFlight(null), null);
   assert.equal(writeTestFlight(null, { fit: FIXTURES.fit, title: "" }), false);
+});
+
+test("a draft from before the Atlas is kept for the workspace to convert", () => {
+  const storage = memoryStorage();
+  writeDraft(storage, "new", { fit: FIXTURES.fitLegacy, meta: { title: "Old", description: "", tags: [] }, base: null });
+  assert.deepEqual(readDraft(storage, "new").fit, FIXTURES.fitLegacy);
+});
+
+test("a draft begun on a fit from before the Atlas keeps what its conversion changed", () => {
+  const storage = memoryStorage();
+  const conversion = { hadPoints: true, adjustedRolls: 2, changedAmmo: 4 };
+  autosave(storage, "new", { fit: FIXTURES.fit, meta: EMPTY, dirty: true, base: null, conversion });
+  assert.deepEqual(readDraft(storage, "new").conversion, conversion);
+  writeDraft(storage, "new", { fit: FIXTURES.fit, meta: EMPTY, base: null, conversion: { hadPoints: "x" } });
+  assert.equal(readDraft(storage, "new").conversion, undefined, "a damaged one is dropped, the fit kept");
 });

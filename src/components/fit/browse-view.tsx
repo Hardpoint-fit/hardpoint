@@ -63,9 +63,9 @@ export function FitCardView({ card, canBookmark = false }: { card: FitCard; canB
           {card.rating !== null && card.standing !== "outdated" && <span className="rating">RATING {card.rating}</span>}
         </span>
         <span className="flex flex-wrap gap-1">
-          {card.affinity && (
-            <span className="chip" title="Affinity type and ship level">
-              {card.affinity}
+          {card.atlas && (
+            <span className="chip" title="Main Atlas region and ship level">
+              {card.atlas}
             </span>
           )}
           {card.status !== "published" && <span className={`badge badge--${card.status}`}>{card.status.toUpperCase()}</span>}

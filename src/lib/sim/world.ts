@@ -32,8 +32,7 @@ export type ModuleState = {
   runLeft: number;
   cooldownLeft: number;
   charges: number;
-  /** Mines: the time to the next drop. Barrier: its hit points. */
-  nextDrop: number;
+  /** Barrier: its hit points. */
   barrierHp: number;
 };
 
@@ -80,7 +79,6 @@ const freshModule = (module: SimModule): ModuleState => ({
   runLeft: 0,
   cooldownLeft: 0,
   charges: module.active?.repair?.charges ?? 0,
-  nextDrop: 0,
   barrierHp: module.active?.barrier?.hp ?? 0,
 });
 
@@ -135,6 +133,11 @@ export function toggleLock(world: World): void {
   world.locked = true;
 }
 
+/** The heat a module makes at once when it starts or launches; the next reactor step acts on it. */
+function addActivationHeat(world: World, module: SimModule): void {
+  world.heat = Math.min(world.ship.reactor.maxHeat, world.heat + module.activationHeat);
+}
+
 /** Starts an active module, or says why it can't. */
 function start(world: World, index: number): void {
   const module = world.ship.modules[index]!;
@@ -151,6 +154,7 @@ function start(world: World, index: number): void {
   if (active.inert) notice(world, `${module.name}: ${active.inert}`);
   state.running = true;
   state.runLeft = active.duration;
+  addActivationHeat(world, module);
   if (active.mode === "charge") state.charges -= 1;
   if (active.barrier) state.barrierHp = active.barrier.hp;
   if (active.target === "enemy") for (const tag of active.tags) world.dummy.tags.push({ tag, left: active.duration });
@@ -215,7 +219,7 @@ function stepTurret(world: World, module: SimModule, state: ModuleState, on: boo
   }
   state.idleRefill = 0;
   state.nextShot -= dt;
-  while (state.nextShot <= 0 && (turret.magazine === null || state.mag > 0)) {
+  while (state.nextShot <= 0 && (turret.magazine === null || state.mag >= turret.rounds)) {
     const chance = hitChance(turret.tracking, angularSpeed(body, { ...dummy, vx: 0, vy: 0 }));
     const hit = nextRandom(world.rng) < chance;
     const crit = hit && nextRandom(world.rng) < turret.critChance;
@@ -233,10 +237,10 @@ function stepTurret(world: World, module: SimModule, state: ModuleState, on: boo
     world.tracers.push({ fromX: body.x, fromY: body.y, toX: dummy.x - ny * side, toY: dummy.y + nx * side, hit, crit, age: 0 });
     state.nextShot += turret.cycle;
     if (turret.magazine !== null) {
-      state.mag -= 1;
-      if (state.mag <= 0) {
-        // The last round's cycle runs out before the reload, as the engine counts a magazine.
-        state.reloadLeft = (turret.reloadPerRound ?? 0) * turret.magazine + state.nextShot;
+      state.mag -= turret.rounds;
+      if (state.mag < turret.rounds) {
+        // The last volley's cycle runs out before the reload, as the engine counts a magazine.
+        state.reloadLeft = (turret.reloadPerRound ?? 0) * (turret.magazine - state.mag) + state.nextShot;
         state.nextShot = 0;
         break;
       }
@@ -255,10 +259,16 @@ function stepLauncher(world: World, module: SimModule, state: ModuleState, on: b
     }
   }
   state.nextLaunch = Math.max(0, state.nextLaunch - dt);
-  const canLaunch = on && world.locked && world.reactor !== "scram" && distanceToDummy(world) <= launcher.range;
+  const canLaunch = on && world.locked && world.reactor !== "scram" && (launcher.laid !== null || distanceToDummy(world) <= launcher.range);
   if (!canLaunch || state.loaded <= 0 || state.nextLaunch > 0) return;
   state.loaded -= 1;
   state.nextLaunch = launcher.fireInterval;
+  addActivationHeat(world, module);
+  if (launcher.laid) {
+    const { triggerRadius, armingTime, lifetime } = launcher.laid;
+    world.mines.push({ x: world.body.x, y: world.body.y, armedIn: armingTime, expiresIn: lifetime, triggerRadius, damage: launcher.damage });
+    return;
+  }
   world.missiles.push({ x: world.body.x, y: world.body.y, heading: world.body.heading, speed: launcher.speed, homing: launcher.homing * DEG, travelled: 0, range: launcher.range, damage: launcher.damage });
 }
 
@@ -281,14 +291,6 @@ function stepMissiles(world: World, dt: number): void {
     }
     return missile.travelled < missile.range;
   });
-}
-
-function stepMines(world: World, module: SimModule, state: ModuleState, dt: number): void {
-  const mines = module.mines!;
-  state.nextDrop = Math.max(0, state.nextDrop - dt);
-  if (!state.running || world.reactor === "scram" || state.nextDrop > 0 || world.mines.length >= mines.maxActive) return;
-  state.nextDrop = mines.dropInterval;
-  world.mines.push({ x: world.body.x, y: world.body.y, armedIn: mines.armingTime, expiresIn: mines.lifetime, triggerRadius: mines.triggerRadius, damage: mines.damage });
 }
 
 function stepMineField(world: World, dt: number): void {
@@ -375,7 +377,6 @@ export function step(world: World, input: FlightInput, dt = STEP): void {
       if (module.turret) stepTurret(world, module, state, on, dt);
       if (module.guided) stepLauncher(world, module, state, on, dt);
       if (module.active) stepActive(world, module, state, dt);
-      if (module.mines) stepMines(world, module, state, dt);
       if (module.drones && on && world.reactor !== "scram") {
         drones += module.drones.count;
         world.armor = Math.min(ship.maxArmor, world.armor + module.drones.repairRate * dt);

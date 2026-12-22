@@ -1,5 +1,5 @@
 {
- "build": "6429a7a5c2656bfcd6e4841df2947c8824d38020",
+ "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
  "harmonicSets": [
   {
    "def": "328586449861078631",
@@ -13,12 +13,14 @@
     "1506846116601213923",
     "1312995956356181288"
    ],
-   "pointRating": 1500
+   "pointRating": 1479,
+   "dropWeight": 1,
+   "minBreachTier": 3
   },
   {
    "def": "355563483137070958",
    "name": "SALVAGE SHROUD",
-   "description": "TETHER CONTACT SUPPRESSES EMISSION. BUILDER LOGISTICS RAN SILENT DURING RECOVERY OPS. GRAB AND GO QUIET.",
+   "description": "PACKED HOLDS DAMPEN THE SIGNAL. BUILDER LOGISTICS RAN QUIETER THE HEAVIER THEY HAULED — FULL CARGO, LOW RETURN.",
    "moduleTypes": [
     "Utility"
    ],
@@ -26,7 +28,9 @@
     "1506846116601213923",
     "1506846116601213923"
    ],
-   "pointRating": 1000
+   "pointRating": 922,
+   "dropWeight": 2,
+   "minBreachTier": 0
   }
  ]
 }

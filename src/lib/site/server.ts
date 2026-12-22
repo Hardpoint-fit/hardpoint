@@ -14,7 +14,7 @@ export function siteDeps(): SiteDeps {
 
 /** The real dependencies of the server actions. */
 export function actionDeps(): ActionDeps {
-  return { database: getDatabase, auth: { requireAuthor, requireAdmin, isAdmin }, engine: getEngine(), currentBuild: () => getServerCatalog().peek()?.buildSha ?? null };
+  return { database: getDatabase, auth: { requireAuthor, requireAdmin, isAdmin }, engine: getEngine(), catalog: () => getServerCatalog().get(), currentBuild: () => getServerCatalog().peek()?.buildSha ?? null };
 }
 
 /**

@@ -152,7 +152,7 @@ try {
   });
   // Icons, descriptions, fact rows and the stored hull specs on the fit page; hull art on the cards.
   await check(up, `/fits/${ids.showcase}`, {
-    has: ['class="fg-module__icon"', ART_SRC, "AUTOMATICALLY VENTS HEAT WHEN UNSTABLE", "DEACTIVATION COOLDOWN", "HULL SPECS", 'data-spec="effective-health"', "TIME TO SCRAM"],
+    has: ['class="fg-module__icon"', ART_SRC, "VENTS HEAT AUTOMATICALLY WHEN YOU ENTER", "DEACTIVATION COOLDOWN", "HULL SPECS", 'data-spec="effective-health"', "TIME TO SCRAM"],
     lacks: ["STATS APPEAR AFTER THE NEXT CHECK"],
   });
   await check(up, `/fits/${ids.pending}`, { has: ["STATS APPEAR AFTER THE NEXT CHECK", 'class="fg-module__icon"'] });
@@ -172,7 +172,8 @@ try {
   // it holds when the engine stops answering (Review Focus #4).
   await check(up, "/fits/new", { has: ["LOADING THE CATALOG"] });
   await check(up, `/fits/new?from=${ids.showcase}`, { has: ["LOADING THE CATALOG"] });
-  await check(up, "/api/catalog", { has: ["SCARAB", "REPAIR PROJECTOR", "affinity"] });
+  await check(up, "/api/catalog", { has: ["SCARAB", "REPAIR BEAM", "startNode"] });
+  await check(up, "/api/atlas", { has: ["startNode", "Keystone"] });
   await check(up, "/api/catalog", { encoding: "br", has: ["SCARAB"] });
   await check(up, "/api/catalog", { encoding: "gzip", has: ["SCARAB"] });
   // A crafted cursor is the first page; a path that doesn't decode is not found, not a 500.

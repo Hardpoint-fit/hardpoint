@@ -19,8 +19,10 @@ import { itemIcon } from "#/lib/art/item-icon";
 import { CopyFitString } from "./copy-fit-string";
 import { ComparePicker } from "./compare-picker";
 import { isOpenFit } from "#/lib/engine/open-fit";
-import { AffinityPanel } from "#/components/affinity/affinity-panel";
-import { affinityTypeLabel } from "#/components/affinity/affinity";
+import { conversionNote } from "#/lib/engine/legacy-fit";
+import { AtlasSummary } from "#/components/atlas/atlas-summary";
+import { FitAtlasMap } from "#/components/atlas/fit-atlas";
+import { budgetOf, indexAtlas, levelOf } from "#/components/atlas/atlas";
 import { statWords } from "#/lib/fits/stat-format";
 
 type Ready = Extract<FitPageData, { status: "ok" }>;
@@ -192,24 +194,29 @@ function History({ fitId, revisions, viewing }: { fitId: string; revisions: Read
   );
 }
 
-/** The fit's affinity, read-only, as the builder's panel lays it out. Without the catalog's affinity tree only the stored type and XP can be told. */
-function FitAffinity({ progression, catalog }: { progression: Ready["progression"]; catalog: Ready["engine"]["catalog"] }) {
-  if (!progression) {
+/** The fit's Atlas build, to read: what it gives in words, and the map on request. */
+function FitAtlas({ progression, catalog }: { progression: Ready["progression"]; catalog: Ready["engine"]["catalog"] }) {
+  if (!progression || !catalog) {
     return (
-      <Panel title="AFFINITY">
-        <p className="note">THIS FIT&apos;S AFFINITY CAN&apos;T BE READ.</p>
+      <Panel title="ATLAS" className="atlas">
+        <p className="note">{progression ? "THE ATLAS NEEDS THE ENGINE, WHICH ISN'T ANSWERING." : "THIS FIT'S ATLAS CAN'T BE READ."}</p>
       </Panel>
     );
   }
-  if (!catalog) {
-    return (
-      <Panel title="AFFINITY">
-        <p className="note">THE AFFINITY TREE NEEDS THE ENGINE, WHICH ISN&apos;T ANSWERING.</p>
-        {progression.affinityType !== "None" && <p className="note">{affinityTypeLabel(null, progression.affinityType)} AFFINITY · {progression.affinityXp} XP</p>}
-      </Panel>
-    );
-  }
-  return <AffinityPanel affinity={catalog.affinity} progression={progression} />;
+  const index = indexAtlas(catalog.atlas);
+  const { nodes } = progression;
+  const { total } = budgetOf(index, progression);
+  return (
+    <Panel title="ATLAS" className="atlas" aside={<span className="note">{nodes.length}/{total} POINTS</span>}>
+      <p className="note">
+        SHIP LEVEL {levelOf(catalog.atlas, progression.xp)}
+        {nodes.length === 0 && " · NO ATLAS NODES"}
+      </p>
+      {nodes.length > 0 && progression.atlasRevision !== catalog.atlas.revision && <p className="note tone-negative">THE ATLAS CHANGED SINCE THESE NODES WERE PICKED.</p>}
+      {nodes.length > 0 && <FitAtlasMap nodes={nodes} />}
+      <AtlasSummary index={index} nodes={nodes} />
+    </Panel>
+  );
 }
 
 /** The fit's distinct modules, each linking to the browse page of fits that carry it. */
@@ -269,6 +276,16 @@ export function FitPageView({ data, viewer }: { data: Ready; viewer: PageViewer 
           </small>
         </div>
       )}
+      {data.conversion && (
+        <div className="banner" role="status">
+          <span>{conversionNote(data.conversion)}</span>
+          {own && !revision && (
+            <Link className="link" href={`/fits/${encodeURIComponent(fit.id)}/edit`}>
+              UPDATE YOUR FIT
+            </Link>
+          )}
+        </div>
+      )}
       <div className="page-title fit-head">
         <ItemIcon src={hullIcon} size={48} className="fit-head__icon" />
         <span className="eyebrow">
@@ -323,7 +340,7 @@ export function FitPageView({ data, viewer }: { data: Ready; viewer: PageViewer 
               </div>
             )}
           </Panel>
-          <FitAffinity progression={data.progression} catalog={engine.catalog} />
+          <FitAtlas progression={data.progression} catalog={engine.catalog} />
           {data.revisions.length > 0 && <History fitId={fit.id} revisions={data.revisions} viewing={revision?.number ?? null} />}
           <Comments threads={data.comments} fitId={fit.id} viewer={viewer} open={published} />
         </div>
@@ -358,7 +375,8 @@ export function FitPageView({ data, viewer }: { data: Ready; viewer: PageViewer 
                 </span>
               )}
             </div>
-            {isOpenFit(fit.fit) && <CopyFitString fit={fit.fit} label="COPY FIT STRING" />}
+            {/* Without the catalog an old fit's rolls aren't brought up to date, so there is nothing right to copy. */}
+            {isOpenFit(fit.fit) && !(data.conversion && !engine.catalog) && <CopyFitString fit={fit.fit} label="COPY FIT STRING" />}
             <span className="flex flex-wrap gap-2">
               <Link className="btn btn--quiet" href={fromHref}>
                 COPY FIT TO BUILDER

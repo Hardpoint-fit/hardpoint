@@ -18,7 +18,7 @@ import { indexCatalog, moduleSubject } from "../src/components/builder/rules.ts"
 import { newFit } from "../src/components/builder/state.ts";
 
 const LETTERS = { OutOfBounds: "B", DisabledCell: "D", SlotNotFittable: "S", Overlap: "O", MissingHardpoint: "H", TooManyBatteries: "T" };
-const PLAIN = ["ARMOR HARDENER", "AUTO VENTING", "REPAIR PROJECTOR", "LIGHTFRAME THRUSTERS", "INERTIA COUPLER", "HEATSINK MAGAZINE", "TRACER ROUNDS", "PROPULSION CONDUIT"];
+const PLAIN = ["ARMOR HARDENER", "AUTO VENTING", "REPAIR BEAM", "LIGHTFRAME THRUSTERS", "INERTIA COUPLER", "HEATSINK MAGAZINE", "TRACER ROUNDS", "PROPULSION CONDUIT"];
 /** Hulls from the API's catalog beyond the recorded two: four propulsion hardpoints, four subsystems, five batteries. */
 const EXTRA_HULLS = ["JACKAL", "ACOLYTE", "VEKTR"];
 const DRUX = "1283267483210613362";
@@ -30,7 +30,7 @@ const SYN = "1305220033100729446";
 const PORTED = [
   { name: "ARMOR HARDENER", ports: [{ row: 1, col: 2, direction: "Right", cipher: DRUX }, { row: 3, col: 2, direction: "Left", cipher: null }, { row: 3, col: 2, direction: "Down", cipher: SYN }] },
   { name: "AUTO VENTING", ports: [{ row: 2, col: 2, direction: "Left", cipher: SYN }, { row: 3, col: 2, direction: "Right", cipher: null }] },
-  { name: "REPAIR PROJECTOR", ports: [{ row: 2, col: 2, direction: "Up", cipher: DRUX }, { row: 2, col: 2, direction: "Right", cipher: null }] },
+  { name: "REPAIR BEAM", ports: [{ row: 2, col: 2, direction: "Up", cipher: DRUX }, { row: 2, col: 2, direction: "Right", cipher: null }] },
   { name: "INERTIA COUPLER", ports: [{ row: 2, col: 2, direction: "Left", cipher: SYN }] },
   { name: "LIGHTFRAME THRUSTERS", ports: [{ row: 3, col: 2, direction: "Down", cipher: DRUX }, { row: 2, col: 2, direction: "Up", cipher: null }] },
 ];
@@ -135,13 +135,13 @@ const bases = {
 };
 const movable = {
   "SCARAB with a ported ARMOR HARDENER": await withPlaced(empty("SCARAB"), PORTED[0]),
-  "ACOLYTE with a ported REPAIR PROJECTOR": await withPlaced(empty("ACOLYTE"), PORTED[2]),
+  "ACOLYTE with a ported REPAIR BEAM": await withPlaced(empty("ACOLYTE"), PORTED[2]),
   "fit-showcase.json": read("fit-showcase.json"),
 };
 
 const cases = [];
 for (const [base, fit] of Object.entries(bases)) {
-  const plain = base === "SCARAB" || base === "SERAPH" || base === "fit.json" ? PLAIN : ["ARMOR HARDENER", "REPAIR PROJECTOR", "INERTIA COUPLER", "HEATSINK MAGAZINE"];
+  const plain = base === "SCARAB" || base === "SERAPH" || base === "fit.json" ? PLAIN : ["ARMOR HARDENER", "REPAIR BEAM", "INERTIA COUPLER", "HEATSINK MAGAZINE"];
   const drops = [...plain.map((name) => ({ def: itemNamed(name).def, ports: [] })), ...PORTED.map((spec) => ({ def: itemNamed(spec.name).def, ports: spec.ports }))];
   for (const drop of drops) {
     for (let rotation = 0; rotation < 4; rotation++) cases.push(await recordCase(base, fit, { ...drop, rotation }));

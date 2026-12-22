@@ -1,5 +1,5 @@
 {
- "build": "6429a7a5c2656bfcd6e4841df2947c8824d38020",
+ "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
  "gridConsumables": [
   {
    "def": "1271244689970087494",
@@ -8,7 +8,7 @@
    "behavior": "RandomCorrupt",
    "fixedTargetSlotType": null,
    "art": {
-    "base": "/v1/art/3c3658724e42e4429ab48c19c7ecfd3b.0cc5c4f00344808d.webp"
+    "base": "/v1/art/602682cafcf034b048c7cb5f16c69986.c778cc167c40904b.webp"
    }
   },
   {
@@ -18,7 +18,7 @@
    "behavior": "FixedTarget",
    "fixedTargetSlotType": null,
    "art": {
-    "base": "/v1/art/23bd35cdebd534c02bc2d0187dd513a2.eebcf2fa7078e240.webp"
+    "base": "/v1/art/1caa167acab6c455b8823ccc33763fc7.920170f4676798e3.webp"
    }
   },
   {
@@ -28,7 +28,7 @@
    "behavior": "FixedTarget",
    "fixedTargetSlotType": "Battery",
    "art": {
-    "base": "/v1/art/1c90e0a29e6404018b769cf882a799b4.14e359cc930115b8.webp"
+    "base": "/v1/art/d4f7acf78cd3f407b9ab42f2a117d4b5.e7c0c3945b639a64.webp"
    }
   },
   {
@@ -38,7 +38,7 @@
    "behavior": "FixedTarget",
    "fixedTargetSlotType": "Subsystem",
    "art": {
-    "base": "/v1/art/9a4141a8f69a3405cb3990b31cbe2773.9aa526ec6f1b853e.webp"
+    "base": "/v1/art/199d8f9b7743f4bdf992207b6cbba825.93e4935445e3b4a8.webp"
    }
   },
   {
@@ -48,7 +48,7 @@
    "behavior": "FixedTarget",
    "fixedTargetSlotType": "Propulsion",
    "art": {
-    "base": "/v1/art/1a5e1383441294059b9db3be36420dfe.e7c0af5eb2b4b706.webp"
+    "base": "/v1/art/cc6825bed512f46dc8b6400ec34c5cdc.f0481b59c46c2869.webp"
    }
   }
  ]

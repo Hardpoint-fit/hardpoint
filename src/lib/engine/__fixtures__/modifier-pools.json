@@ -1,5 +1,5 @@
 {
- "build": "6429a7a5c2656bfcd6e4841df2947c8824d38020",
+ "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
  "modifierPools": [
   {
    "moduleType": "Utility",
@@ -15,26 +15,26 @@
       "tiers": [
        {
         "tier": 1,
-        "min": "67502",
-        "max": "70123",
+        "min": "68485",
+        "max": "71434",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "68812",
-        "max": "72744",
+        "min": "69992",
+        "max": "74383",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "70123",
-        "max": "74711",
+        "min": "72876",
+        "max": "77332",
         "allowed": true
        },
        {
         "tier": 4,
-        "min": "68812",
-        "max": "76021",
+        "min": "74383",
+        "max": "80216",
         "allowed": true
        }
       ]
@@ -49,26 +49,26 @@
       "tiers": [
        {
         "tier": 1,
-        "min": "67502",
-        "max": "68812",
+        "min": "66584",
+        "max": "67633",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "68157",
-        "max": "70123",
+        "min": "67108",
+        "max": "68747",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "68812",
-        "max": "71434",
+        "min": "68222",
+        "max": "69795",
         "allowed": true
        },
        {
         "tier": 4,
-        "min": "69468",
-        "max": "73400",
+        "min": "68747",
+        "max": "70844",
         "allowed": true
        }
       ]
@@ -84,25 +84,25 @@
        {
         "tier": 1,
         "min": "66846",
-        "max": "68812",
+        "max": "68091",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "67502",
-        "max": "70123",
+        "min": "67436",
+        "max": "69337",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "68157",
-        "max": "70778",
+        "min": "68747",
+        "max": "70647",
         "allowed": true
        },
        {
         "tier": 4,
-        "min": "68812",
-        "max": "72744",
+        "min": "69337",
+        "max": "71892",
         "allowed": true
        }
       ]
@@ -117,26 +117,26 @@
       "tiers": [
        {
         "tier": 1,
-        "min": "67502",
-        "max": "69468",
+        "min": "66715",
+        "max": "67960",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "68157",
-        "max": "70778",
+        "min": "67371",
+        "max": "69206",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "68812",
-        "max": "72089",
+        "min": "68616",
+        "max": "70451",
         "allowed": true
        },
        {
         "tier": 4,
-        "min": "69468",
-        "max": "74711",
+        "min": "69206",
+        "max": "71630",
         "allowed": true
        }
       ]
@@ -156,6 +156,40 @@
         "allowed": true
        }
       ]
+     },
+     {
+      "stat": "ScramDuration",
+      "operation": "Multiply",
+      "pool": "Utility",
+      "group": 0,
+      "augmentedOnly": true,
+      "onlyOnModule": null,
+      "tiers": [
+       {
+        "tier": 1,
+        "min": "61604",
+        "max": "63570",
+        "allowed": true
+       },
+       {
+        "tier": 2,
+        "min": "59638",
+        "max": "62587",
+        "allowed": true
+       },
+       {
+        "tier": 3,
+        "min": "57672",
+        "max": "60621",
+        "allowed": true
+       },
+       {
+        "tier": 4,
+        "min": "55706",
+        "max": "59638",
+        "allowed": true
+       }
+      ]
      }
     ],
     "suffix": [
@@ -169,26 +203,26 @@
       "tiers": [
        {
         "tier": 1,
-        "min": "1310",
-        "max": "2621",
+        "min": "1048",
+        "max": "2162",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "1966",
+        "min": "1638",
         "max": "3276",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "2621",
-        "max": "3932",
+        "min": "2686",
+        "max": "4325",
         "allowed": true
        },
        {
         "tier": 4,
         "min": "3276",
-        "max": "5242",
+        "max": "5439",
         "allowed": true
        }
       ]
@@ -203,26 +237,26 @@
       "tiers": [
        {
         "tier": 1,
-        "min": "66191",
-        "max": "67502",
+        "min": "67895",
+        "max": "70189",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "66846",
-        "max": "68812",
+        "min": "69009",
+        "max": "72482",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "67502",
-        "max": "69468",
+        "min": "71368",
+        "max": "74842",
         "allowed": true
        },
        {
         "tier": 4,
-        "min": "67502",
-        "max": "70123",
+        "min": "72482",
+        "max": "77135",
         "allowed": true
        }
       ]
@@ -237,26 +271,26 @@
       "tiers": [
        {
         "tier": 1,
-        "min": "63570",
-        "max": "64881",
+        "min": "63439",
+        "max": "64488",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "62915",
-        "max": "64226",
+        "min": "62391",
+        "max": "63964",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "62260",
-        "max": "63570",
+        "min": "61342",
+        "max": "62915",
         "allowed": true
        },
        {
         "tier": 4,
-        "min": "61604",
-        "max": "62915",
+        "min": "60294",
+        "max": "62391",
         "allowed": true
        }
       ]
@@ -271,26 +305,26 @@
       "tiers": [
        {
         "tier": 1,
-        "min": "68157",
-        "max": "70778",
+        "min": "66781",
+        "max": "68026",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "68812",
-        "max": "72089",
+        "min": "67436",
+        "max": "69271",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "69468",
-        "max": "73400",
+        "min": "68681",
+        "max": "70516",
         "allowed": true
        },
        {
         "tier": 4,
-        "min": "70778",
-        "max": "75366",
+        "min": "69271",
+        "max": "71761",
         "allowed": true
        }
       ]
@@ -305,32 +339,32 @@
       "tiers": [
        {
         "tier": 1,
-        "min": "68157",
-        "max": "70778",
+        "min": "67174",
+        "max": "68812",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "68812",
-        "max": "72089",
+        "min": "68026",
+        "max": "70451",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "69468",
-        "max": "73400",
+        "min": "69664",
+        "max": "72089",
         "allowed": true
        },
        {
         "tier": 4,
-        "min": "70778",
-        "max": "75366",
+        "min": "70451",
+        "max": "73728",
         "allowed": true
        }
       ]
      },
      {
-      "stat": "SignatureRadius",
+      "stat": "Profile",
       "operation": "Multiply",
       "pool": "Utility",
       "group": 0,
@@ -339,26 +373,26 @@
       "tiers": [
        {
         "tier": 1,
-        "min": "61604",
-        "max": "63570",
+        "min": "61932",
+        "max": "63767",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "60949",
-        "max": "62915",
+        "min": "60031",
+        "max": "62784",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "59638",
-        "max": "62260",
+        "min": "58196",
+        "max": "60949",
         "allowed": true
        },
        {
         "tier": 4,
-        "min": "58983",
-        "max": "61604",
+        "min": "56427",
+        "max": "60031",
         "allowed": true
        }
       ]
@@ -373,26 +407,26 @@
       "tiers": [
        {
         "tier": 1,
-        "min": "67502",
-        "max": "69468",
+        "min": "66256",
+        "max": "67043",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "68157",
-        "max": "70123",
+        "min": "66650",
+        "max": "67764",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "68812",
-        "max": "71434",
+        "min": "67371",
+        "max": "68550",
         "allowed": true
        },
        {
         "tier": 4,
-        "min": "69468",
-        "max": "72089",
+        "min": "67764",
+        "max": "69271",
         "allowed": true
        }
       ]
@@ -407,26 +441,26 @@
       "tiers": [
        {
         "tier": 1,
-        "min": "67502",
-        "max": "69468",
+        "min": "67567",
+        "max": "69599",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "68157",
-        "max": "70123",
+        "min": "68616",
+        "max": "71696",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "68812",
-        "max": "71434",
+        "min": "70713",
+        "max": "73728",
         "allowed": true
        },
        {
         "tier": 4,
-        "min": "69468",
-        "max": "72089",
+        "min": "71696",
+        "max": "75825",
         "allowed": true
        }
       ]
@@ -448,26 +482,26 @@
       "tiers": [
        {
         "tier": 1,
-        "min": "67502",
-        "max": "70123",
+        "min": "67108",
+        "max": "68681",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "68812",
-        "max": "72744",
+        "min": "67895",
+        "max": "70254",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "70123",
-        "max": "74711",
+        "min": "69468",
+        "max": "71827",
         "allowed": true
        },
        {
         "tier": 4,
-        "min": "68812",
-        "max": "76021",
+        "min": "70254",
+        "max": "73400",
         "allowed": true
        }
       ]
@@ -482,26 +516,26 @@
       "tiers": [
        {
         "tier": 1,
-        "min": "67502",
-        "max": "68812",
+        "min": "66584",
+        "max": "67633",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "68157",
-        "max": "70123",
+        "min": "67108",
+        "max": "68747",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "68812",
-        "max": "71434",
+        "min": "68222",
+        "max": "69795",
         "allowed": true
        },
        {
         "tier": 4,
-        "min": "69468",
-        "max": "73400",
+        "min": "68747",
+        "max": "70844",
         "allowed": true
        }
       ]
@@ -517,25 +551,25 @@
        {
         "tier": 1,
         "min": "66846",
-        "max": "68812",
+        "max": "68091",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "67502",
-        "max": "70123",
+        "min": "67436",
+        "max": "69337",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "68157",
-        "max": "70778",
+        "min": "68747",
+        "max": "70647",
         "allowed": true
        },
        {
         "tier": 4,
-        "min": "68812",
-        "max": "72744",
+        "min": "69337",
+        "max": "71892",
         "allowed": true
        }
       ]
@@ -552,26 +586,26 @@
       "tiers": [
        {
         "tier": 1,
-        "min": "67502",
-        "max": "69468",
+        "min": "67174",
+        "max": "68812",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "68157",
-        "max": "70778",
+        "min": "68026",
+        "max": "70451",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "68812",
+        "min": "69664",
         "max": "72089",
         "allowed": true
        },
        {
         "tier": 4,
-        "min": "69468",
-        "max": "74711",
+        "min": "70451",
+        "max": "73728",
         "allowed": true
        }
       ]
@@ -586,26 +620,26 @@
       "tiers": [
        {
         "tier": 1,
-        "min": "66191",
-        "max": "67502",
+        "min": "67895",
+        "max": "70189",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "66846",
-        "max": "68812",
+        "min": "69009",
+        "max": "72482",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "67502",
-        "max": "69468",
+        "min": "71368",
+        "max": "74842",
         "allowed": true
        },
        {
         "tier": 4,
-        "min": "67502",
-        "max": "70123",
+        "min": "72482",
+        "max": "77135",
         "allowed": true
        }
       ]
@@ -620,32 +654,32 @@
       "tiers": [
        {
         "tier": 1,
-        "min": "63570",
-        "max": "64881",
+        "min": "63439",
+        "max": "64488",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "62915",
-        "max": "64226",
+        "min": "62391",
+        "max": "63964",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "62260",
-        "max": "63570",
+        "min": "61342",
+        "max": "62915",
         "allowed": true
        },
        {
         "tier": 4,
-        "min": "61604",
-        "max": "62915",
+        "min": "60294",
+        "max": "62391",
         "allowed": true
        }
       ]
      },
      {
-      "stat": "SignatureRadius",
+      "stat": "Profile",
       "operation": "Multiply",
       "pool": "Shield",
       "group": 0,
@@ -654,26 +688,26 @@
       "tiers": [
        {
         "tier": 1,
-        "min": "61604",
-        "max": "63570",
+        "min": "61932",
+        "max": "63767",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "60949",
-        "max": "62915",
+        "min": "60031",
+        "max": "62784",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "59638",
-        "max": "62260",
+        "min": "58196",
+        "max": "60949",
         "allowed": true
        },
        {
         "tier": 4,
-        "min": "58983",
-        "max": "61604",
+        "min": "56427",
+        "max": "60031",
         "allowed": true
        }
       ]
@@ -688,26 +722,26 @@
       "tiers": [
        {
         "tier": 1,
-        "min": "2621",
-        "max": "4587",
+        "min": "2883",
+        "max": "5701",
         "allowed": true
        },
        {
         "tier": 2,
-        "min": "3276",
-        "max": "5242",
+        "min": "4325",
+        "max": "8585",
         "allowed": true
        },
        {
         "tier": 3,
-        "min": "3932",
-        "max": "5898",
+        "min": "7143",
+        "max": "11403",
         "allowed": true
        },
        {
         "tier": 4,
-        "min": "4587",
-        "max": "6553",
+        "min": "8585",
+        "max": "14286",
         "allowed": true
        }
       ]

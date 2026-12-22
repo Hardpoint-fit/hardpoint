@@ -279,3 +279,57 @@ test("a source's stacked lines are stored as the engine sent them", () => {
   const stored = toEvaluationInput(withSources([{ kind: "Module", raw: 0.1, parts }]));
   assert.deepEqual(stored.stats.modifierGroups[0].rows[0].sources[0].parts, parts);
 });
+
+// ---- Fits from before the Atlas ------------------------------------------------------------------------
+
+const LEGACY = FIXTURES.fitLegacy;
+const evaluated = () => stub.requests.filter((r) => r.path === "/v1/fits/evaluate").map((r) => r.body.fit);
+const catalogOk = async () => ({ ok: true, value: FIXTURES.catalog });
+const legacyDraft = async () => {
+  const { fit } = await draft(FIT, down);
+  await db.query(`UPDATE fits SET fit = $2 WHERE id = $1`, [fit.id, JSON.stringify(LEGACY)]);
+  stub.requests.length = 0;
+  return fit;
+};
+
+test("a stored version 1 fit is converted for the engine and stays as it is in the database", async () => {
+  const fit = await legacyDraft();
+  const result = await reevaluate({ db, engine: up, catalog: catalogOk }, fit.id);
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(result.recorded, true);
+  const [sent] = evaluated();
+  assert.equal(sent.version, 2);
+  assert.deepEqual(sent.modules, FIT.modules, "with its rolls moved to what the game allows");
+  assert.deepEqual((await read(fit.id)).fit, LEGACY);
+  const published = await publish({ db, engine: up, catalog: catalogOk }, { fitId: fit.id, authorUserId: ALICE.authorUserId });
+  assert.equal(published.ok, true, JSON.stringify(published));
+  assert.deepEqual((await read(fit.id)).fit, LEGACY);
+});
+
+test("without the catalog a version 1 fit gets no verdict, and the engine is never sent it", async () => {
+  const fit = await legacyDraft();
+  for (const kind of ["unavailable", "rejected", "tooLarge", "failed", "timeout"]) {
+    const catalog = async () => ({ ok: false, error: { kind, message: "no" } });
+    const checked = await reevaluate({ db, engine: up, catalog }, fit.id);
+    assert.equal(checked.reason, "engine");
+    assert.equal(checked.engineError.kind, "unavailable", `${kind}: not the fit's fault`);
+    assert.equal((await publish({ db, engine: up, catalog }, { fitId: fit.id, authorUserId: ALICE.authorUserId })).reason, "engine");
+  }
+  const limited = await reevaluate({ db, engine: up, catalog: async () => ({ ok: false, error: { kind: "rateLimited", message: "wait", retryAfterMs: 10 } }) }, fit.id);
+  assert.equal(limited.engineError.kind, "rateLimited");
+  assert.equal(evaluated().length, 0);
+  assert.equal((await read(fit.id)).evaluation, null);
+});
+
+test("a verdict from another build than the catalog's is not stored", async () => {
+  const fit = await legacyDraft();
+  const result = await reevaluate({ db, engine: up, catalog: async () => ({ ok: true, value: { ...FIXTURES.catalog, buildSha: "older" } }) }, fit.id);
+  assert.equal(result.reason, "engine");
+  assert.equal((await read(fit.id)).evaluation, null);
+});
+
+test("a current fit never asks for the catalog", async () => {
+  const { fit } = await draft();
+  const catalog = async () => assert.fail("not needed");
+  assert.equal((await reevaluate({ db, engine: up, catalog }, fit.id)).ok, true);
+});

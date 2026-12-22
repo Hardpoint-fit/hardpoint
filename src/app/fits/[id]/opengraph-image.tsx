@@ -10,7 +10,7 @@ import { logoDataUri } from "#/lib/brand/logo";
 import { art2x, itemIcon } from "#/lib/art/item-icon";
 import { getConfig } from "#/lib/site-config";
 import { isOpenFit } from "#/lib/engine/open-fit";
-import { affinityTag } from "#/components/affinity/affinity";
+import { atlasTag } from "#/components/atlas/atlas";
 import { loadFitPage } from "#/lib/site/loaders";
 import { siteDeps } from "#/lib/site/server";
 
@@ -136,7 +136,7 @@ export default async function FitCard({ params }: { params: Params }) {
   const moduleArt = grid.status === "ready" ? [...new Set(grid.model.modules.flatMap((module) => (module.icon ? [module.icon] : [])))] : [];
   const icons = new Map((await Promise.all(moduleArt.map(async (url) => [url, await artPng(url)] as const))).flatMap(([url, png]) => (png ? [[url, png] as const] : [])));
   const rating = shown.reference?.rating ?? null;
-  const affinity = data.progression ? affinityTag(data.engine.catalog?.affinity ?? null, data.progression.affinityType, data.progression.affinityXp, data.progression.allocatedPoints) : null;
+  const atlas = data.progression ? atlasTag(data.engine.catalog?.atlas ?? null, data.progression.nodes.map((node) => node.id), data.progression.xp) : null;
   const standing = shown.standing === "outdated" ? { text: "OUTDATED", color: T["state-negative"] } : shown.standing === "current" ? { text: "WORKS ON CURRENT BUILD", color: T["state-positive"] } : null;
   return new ImageResponse(
     <div style={{ ...frame, padding: 56, gap: 56 }}>
@@ -150,12 +150,12 @@ export default async function FitCard({ params }: { params: Params }) {
           <div style={{ display: "flex", fontSize: 26, letterSpacing: 4, color: T["text-primary-muted"] }}>{`BY ${fit.authorName.toUpperCase()}`}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 14, fontSize: 28, letterSpacing: 4 }}>
-          {/* Votes and rating share a line; the affinity tag gets its own, since all three overflow the column. */}
+          {/* Votes and rating share a line; the Atlas tag gets its own, since all three overflow the column. */}
           <div style={{ display: "flex", flexWrap: "wrap", columnGap: 36, rowGap: 8 }}>
             <span style={{ color: T["state-quantity"] }}>{`${fit.votes} ${fit.votes === 1 ? "UPVOTE" : "UPVOTES"}`}</span>
             {rating !== null && <span style={{ color: T["state-quantity"] }}>{`RATING ${rating}`}</span>}
           </div>
-          {affinity && <div style={{ display: "flex", color: T["accent-orange"] }}>{`AFFINITY ${affinity}`}</div>}
+          {atlas && <div style={{ display: "flex", color: T["accent-orange"] }}>{`ATLAS ${atlas}`}</div>}
           {standing && <div style={{ display: "flex", color: standing.color, fontSize: 22 }}>{standing.text}</div>}
           <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 20, letterSpacing: 8, color: T["text-secondary"] }}>
             <img src={logo} width={36} height={36} alt="" />

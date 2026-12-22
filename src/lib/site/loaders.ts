@@ -4,7 +4,7 @@
 // the verdicts already stored, with `engine.state.status === "down"` for the banner.
 import type { EngineResult } from "../engine/client";
 import type { EngineMonitor, EngineState } from "../engine/engine-state";
-import type { ArtKeys, Catalog, CatalogHull, FittingGridStyle, OpenFit } from "../engine/types";
+import type { ArtKeys, Catalog, CatalogHull, FittingGridStyle } from "../engine/types";
 import type { DatabaseState, Queryable } from "../fits/db";
 import { parseBrowseParams, type BrowseQuery, type SearchParamsInput } from "../fits/filters";
 import {
@@ -31,9 +31,10 @@ import { buildGridModel, catalogLookups, type GridModel } from "#/components/gri
 import { moduleInfos, type ModuleInfo } from "./module-search";
 import { alignSections, countModules, diffModules, type CompareSection, type ModuleDiff } from "../fits/compare";
 import { UNKNOWN_ITEM_NAME } from "#/components/grid/model";
-import { isEditableFit, isOpenFit } from "../engine/open-fit";
+import { currentFit, type Conversion, type StoredFit } from "../engine/legacy-fit";
+import { isEditableStoredFit, isOpenFit } from "../engine/open-fit";
 import { baseIcon, itemIcon } from "../art/item-icon";
-import { affinityTag, compareAffinity, readProgression, type AffinityCompareRow } from "#/components/affinity/affinity";
+import { atlasTag, compareAtlas, readProgression, type AtlasCompareRow } from "#/components/atlas/atlas";
 import type { OpenProgression } from "../engine/types";
 
 export type SiteDeps = {
@@ -108,8 +109,8 @@ export type FitCard = {
   rating: number | null;
   /** The fit's modules, one per item kind in mount order, with how many it fits and the icon its roll shows. */
   modules: CardModule[];
-  /** The small affinity tag, "<TYPE> <LEVEL>" (level from the catalog's XP table); the focus type, else the type with most points; null with neither. */
-  affinity: string | null;
+  /** The small Atlas tag, "<REGION> <LEVEL>": the region holding most nodes, and the level from the catalog's XP table; null with no nodes. */
+  atlas: string | null;
 };
 
 export type CardModule = { def: string; name: string; icon: string | null; count: number };
@@ -167,7 +168,7 @@ export function toCard(fit: FitSummary, catalog: Catalog | null, currentSha: str
     standing,
     rating,
     modules: cardModules(fit, catalog),
-    affinity: affinityTag(catalog?.affinity ?? null, fit.affinityType, fit.affinityXp, fit.affinityPoints),
+    atlas: atlasTag(catalog?.atlas ?? null, fit.atlasNodes, fit.xp),
   };
 }
 
@@ -322,8 +323,10 @@ export type FitPageData =
       revision: { number: number; of: number; statsShown: boolean; note: string | null; createdAt: string } | null;
       /** Set for an outdated published fit: what the engine says is wrong with it on the current build. */
       broken: BrokenOnBuild | null;
-      /** The shown fit's (or revision's) stored progression, for the AFFINITY panel; null when the JSON holds none that can be read. */
+      /** The shown fit's (or revision's) stored progression, for the ATLAS panel; null when the JSON holds none that can be read. */
       progression: OpenProgression | null;
+      /** Set when the stored fit is from before the Atlas: what was changed to show it (`fit` holds the converted one). */
+      conversion: Conversion | null;
     };
 
 export type BrokenIssue = {
@@ -375,6 +378,11 @@ export function gridFor(fit: FitDetail, catalog: Catalog | null, shown: Shown): 
   return { status: "ready", model, style: catalog.gridStyle };
 }
 
+/** A stored fit in the current format: one from before the Atlas is converted for reading, never in the database. */
+function readCurrent(fit: unknown, catalog: Catalog | null): { fit: unknown; conversion: Conversion | null } {
+  return isOpenFit(fit) ? currentFit(fit, catalog) : { fit, conversion: null };
+}
+
 /**
  * The fit page. `rev` is the raw `?rev=` value: absent shows the fit as it is now; a present value must be a
  * revision number this fit has, or the page is not found (the same answer as for a fit the viewer can't see).
@@ -411,6 +419,8 @@ export async function loadFitPage(deps: SiteDeps, id: string, viewer: Viewer, re
     shown = statsShown ? current : NO_STATS;
     revision = { number: wanted.revision, of: latest, statsShown, note: wanted.note, createdAt: wanted.createdAt };
   }
+  const converted = readCurrent(shownFit.fit, engine.catalog);
+  shownFit = { ...shownFit, fit: converted.fit };
   return {
     status: "ok",
     engine,
@@ -423,7 +433,8 @@ export async function loadFitPage(deps: SiteDeps, id: string, viewer: Viewer, re
     revisions,
     revision,
     broken: brokenOnBuild(shownFit, shown, engine.catalog),
-    progression: readProgression(shownFit.fit, engine.catalog?.affinity.layout ?? null),
+    progression: readProgression(shownFit.fit),
+    conversion: converted.conversion,
   };
 }
 
@@ -454,7 +465,7 @@ export type CompareSide =
 
 export type CompareData =
   | Unavailable
-  | { status: "ok"; engine: PageEngine; a: CompareSide; b: CompareSide; sections: CompareSection[]; modules: ModuleDiff; affinity: AffinityCompareRow[] };
+  | { status: "ok"; engine: PageEngine; a: CompareSide; b: CompareSide; sections: CompareSection[]; modules: ModuleDiff; atlas: AtlasCompareRow[] };
 
 /**
  * Two fits side by side. Each side is read through getFit with the viewer, so a fit the viewer can't see is
@@ -497,7 +508,7 @@ export async function loadCompare(deps: SiteDeps, ids: { a?: string; b?: string 
       rating: shown.reference?.rating ?? null,
       statsNote,
       modules: countModules(isOpenFit(fit.fit) ? fit.fit.modules.map((module) => module.item.def) : [], nameOf),
-      progression: readProgression(fit.fit, engine.catalog?.affinity.layout ?? null),
+      progression: readProgression(readCurrent(fit.fit, engine.catalog).fit),
     };
     return { side, sections: shown.result.sections, failed: false };
   };
@@ -512,8 +523,8 @@ export async function loadCompare(deps: SiteDeps, ids: { a?: string; b?: string 
     b: b.side,
     sections: alignSections(a.sections, b.sections),
     modules: diffModules(a.side.status === "found" ? a.side.modules : [], b.side.status === "found" ? b.side.modules : []),
-    // Needs the catalog's affinity tree (names, XP table); without one the rows are left out.
-    affinity: engine.catalog && a.side.status === "found" && b.side.status === "found" ? compareAffinity(engine.catalog.affinity, a.side.progression, b.side.progression) : [],
+    // Needs the catalog's Atlas (names, XP table); without one the rows are left out.
+    atlas: engine.catalog && a.side.status === "found" && b.side.status === "found" ? compareAtlas(engine.catalog.atlas, a.side.progression, b.side.progression) : [],
   };
 }
 
@@ -524,7 +535,8 @@ export async function loadCompare(deps: SiteDeps, ids: { a?: string; b?: string 
 export type BuilderStart = {
   /** The saved fit being edited; null for a new fit. */
   fitId: string | null;
-  fit: OpenFit | null;
+  /** As stored: a fit from before the Atlas is converted by the builder, which has the catalog. */
+  fit: StoredFit | null;
   meta: { title: string; description: string; tags: string[] };
   status: FitDetail["status"] | null;
   /** The saved fit's updatedAt: an autosaved draft made on an older save is not restored over it. */
@@ -562,7 +574,7 @@ export async function loadBuilder(deps: Pick<SiteDeps, "database">, request: { f
       return reachable ? { status: "not_found" } : { status: "unavailable" };
     }
     if (fit.authorUserId !== viewer.userId || fit.status === "hidden") return { status: "forbidden" };
-    if (!isEditableFit(fit.fit)) return { status: "unreadable" };
+    if (!isEditableStoredFit(fit.fit)) return { status: "unreadable" };
     return {
       status: "ok",
       start: { ...NEW_START, fitId: fit.id, fit: fit.fit, meta: { title: fit.title, description: fit.description, tags: fit.tags }, status: fit.status, updatedAt: fit.updatedAt },
@@ -576,7 +588,7 @@ export async function loadBuilder(deps: Pick<SiteDeps, "database">, request: { f
     const number = parseRevisionParam(request.rev);
     content = number === null ? null : await guarded("builder copy revision", () => getRevision(db!, source.id, number));
   }
-  if (!source || !content || !isEditableFit(content.fit)) return { status: "ok", start: { ...NEW_START, note: COPY_UNAVAILABLE } };
+  if (!source || !content || !isEditableStoredFit(content.fit)) return { status: "ok", start: { ...NEW_START, note: COPY_UNAVAILABLE } };
   return {
     status: "ok",
     start: { ...NEW_START, fit: content.fit, meta: { title: "", description: "", tags: content.tags }, copiedFrom: { id: source.id, title: source.title } },

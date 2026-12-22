@@ -1,5 +1,5 @@
 {
- "buildSha": "6429a7a5c2656bfcd6e4841df2947c8824d38020",
+ "buildSha": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
  "valid": true,
  "issues": [],
  "conduits": [
@@ -23,51 +23,62 @@
    "stat": "Mass",
    "stage": "Fitted",
    "operation": "Multiply",
-   "total": -0.067047119140625,
+   "total": -0.058258056640625,
    "sources": [
     {
      "kind": "Module",
      "asset": "1276464883135659217",
-     "affinityType": "None",
-     "raw": 0.029998779296875,
+     "raw": 0.05999755859375,
      "ratio": 1,
-     "effective": 0.029998779296875,
+     "effective": 0.05999755859375,
      "isStackingExempt": false
     },
     {
      "kind": "Module",
      "asset": "1329495787612835751",
-     "affinityType": "None",
-     "raw": -0.0200042724609375,
-     "ratio": 0.84100341796875,
-     "effective": -0.0168304443359375,
+     "raw": -0.0500030517578125,
+     "ratio": 0.9579925537109375,
+     "effective": -0.0478973388671875,
      "isStackingExempt": false
     },
     {
      "kind": "Module",
      "asset": "1343056967634011071",
-     "affinityType": "None",
      "raw": -0.040008544921875,
-     "ratio": 0.9579925537109375,
-     "effective": -0.038330078125,
+     "ratio": 0.84100341796875,
+     "effective": -0.0336456298828125,
      "isStackingExempt": false
     },
     {
      "kind": "Module",
      "asset": "1304467395283315534",
-     "affinityType": "None",
-     "raw": -0.05999755859375,
+     "raw": -0.07000732421875,
      "ratio": 1,
-     "effective": -0.05999755859375,
+     "effective": -0.07000732421875,
      "isStackingExempt": false
     },
     {
      "kind": "RegaliaPiece",
      "asset": "359734331002714082",
-     "affinityType": "None",
-     "raw": 0.0200042724609375,
+     "raw": 0.0399932861328125,
      "ratio": 0.9579925537109375,
-     "effective": 0.0191650390625,
+     "effective": 0.0383148193359375,
+     "isStackingExempt": false
+    }
+   ]
+  },
+  {
+   "stat": "Thrust",
+   "stage": "Fitted",
+   "operation": "Multiply",
+   "total": 0.100006103515625,
+   "sources": [
+    {
+     "kind": "RegaliaSet",
+     "asset": "271759098196484334",
+     "raw": 0.100006103515625,
+     "ratio": 1,
+     "effective": 0.100006103515625,
      "isStackingExempt": false
     }
    ]
@@ -81,7 +92,6 @@
     {
      "kind": "RegaliaPiece",
      "asset": "376835473569659020",
-     "affinityType": "None",
      "raw": 0.0800018310546875,
      "ratio": 1,
      "effective": 0.0800018310546875,
@@ -98,7 +108,6 @@
     {
      "kind": "Module",
      "asset": "1304467395283315534",
-     "affinityType": "None",
      "raw": 0.07000732421875,
      "ratio": 0.9579925537109375,
      "effective": 0.0670623779296875,
@@ -107,7 +116,6 @@
     {
      "kind": "Module",
      "asset": "1387039041809030747",
-     "affinityType": "None",
      "raw": 0.0200042724609375,
      "ratio": 0.84100341796875,
      "effective": 0.0168304443359375,
@@ -116,7 +124,6 @@
     {
      "kind": "RegaliaPiece",
      "asset": "376835473569659020",
-     "affinityType": "None",
      "raw": 0.0999908447265625,
      "ratio": 1,
      "effective": 0.0999908447265625,
@@ -125,27 +132,33 @@
    ]
   },
   {
-   "stat": "SignatureRadius",
+   "stat": "Profile",
    "stage": "Fitted",
    "operation": "Multiply",
-   "total": -0.097991943359375,
+   "total": -0.0044708251953125,
    "sources": [
     {
      "kind": "Module",
-     "asset": "1329495787612835751",
-     "affinityType": "None",
-     "raw": -0.17999267578125,
+     "asset": "1278500398224355069",
+     "raw": 0.149993896484375,
      "ratio": 1,
-     "effective": -0.17999267578125,
+     "effective": 0.149993896484375,
+     "isStackingExempt": false
+    },
+    {
+     "kind": "Module",
+     "asset": "1329495787612835751",
+     "raw": -0.2100067138671875,
+     "ratio": 1,
+     "effective": -0.2100067138671875,
      "isStackingExempt": false
     },
     {
      "kind": "Module",
      "asset": "1340739176998289780",
-     "affinityType": "None",
      "raw": 0.100006103515625,
-     "ratio": 1,
-     "effective": 0.100006103515625,
+     "ratio": 0.9579925537109375,
+     "effective": 0.0958099365234375,
      "isStackingExempt": false
     }
    ]
@@ -154,15 +167,14 @@
    "stat": "SensorRange",
    "stage": "Fitted",
    "operation": "Multiply",
-   "total": 0.1199951171875,
+   "total": 0.0800018310546875,
    "sources": [
     {
      "kind": "Module",
      "asset": "1278500398224355069",
-     "affinityType": "None",
-     "raw": 0.1199951171875,
+     "raw": 0.0800018310546875,
      "ratio": 1,
-     "effective": 0.1199951171875,
+     "effective": 0.0800018310546875,
      "isStackingExempt": false
     }
    ]
@@ -171,15 +183,30 @@
    "stat": "TurretRotationRate",
    "stage": "Fitted",
    "operation": "Multiply",
-   "total": 0.0999908447265625,
+   "total": 0.100006103515625,
    "sources": [
     {
      "kind": "Module",
      "asset": "1340739176998289780",
-     "affinityType": "None",
-     "raw": 0.0999908447265625,
+     "raw": 0.100006103515625,
      "ratio": 1,
-     "effective": 0.0999908447265625,
+     "effective": 0.100006103515625,
+     "isStackingExempt": false
+    }
+   ]
+  },
+  {
+   "stat": "TurretDamage",
+   "stage": "Fitted",
+   "operation": "Multiply",
+   "total": 0.05999755859375,
+   "sources": [
+    {
+     "kind": "RegaliaPiece",
+     "asset": "359734331002714082",
+     "raw": 0.05999755859375,
+     "ratio": 1,
+     "effective": 0.05999755859375,
      "isStackingExempt": false
     }
    ]
@@ -188,15 +215,14 @@
    "stat": "TurretRange",
    "stage": "Fitted",
    "operation": "Multiply",
-   "total": 0.1399993896484375,
+   "total": 0.1199951171875,
    "sources": [
     {
      "kind": "Module",
      "asset": "1340739176998289780",
-     "affinityType": "None",
-     "raw": 0.1399993896484375,
+     "raw": 0.1199951171875,
      "ratio": 1,
-     "effective": 0.1399993896484375,
+     "effective": 0.1199951171875,
      "isStackingExempt": false
     }
    ]
@@ -205,15 +231,14 @@
    "stat": "MaxHull",
    "stage": "Fitted",
    "operation": "Multiply",
-   "total": 0.029998779296875,
+   "total": 0.0359954833984375,
    "sources": [
     {
      "kind": "Module",
      "asset": "1480822076687262645",
-     "affinityType": "None",
-     "raw": 0.029998779296875,
+     "raw": 0.0359954833984375,
      "ratio": 1,
-     "effective": 0.029998779296875,
+     "effective": 0.0359954833984375,
      "isStackingExempt": false
     }
    ]
@@ -227,7 +252,6 @@
     {
      "kind": "Module",
      "asset": "1343056967634011071",
-     "affinityType": "None",
      "raw": -0.05999755859375,
      "ratio": 1,
      "effective": -0.05999755859375,
@@ -239,90 +263,27 @@
    "stat": "HeatDissipationRate",
    "stage": "Fitted",
    "operation": "Multiply",
-   "total": 0.0399932861328125,
+   "total": 0.1679229736328125,
    "sources": [
     {
      "kind": "Module",
      "asset": "1276464883135659217",
-     "affinityType": "None",
-     "raw": 0.0399932861328125,
-     "ratio": 1,
-     "effective": 0.0399932861328125,
-     "isStackingExempt": false
-    }
-   ]
-  },
-  {
-   "stat": "MaxHeat",
-   "stage": "Fitted",
-   "operation": "Multiply",
-   "total": 0.2076263427734375,
-   "sources": [
-    {
-     "kind": "Module",
-     "asset": "1276464883135659217",
-     "affinityType": "None",
-     "raw": 0.160003662109375,
+     "raw": 0.07000732421875,
      "ratio": 0.9579925537109375,
-     "effective": 0.153289794921875,
+     "effective": 0.0670623779296875,
      "isStackingExempt": false
     },
     {
      "kind": "Module",
-     "asset": "1309670480061494117",
-     "affinityType": "None",
-     "raw": -0.0800018310546875,
+     "asset": "1387039041809030747",
+     "raw": -0.0049896240234375,
      "ratio": 1,
-     "effective": -0.0800018310546875,
-     "isStackingExempt": false
-    },
-    {
-     "kind": "Module",
-     "asset": "1304467395283315534",
-     "affinityType": "None",
-     "raw": -0.07000732421875,
-     "ratio": 0.9579925537109375,
-     "effective": -0.0670623779296875,
+     "effective": -0.0049896240234375,
      "isStackingExempt": false
     },
     {
      "kind": "RegaliaPiece",
      "asset": "359734331002714082",
-     "affinityType": "None",
-     "raw": 0.2199859619140625,
-     "ratio": 1,
-     "effective": 0.2199859619140625,
-     "isStackingExempt": false
-    }
-   ]
-  },
-  {
-   "stat": "DroneOutput",
-   "stage": "Fitted",
-   "operation": "Multiply",
-   "total": 0.1199951171875,
-   "sources": [
-    {
-     "kind": "Module",
-     "asset": "1278500398224355069",
-     "affinityType": "None",
-     "raw": 0.1199951171875,
-     "ratio": 1,
-     "effective": 0.1199951171875,
-     "isStackingExempt": false
-    }
-   ]
-  },
-  {
-   "stat": "MissileDamage",
-   "stage": "Fitted",
-   "operation": "Multiply",
-   "total": 0.100006103515625,
-   "sources": [
-    {
-     "kind": "Module",
-     "asset": "1309670480061494117",
-     "affinityType": "None",
      "raw": 0.100006103515625,
      "ratio": 1,
      "effective": 0.100006103515625,
@@ -331,18 +292,89 @@
    ]
   },
   {
+   "stat": "MaxHeat",
+   "stage": "Fitted",
+   "operation": "Multiply",
+   "total": 0.0756072998046875,
+   "sources": [
+    {
+     "kind": "Module",
+     "asset": "1276464883135659217",
+     "raw": 0.149993896484375,
+     "ratio": 1,
+     "effective": 0.149993896484375,
+     "isStackingExempt": false
+    },
+    {
+     "kind": "Module",
+     "asset": "1309670480061494117",
+     "raw": -0.05999755859375,
+     "ratio": 0.9579925537109375,
+     "effective": -0.0574798583984375,
+     "isStackingExempt": false
+    },
+    {
+     "kind": "Module",
+     "asset": "1304467395283315534",
+     "raw": -0.07000732421875,
+     "ratio": 1,
+     "effective": -0.07000732421875,
+     "isStackingExempt": false
+    },
+    {
+     "kind": "RegaliaPiece",
+     "asset": "359734331002714082",
+     "raw": 0.0699920654296875,
+     "ratio": 0.9579925537109375,
+     "effective": 0.067047119140625,
+     "isStackingExempt": false
+    }
+   ]
+  },
+  {
+   "stat": "DroneOutput",
+   "stage": "Fitted",
+   "operation": "Multiply",
+   "total": 0.100006103515625,
+   "sources": [
+    {
+     "kind": "Module",
+     "asset": "1278500398224355069",
+     "raw": 0.100006103515625,
+     "ratio": 1,
+     "effective": 0.100006103515625,
+     "isStackingExempt": false
+    }
+   ]
+  },
+  {
+   "stat": "MissileDamage",
+   "stage": "Fitted",
+   "operation": "Multiply",
+   "total": 0.1300048828125,
+   "sources": [
+    {
+     "kind": "Module",
+     "asset": "1309670480061494117",
+     "raw": 0.1300048828125,
+     "ratio": 1,
+     "effective": 0.1300048828125,
+     "isStackingExempt": false
+    }
+   ]
+  },
+  {
    "stat": "BarrierMaxHP",
    "stage": "Fitted",
    "operation": "Multiply",
-   "total": 0.220001220703125,
+   "total": 0.2100067138671875,
    "sources": [
     {
      "kind": "Module",
      "asset": "1343056967634011071",
-     "affinityType": "None",
-     "raw": 0.220001220703125,
+     "raw": 0.2100067138671875,
      "ratio": 1,
-     "effective": 0.220001220703125,
+     "effective": 0.2100067138671875,
      "isStackingExempt": false
     }
    ]
@@ -351,15 +383,14 @@
    "stat": "SalvageLuck",
    "stage": "Fitted",
    "operation": "Multiply",
-   "total": 0.079986572265625,
+   "total": 0.05999755859375,
    "sources": [
     {
      "kind": "Module",
      "asset": "1278500398224355069",
-     "affinityType": "None",
-     "raw": 0.079986572265625,
+     "raw": 0.05999755859375,
      "ratio": 1,
-     "effective": 0.079986572265625,
+     "effective": 0.05999755859375,
      "isStackingExempt": false
     }
    ]
@@ -368,15 +399,30 @@
    "stat": "TurretCritChance",
    "stage": "Fitted",
    "operation": "Multiply",
-   "total": 0.2700042724609375,
+   "total": 0.3000030517578125,
    "sources": [
     {
      "kind": "RegaliaSet",
      "asset": "271759098196484334",
-     "affinityType": "None",
-     "raw": 0.2700042724609375,
+     "raw": 0.3000030517578125,
      "ratio": 1,
-     "effective": 0.2700042724609375,
+     "effective": 0.3000030517578125,
+     "isStackingExempt": false
+    }
+   ]
+  },
+  {
+   "stat": "MiningYield",
+   "stage": "Fitted",
+   "operation": "Multiply",
+   "total": 0.089996337890625,
+   "sources": [
+    {
+     "kind": "Module",
+     "asset": "1278500398224355069",
+     "raw": 0.089996337890625,
+     "ratio": 1,
+     "effective": 0.089996337890625,
      "isStackingExempt": false
     }
    ]
@@ -390,7 +436,6 @@
     {
      "kind": "RegaliaPiece",
      "asset": "359734331002714082",
-     "affinityType": "None",
      "raw": 0.25,
      "ratio": 1,
      "effective": 0.25,
@@ -399,35 +444,17 @@
    ]
   },
   {
-   "stat": "ECMMaxRange",
-   "stage": "Fitted",
-   "operation": "Multiply",
-   "total": 0.079986572265625,
-   "sources": [
-    {
-     "kind": "Module",
-     "asset": "1278500398224355069",
-     "affinityType": "None",
-     "raw": 0.079986572265625,
-     "ratio": 1,
-     "effective": 0.079986572265625,
-     "isStackingExempt": false
-    }
-   ]
-  },
-  {
    "stat": "ArmorResistKinetic",
    "stage": "Fitted",
    "operation": "DamageReduction",
-   "total": -0.0399932861328125,
+   "total": -0.05999755859375,
    "sources": [
     {
      "kind": "Module",
      "asset": "1329495787612835751",
-     "affinityType": "None",
-     "raw": -0.0399932861328125,
+     "raw": -0.05999755859375,
      "ratio": 1,
-     "effective": -0.0399932861328125,
+     "effective": -0.05999755859375,
      "isStackingExempt": false
     }
    ]
@@ -436,12 +463,11 @@
    "stat": "CargoCapacity",
    "stage": "Fitted",
    "operation": "Add",
-   "total": -4,
+   "total": -5,
    "sources": [
     {
      "kind": "Module",
      "asset": "1276464883135659217",
-     "affinityType": "None",
      "raw": -2,
      "ratio": 1,
      "effective": -2,
@@ -450,16 +476,127 @@
     {
      "kind": "RegaliaPiece",
      "asset": "359734331002714082",
-     "affinityType": "None",
-     "raw": -2,
+     "raw": -3,
      "ratio": 1,
-     "effective": -2,
+     "effective": -3,
      "isStackingExempt": false
+    }
+   ]
+  },
+  {
+   "stat": "TurretRotationRate",
+   "stage": "Atlas",
+   "operation": "Multiply",
+   "total": -0.404998779296875,
+   "sources": [
+    {
+     "kind": "Atlas",
+     "asset": null,
+     "raw": -0.404998779296875,
+     "ratio": 1,
+     "effective": -0.404998779296875,
+     "isStackingExempt": true
+    }
+   ]
+  },
+  {
+   "stat": "TurretDamage",
+   "stage": "Atlas",
+   "operation": "Multiply",
+   "total": 0.0189971923828125,
+   "sources": [
+    {
+     "kind": "Atlas",
+     "asset": null,
+     "raw": 0.0189971923828125,
+     "ratio": 1,
+     "effective": 0.0189971923828125,
+     "isStackingExempt": true
+    }
+   ]
+  },
+  {
+   "stat": "TurretRange",
+   "stage": "Atlas",
+   "operation": "Multiply",
+   "total": 0.209991455078125,
+   "sources": [
+    {
+     "kind": "Atlas",
+     "asset": null,
+     "raw": 0.209991455078125,
+     "ratio": 1,
+     "effective": 0.209991455078125,
+     "isStackingExempt": true
+    }
+   ]
+  },
+  {
+   "stat": "MaxHeat",
+   "stage": "Atlas",
+   "operation": "Multiply",
+   "total": -0.00799560546875,
+   "sources": [
+    {
+     "kind": "Atlas",
+     "asset": null,
+     "raw": -0.00799560546875,
+     "ratio": 1,
+     "effective": -0.00799560546875,
+     "isStackingExempt": true
+    }
+   ]
+  },
+  {
+   "stat": "TurretCritChance",
+   "stage": "Atlas",
+   "operation": "Multiply",
+   "total": 0.037994384765625,
+   "sources": [
+    {
+     "kind": "Atlas",
+     "asset": null,
+     "raw": 0.037994384765625,
+     "ratio": 1,
+     "effective": 0.037994384765625,
+     "isStackingExempt": true
+    }
+   ]
+  },
+  {
+   "stat": "TacticalMaxRange",
+   "stage": "Atlas",
+   "operation": "Multiply",
+   "total": 0.05499267578125,
+   "sources": [
+    {
+     "kind": "Atlas",
+     "asset": null,
+     "raw": 0.05499267578125,
+     "ratio": 1,
+     "effective": 0.05499267578125,
+     "isStackingExempt": true
+    }
+   ]
+  },
+  {
+   "stat": "TurretProjectileSpeed",
+   "stage": "Atlas",
+   "operation": "Multiply",
+   "total": 0.2849884033203125,
+   "sources": [
+    {
+     "kind": "Atlas",
+     "asset": null,
+     "raw": 0.2849884033203125,
+     "ratio": 1,
+     "effective": 0.2849884033203125,
+     "isStackingExempt": true
     }
    ]
   }
  ],
- "rating": 6150,
+ "rating": 9312,
  "sections": [
   {
    "id": "defense",
@@ -469,16 +606,16 @@
      "id": "effective-health",
      "label": "EFFECTIVE HEALTH",
      "primary": {
-      "text": "3,644",
+      "text": "3,609",
       "unit": "HP",
-      "number": 3644.41
+      "number": 3608.7305
      },
      "secondary": null,
      "primaryTone": "Neutral",
      "secondaryTone": "Neutral",
      "help": {
       "title": "EFFECTIVE HEALTH",
-      "text": "COMBINED SURVIVABILITY OF ARMOR AND HULL, WEIGHTED BY RESISTANCE.",
+      "text": "DAMAGE YOUR ARMOR AND HULL CAN TAKE AFTER RESISTANCES (NO BARRIERS).",
       "statLabel": null,
       "statValue": null
      }
@@ -496,7 +633,7 @@
      "secondaryTone": "Neutral",
      "help": {
       "title": "MAX ARMOR",
-      "text": "TOTAL ARMOR HIT POINTS WHEN FULLY REPAIRED. ARMOR ABSORBS DAMAGE BEFORE HULL HP IS TOUCHED.",
+      "text": "ABSORBS DAMAGE BEFORE YOUR HULL.",
       "statLabel": null,
       "statValue": null
      }
@@ -505,16 +642,16 @@
      "id": "max-hull",
      "label": "MAX HULL",
      "primary": {
-      "text": "649",
+      "text": "653",
       "unit": "HP",
-      "number": 648.89923
+      "number": 652.6771
      },
      "secondary": null,
      "primaryTone": "Neutral",
      "secondaryTone": "Neutral",
      "help": {
       "title": "MAX HULL",
-      "text": "STRUCTURAL INTEGRITY OF THE SHIP. WHEN HULL REACHES ZERO, THE SHIP IS DESTROYED.",
+      "text": "YOUR SHIP IS DESTROYED AT ZERO.",
       "statLabel": null,
       "statValue": null
      }
@@ -532,7 +669,7 @@
      "secondaryTone": "Neutral",
      "help": {
       "title": "ARMOR REPAIR",
-      "text": "RATE AT WHICH ARMOR IS RESTORED PER SECOND DURING COMBAT.",
+      "text": "ARMOR RESTORED PER SECOND BY ACTIVE REPAIRERS.",
       "statLabel": null,
       "statValue": null
      }
@@ -550,7 +687,7 @@
      "secondaryTone": "Neutral",
      "help": {
       "title": "SUSTAIN",
-      "text": "COMBINED DEFENSIVE RECOVERY PER SECOND FROM ARMOR REPAIR AND BARRIER REGENERATION.",
+      "text": "COMBINED ARMOR REPAIR AND BARRIER REGEN PER SECOND.",
       "statLabel": null,
       "statValue": null
      }
@@ -564,15 +701,15 @@
       "number": 24.00055
      },
      "secondary": {
-      "text": "21",
+      "text": "19",
       "unit": "%",
-      "number": 20.960999
+      "number": 19.441223
      },
      "primaryTone": "Neutral",
      "secondaryTone": "Negative",
      "help": {
       "title": "KINETIC RESIST",
-      "text": "PERCENT OF INCOMING KINETIC DAMAGE PREVENTED BY ARMOR.",
+      "text": "KINETIC DAMAGE BLOCKED BY ARMOR.",
       "statLabel": null,
       "statValue": null
      }
@@ -590,25 +727,7 @@
      "secondaryTone": "Neutral",
      "help": {
       "title": "EXPLOSIVE RESIST",
-      "text": "PERCENT OF INCOMING EXPLOSIVE DAMAGE PREVENTED BY ARMOR.",
-      "statLabel": null,
-      "statValue": null
-     }
-    },
-    {
-     "id": "armor-resist-acid",
-     "label": "ACID RESIST",
-     "primary": {
-      "text": "40",
-      "unit": "%",
-      "number": 39.99939
-     },
-     "secondary": null,
-     "primaryTone": "Neutral",
-     "secondaryTone": "Neutral",
-     "help": {
-      "title": "ACID RESIST",
-      "text": "PERCENT OF INCOMING ACID DAMAGE PREVENTED BY ARMOR.",
+      "text": "EXPLOSIVE DAMAGE BLOCKED BY ARMOR.",
       "statLabel": null,
       "statValue": null
      }
@@ -632,7 +751,7 @@
      "secondaryTone": "Neutral",
      "help": {
       "title": "DPS",
-      "text": "DAMAGE PER SECOND FROM ALL FITTED WEAPONS AND DRONES, KEPT UP THROUGH RELOADS. BURST IS THE RATE WHILE EVERY MAGAZINE LASTS.",
+      "text": "ALL WEAPONS AND DRONES WITH RELOADS. BURST IGNORES RELOADS.",
       "statLabel": "BURST DPS",
       "statValue": "0"
      }
@@ -647,16 +766,16 @@
      "id": "time-to-scram",
      "label": "TIME TO SCRAM",
      "primary": {
-      "text": "01:05",
+      "text": "01:04",
       "unit": "",
-      "number": 64.56235
+      "number": 64.39627
      },
      "secondary": null,
      "primaryTone": "Neutral",
      "secondaryTone": "Neutral",
      "help": {
       "title": "TIME TO SCRAM",
-      "text": "HOW LONG UNTIL THE REACTOR OVERHEATS AND SHUTS DOWN UNDER FULL LOAD. STABLE MEANS DISSIPATION EXCEEDS GENERATION.",
+      "text": "TIME RUNNING ALL MODULES BEFORE SHUTDOWN. STABLE MEANS COOLING KEEPS UP.",
       "statLabel": null,
       "statValue": null
      }
@@ -665,16 +784,16 @@
      "id": "max-heat",
      "label": "MAX HEAT CAPACITY",
      "primary": {
-      "text": "634",
+      "text": "560",
       "unit": "GJ",
-      "number": 634.00385
+      "number": 560.1757
      },
      "secondary": null,
      "primaryTone": "Neutral",
      "secondaryTone": "Neutral",
      "help": {
       "title": "MAX HEAT CAPACITY",
-      "text": "TOTAL HEAT THE REACTOR CAN ABSORB BEFORE TRIGGERING A SCRAM. HIGHER CAPACITY GIVES MORE TIME UNDER HEAVY LOAD.",
+      "text": "HEAT LIMIT BEFORE REACTOR SHUTDOWN.",
       "statLabel": null,
       "statValue": null
      }
@@ -683,16 +802,16 @@
      "id": "heat-dissipation",
      "label": "HEAT DISSIPATION",
      "primary": {
-      "text": "4.7",
+      "text": "5.3",
       "unit": "/S",
-      "number": 4.6799774
+      "number": 5.255661
      },
      "secondary": null,
      "primaryTone": "Neutral",
      "secondaryTone": "Neutral",
      "help": {
       "title": "HEAT DISSIPATION",
-      "text": "HEAT VENTED PER SECOND. IF THIS EXCEEDS HEAT GENERATION, THE REACTOR IS THERMALLY STABLE.",
+      "text": "HEAT VENTED PER SECOND (DOUBLES AFTER 3s IDLE).",
       "statLabel": null,
       "statValue": null
      }
@@ -701,16 +820,16 @@
      "id": "heat-generation",
      "label": "HEAT GENERATION",
      "primary": {
-      "text": "14.5",
+      "text": "14",
       "unit": "/S",
-      "number": 14.5
+      "number": 13.954544
      },
      "secondary": null,
      "primaryTone": "Neutral",
      "secondaryTone": "Neutral",
      "help": {
       "title": "HEAT GENERATION",
-      "text": "HEAT PRODUCED PER SECOND BY FITTED MODULES WHEN ACTIVE. IT MUST STAY BELOW HEAT DISSIPATION TO AVOID EVENTUAL SCRAM.",
+      "text": "HEAT PER SECOND FROM ALL FITTED MODULES AND DEPLOYED DRONES.",
       "statLabel": null,
       "statValue": null
      }
@@ -719,16 +838,16 @@
      "id": "net-heat",
      "label": "NET HEAT",
      "primary": {
-      "text": "9.8",
+      "text": "8.7",
       "unit": "/S",
-      "number": 9.820023
+      "number": 8.698883
      },
      "secondary": null,
      "primaryTone": "Neutral",
      "secondaryTone": "Neutral",
      "help": {
       "title": "NET HEAT",
-      "text": "HEAT GENERATED PER SECOND AFTER DISSIPATION UNDER FULL FITTED LOAD.",
+      "text": "HEAT GAINED OR LOST PER SECOND FROM ALL MODULES AND DEPLOYED DRONES.",
       "statLabel": null,
       "statValue": null
      }
@@ -745,14 +864,14 @@
      "primary": {
       "text": "4.3",
       "unit": "T",
-      "number": 4.261261
+      "number": 4.301407
      },
      "secondary": null,
      "primaryTone": "Neutral",
      "secondaryTone": "Neutral",
      "help": {
       "title": "MASS",
-      "text": "TOTAL MASS OF HULL PLUS FITTED MODULES. HIGHER MASS REDUCES ACCELERATION AND TURN RATE FOR THE SAME THRUST AND TORQUE.",
+      "text": "HULL AND MODULE WEIGHT (SLOWS ACCELERATION AND TURNING).",
       "statLabel": null,
       "statValue": null
      }
@@ -761,16 +880,16 @@
      "id": "thrust",
      "label": "THRUST",
      "primary": {
-      "text": "130",
+      "text": "143",
       "unit": "N",
-      "number": 130
+      "number": 143.0008
      },
      "secondary": null,
      "primaryTone": "Neutral",
      "secondaryTone": "Neutral",
      "help": {
       "title": "THRUST",
-      "text": "FORWARD FORCE PRODUCED BY PROPULSION MODULES. COMBINED WITH MASS TO DETERMINE ACCELERATION.",
+      "text": "YOUR SHIP'S FORWARD ENGINE FORCE.",
       "statLabel": null,
       "statValue": null
      }
@@ -779,16 +898,16 @@
      "id": "acceleration",
      "label": "ACCELERATION",
      "primary": {
-      "text": "72",
+      "text": "78.5",
       "unit": "M/S²",
-      "number": 72.04727
+      "number": 78.51275
      },
      "secondary": null,
      "primaryTone": "Neutral",
      "secondaryTone": "Neutral",
      "help": {
       "title": "ACCELERATION",
-      "text": "HOW QUICKLY THE SHIP REACHES MAX VELOCITY. DERIVED FROM THRUST DIVIDED BY MASS.",
+      "text": "SPEED GAIN PER SECOND FROM THRUST AND MASS.",
       "statLabel": null,
       "statValue": null
      }
@@ -797,16 +916,16 @@
      "id": "turn-acceleration",
      "label": "TURN ACCELERATION",
      "primary": {
-      "text": "62.7",
+      "text": "62.1",
       "unit": "°/S²",
-      "number": 62.73021
+      "number": 62.146194
      },
      "secondary": null,
      "primaryTone": "Neutral",
      "secondaryTone": "Neutral",
      "help": {
       "title": "TURN ACCELERATION",
-      "text": "HOW QUICKLY STEERING CHANGES THE SHIP'S TURN RATE.",
+      "text": "RATE TURNS START AND STOP.",
       "statLabel": null,
       "statValue": null
      }
@@ -815,16 +934,16 @@
      "id": "turn-rate",
      "label": "TURN RATE",
      "primary": {
-      "text": "26.1",
+      "text": "25.9",
       "unit": "°/S",
-      "number": 26.137878
+      "number": 25.893951
      },
      "secondary": null,
      "primaryTone": "Neutral",
      "secondaryTone": "Neutral",
      "help": {
       "title": "TURN RATE",
-      "text": "THE AUTHORED STEERING ANGULAR-SPEED CAP. COLLISION IMPULSES ARE NOT CLAMPED TO IT.",
+      "text": "TOP STEERING TURN SPEED.",
       "statLabel": null,
       "statValue": null
      }
@@ -833,16 +952,16 @@
      "id": "max-speed",
      "label": "MAX VELOCITY",
      "primary": {
-      "text": "346.7",
+      "text": "323.6",
       "unit": "M/S",
-      "number": 346.69232
+      "number": 323.57806
      },
      "secondary": null,
      "primaryTone": "Neutral",
      "secondaryTone": "Neutral",
      "help": {
       "title": "MAX VELOCITY",
-      "text": "TOP SPEED THE SHIP CAN REACH UNDER NORMAL PROPULSION.",
+      "text": "YOUR SHIP'S TOP FLIGHT SPEED.",
       "statLabel": null,
       "statValue": null
      }
@@ -857,34 +976,34 @@
      "id": "sensor-range",
      "label": "SENSOR RANGE",
      "primary": {
-      "text": "5.03",
+      "text": "4.59",
       "unit": "KM",
-      "number": 5.0255322
+      "number": 4.590008
      },
      "secondary": null,
      "primaryTone": "Neutral",
      "secondaryTone": "Neutral",
      "help": {
       "title": "SENSOR RANGE",
-      "text": "MAXIMUM DISTANCE AT WHICH A CONTACT WITH CLEAR LINE OF SIGHT IS IDENTIFIED AND CAN BE TARGETED.",
+      "text": "LINE-OF-SIGHT TARGETING RANGE UP TO 10 KM.",
       "statLabel": null,
       "statValue": null
      }
     },
     {
-     "id": "signature-radius",
-     "label": "SIGNATURE RADIUS",
+     "id": "profile",
+     "label": "PROFILE",
      "primary": {
-      "text": "1,263",
+      "text": "328",
       "unit": "M",
-      "number": 1262.8113
+      "number": 328.07867
      },
      "secondary": null,
      "primaryTone": "Neutral",
      "secondaryTone": "Neutral",
      "help": {
-      "title": "SIGNATURE RADIUS",
-      "text": "YOUR SHIP'S TARGETING PROFILE. LARGER SIGNATURES ARE EASIER FOR HOSTILE TURRETS TO TRACK.",
+      "title": "PROFILE",
+      "text": "BIGGER PROFILES MAKE YOUR SHIP EASIER FOR TURRETS TO HIT.",
       "statLabel": null,
       "statValue": null
      }
@@ -908,7 +1027,7 @@
      "secondaryTone": "Neutral",
      "help": {
       "title": "BATTERY HARDPOINTS",
-      "text": "NUMBER OF TURRET SLOTS AVAILABLE ON THIS HULL.",
+      "text": "SLOTS FOR TURRETS, LAUNCHERS, AND DRONELINKS.",
       "statLabel": null,
       "statValue": null
      }
@@ -926,7 +1045,7 @@
      "secondaryTone": "Neutral",
      "help": {
       "title": "SUBSYSTEM HARDPOINTS",
-      "text": "NUMBER OF SUBSYSTEM MODULE SLOTS AVAILABLE ON THIS HULL.",
+      "text": "SLOTS FOR SHIELDS, REPAIRERS, AND TACTICAL MODULES.",
       "statLabel": null,
       "statValue": null
      }
@@ -944,7 +1063,7 @@
      "secondaryTone": "Neutral",
      "help": {
       "title": "PROPULSION HARDPOINTS",
-      "text": "NUMBER OF PROPULSION MODULE SLOTS AVAILABLE ON THIS HULL.",
+      "text": "SLOTS FOR THRUSTERS AND FLIGHT MODULES.",
       "statLabel": null,
       "statValue": null
      }
@@ -962,7 +1081,7 @@
      "secondaryTone": "Neutral",
      "help": {
       "title": "CORE SLOTS",
-      "text": "NUMBER OF CORE MODULE SLOTS AVAILABLE ON THIS HULL.",
+      "text": "SLOTS FOR PASSIVE MODULES AND CONDUITS.",
       "statLabel": null,
       "statValue": null
      }
@@ -980,7 +1099,7 @@
      "secondaryTone": "Neutral",
      "help": {
       "title": "SAFETY HOLD SLOTS",
-      "text": "NUMBER OF CARGO SLOTS PROTECTED FROM LOSS ON DESTRUCTION.",
+      "text": "CARGO CELLS KEPT ON SHIP LOSS.",
       "statLabel": null,
       "statValue": null
      }
@@ -989,16 +1108,16 @@
      "id": "salvage-luck",
      "label": "SALVAGE LUCK",
      "primary": {
-      "text": "8",
+      "text": "6",
       "unit": "%",
-      "number": 7.998657
+      "number": 5.999756
      },
      "secondary": null,
      "primaryTone": "Neutral",
      "secondaryTone": "Neutral",
      "help": {
       "title": "SALVAGE LUCK",
-      "text": "MULTIPLIER AFFECTING THE QUALITY AND QUANTITY OF SALVAGE FROM WRECKS.",
+      "text": "CHANCE OF RARER DROPS FROM WRECKS, CONTAINERS, AND CACHES.",
       "statLabel": null,
       "statValue": null
      }
@@ -1015,15 +1134,14 @@
      "stat": "BarrierMaxHP",
      "label": "BARRIER HP",
      "operation": "Multiply",
-     "total": 0.22000122,
+     "total": 0.21000671,
      "sources": [
       {
        "kind": "Module",
        "asset": "1343056967634011071",
-       "affinityType": "None",
-       "raw": 0.22000122,
+       "raw": 0.21000671,
        "ratio": 1,
-       "effective": 0.22000122,
+       "effective": 0.21000671,
        "isStackingExempt": false,
        "parts": []
       }
@@ -1038,7 +1156,6 @@
       {
        "kind": "Module",
        "asset": "1343056967634011071",
-       "affinityType": "None",
        "raw": -0.05999756,
        "ratio": 1,
        "effective": -0.05999756,
@@ -1051,15 +1168,14 @@
      "stat": "ArmorResistKinetic",
      "label": "ARMOR KINETIC RESIST",
      "operation": "DamageReduction",
-     "total": -0.039993286,
+     "total": -0.05999756,
      "sources": [
       {
        "kind": "Module",
        "asset": "1329495787612835751",
-       "affinityType": "None",
-       "raw": -0.039993286,
+       "raw": -0.05999756,
        "ratio": 1,
-       "effective": -0.039993286,
+       "effective": -0.05999756,
        "isStackingExempt": false,
        "parts": []
       }
@@ -1069,15 +1185,14 @@
      "stat": "MaxHull",
      "label": "HULL HP",
      "operation": "Multiply",
-     "total": 0.02999878,
+     "total": 0.035995483,
      "sources": [
       {
        "kind": "Module",
        "asset": "1480822076687262645",
-       "affinityType": "None",
-       "raw": 0.02999878,
+       "raw": 0.035995483,
        "ratio": 1,
-       "effective": 0.02999878,
+       "effective": 0.035995483,
        "isStackingExempt": false,
        "parts": []
       }
@@ -1090,19 +1205,96 @@
    "label": "OFFENSE",
    "rows": [
     {
+     "stat": "TurretRange",
+     "label": "TURRET RANGE",
+     "operation": "Multiply",
+     "total": 0.35518456,
+     "sources": [
+      {
+       "kind": "Atlas",
+       "asset": null,
+       "raw": 0.20999146,
+       "ratio": 1,
+       "effective": 0.20999146,
+       "isStackingExempt": true,
+       "parts": []
+      },
+      {
+       "kind": "Module",
+       "asset": "1340739176998289780",
+       "raw": 0.11999512,
+       "ratio": 1,
+       "effective": 0.11999512,
+       "isStackingExempt": false,
+       "parts": []
+      }
+     ]
+    },
+    {
      "stat": "TurretCritChance",
      "label": "TURRET CRIT CHANCE",
      "operation": "Multiply",
-     "total": 0.27000427,
+     "total": 0.34939587,
      "sources": [
       {
        "kind": "RegaliaSet",
        "asset": "271759098196484334",
-       "affinityType": "None",
-       "raw": 0.27000427,
+       "raw": 0.30000305,
        "ratio": 1,
-       "effective": 0.27000427,
+       "effective": 0.30000305,
        "isStackingExempt": false,
+       "parts": []
+      },
+      {
+       "kind": "Atlas",
+       "asset": null,
+       "raw": 0.037994385,
+       "ratio": 1,
+       "effective": 0.037994385,
+       "isStackingExempt": true,
+       "parts": []
+      }
+     ]
+    },
+    {
+     "stat": "TurretRotationRate",
+     "label": "TRACKING SPEED",
+     "operation": "Multiply",
+     "total": -0.34549505,
+     "sources": [
+      {
+       "kind": "Atlas",
+       "asset": null,
+       "raw": -0.40499878,
+       "ratio": 1,
+       "effective": -0.40499878,
+       "isStackingExempt": true,
+       "parts": []
+      },
+      {
+       "kind": "Module",
+       "asset": "1340739176998289780",
+       "raw": 0.1000061,
+       "ratio": 1,
+       "effective": 0.1000061,
+       "isStackingExempt": false,
+       "parts": []
+      }
+     ]
+    },
+    {
+     "stat": "TurretProjectileSpeed",
+     "label": "TURRET PROJECTILE SPEED",
+     "operation": "Multiply",
+     "total": 0.2849884,
+     "sources": [
+      {
+       "kind": "Atlas",
+       "asset": null,
+       "raw": 0.2849884,
+       "ratio": 1,
+       "effective": 0.2849884,
+       "isStackingExempt": true,
        "parts": []
       }
      ]
@@ -1116,7 +1308,6 @@
       {
        "kind": "RegaliaPiece",
        "asset": "359734331002714082",
-       "affinityType": "None",
        "raw": 0.25,
        "ratio": 1,
        "effective": 0.25,
@@ -1126,18 +1317,17 @@
      ]
     },
     {
-     "stat": "TurretRange",
-     "label": "TURRET RANGE",
+     "stat": "MissileDamage",
+     "label": "MISSILE DAMAGE",
      "operation": "Multiply",
-     "total": 0.13999939,
+     "total": 0.13000488,
      "sources": [
       {
        "kind": "Module",
-       "asset": "1340739176998289780",
-       "affinityType": "None",
-       "raw": 0.13999939,
+       "asset": "1309670480061494117",
+       "raw": 0.13000488,
        "ratio": 1,
-       "effective": 0.13999939,
+       "effective": 0.13000488,
        "isStackingExempt": false,
        "parts": []
       }
@@ -1147,58 +1337,47 @@
      "stat": "DroneOutput",
      "label": "DRONE OUTPUT",
      "operation": "Multiply",
-     "total": 0.11999512,
+     "total": 0.1000061,
      "sources": [
       {
        "kind": "Module",
        "asset": "1278500398224355069",
-       "affinityType": "None",
-       "raw": 0.11999512,
+       "raw": 0.1000061,
        "ratio": 1,
-       "effective": 0.11999512,
+       "effective": 0.1000061,
        "isStackingExempt": false,
        "parts": [
         {
          "kind": "Cipher",
          "asset": "1283267483210613362",
-         "raw": 0.11999512
+         "raw": 0.1000061
         }
        ]
       }
      ]
     },
     {
-     "stat": "MissileDamage",
-     "label": "MISSILE DAMAGE",
+     "stat": "TurretDamage",
+     "label": "TURRET DAMAGE",
      "operation": "Multiply",
-     "total": 0.1000061,
+     "total": 0.08013451,
      "sources": [
       {
-       "kind": "Module",
-       "asset": "1309670480061494117",
-       "affinityType": "None",
-       "raw": 0.1000061,
+       "kind": "RegaliaPiece",
+       "asset": "359734331002714082",
+       "raw": 0.05999756,
        "ratio": 1,
-       "effective": 0.1000061,
+       "effective": 0.05999756,
        "isStackingExempt": false,
        "parts": []
-      }
-     ]
-    },
-    {
-     "stat": "TurretRotationRate",
-     "label": "TRACKING SPEED",
-     "operation": "Multiply",
-     "total": 0.099990845,
-     "sources": [
+      },
       {
-       "kind": "Module",
-       "asset": "1340739176998289780",
-       "affinityType": "None",
-       "raw": 0.099990845,
+       "kind": "Atlas",
+       "asset": null,
+       "raw": 0.018997192,
        "ratio": 1,
-       "effective": 0.099990845,
-       "isStackingExempt": false,
+       "effective": 0.018997192,
+       "isStackingExempt": true,
        "parts": []
       }
      ]
@@ -1210,78 +1389,89 @@
    "label": "REACTOR",
    "rows": [
     {
-     "stat": "MaxHeat",
-     "label": "MAX HEAT CAPACITY",
+     "stat": "HeatDissipationRate",
+     "label": "HEAT DISSIPATION",
      "operation": "Multiply",
-     "total": 0.20762634,
+     "total": 0.16792297,
      "sources": [
       {
        "kind": "RegaliaPiece",
        "asset": "359734331002714082",
-       "affinityType": "None",
-       "raw": 0.21998596,
+       "raw": 0.1000061,
        "ratio": 1,
-       "effective": 0.21998596,
+       "effective": 0.1000061,
        "isStackingExempt": false,
-       "parts": [
-        {
-         "kind": "RegaliaPiece",
-         "asset": "359734331002714082",
-         "raw": 0.1499939
-        },
-        {
-         "kind": "RegaliaPiece",
-         "asset": "359734331002714082",
-         "raw": 0.069992065
-        }
-       ]
+       "parts": []
       },
       {
        "kind": "Module",
        "asset": "1276464883135659217",
-       "affinityType": "None",
-       "raw": 0.16000366,
+       "raw": 0.070007324,
        "ratio": 0.95799255,
-       "effective": 0.1532898,
+       "effective": 0.06706238,
        "isStackingExempt": false,
        "parts": []
       },
       {
        "kind": "Module",
-       "asset": "1309670480061494117",
-       "affinityType": "None",
-       "raw": -0.08000183,
+       "asset": "1387039041809030747",
+       "raw": -0.004989624,
        "ratio": 1,
-       "effective": -0.08000183,
-       "isStackingExempt": false,
-       "parts": []
-      },
-      {
-       "kind": "Module",
-       "asset": "1304467395283315534",
-       "affinityType": "None",
-       "raw": -0.070007324,
-       "ratio": 0.95799255,
-       "effective": -0.06706238,
+       "effective": -0.004989624,
        "isStackingExempt": false,
        "parts": []
       }
      ]
     },
     {
-     "stat": "HeatDissipationRate",
-     "label": "HEAT DISSIPATION",
+     "stat": "MaxHeat",
+     "label": "MAX HEAT CAPACITY",
      "operation": "Multiply",
-     "total": 0.039993286,
+     "total": 0.067007184,
      "sources": [
       {
        "kind": "Module",
        "asset": "1276464883135659217",
-       "affinityType": "None",
-       "raw": 0.039993286,
+       "raw": 0.1499939,
        "ratio": 1,
-       "effective": 0.039993286,
+       "effective": 0.1499939,
        "isStackingExempt": false,
+       "parts": []
+      },
+      {
+       "kind": "Module",
+       "asset": "1304467395283315534",
+       "raw": -0.070007324,
+       "ratio": 1,
+       "effective": -0.070007324,
+       "isStackingExempt": false,
+       "parts": []
+      },
+      {
+       "kind": "RegaliaPiece",
+       "asset": "359734331002714082",
+       "raw": 0.069992065,
+       "ratio": 0.95799255,
+       "effective": 0.06704712,
+       "isStackingExempt": false,
+       "parts": []
+      },
+      {
+       "kind": "Module",
+       "asset": "1309670480061494117",
+       "raw": -0.05999756,
+       "ratio": 0.95799255,
+       "effective": -0.05747986,
+       "isStackingExempt": false,
+       "parts": []
+      },
+      {
+       "kind": "Atlas",
+       "asset": null,
+       "raw": -0.0079956055,
+       "ratio": 1,
+       "effective": -0.0079956055,
+       "isStackingExempt": true,
        "parts": []
       }
      ]
@@ -1301,7 +1491,6 @@
       {
        "kind": "RegaliaPiece",
        "asset": "376835473569659020",
-       "affinityType": "None",
        "raw": 0.099990845,
        "ratio": 1,
        "effective": 0.099990845,
@@ -1322,7 +1511,6 @@
       {
        "kind": "Module",
        "asset": "1304467395283315534",
-       "affinityType": "None",
        "raw": 0.070007324,
        "ratio": 0.95799255,
        "effective": 0.06706238,
@@ -1332,10 +1520,26 @@
       {
        "kind": "Module",
        "asset": "1387039041809030747",
-       "affinityType": "None",
        "raw": 0.020004272,
        "ratio": 0.8410034,
        "effective": 0.016830444,
+       "isStackingExempt": false,
+       "parts": []
+      }
+     ]
+    },
+    {
+     "stat": "Thrust",
+     "label": "THRUST",
+     "operation": "Multiply",
+     "total": 0.1000061,
+     "sources": [
+      {
+       "kind": "RegaliaSet",
+       "asset": "271759098196484334",
+       "raw": 0.1000061,
+       "ratio": 1,
+       "effective": 0.1000061,
        "isStackingExempt": false,
        "parts": []
       }
@@ -1350,7 +1554,6 @@
       {
        "kind": "RegaliaPiece",
        "asset": "376835473569659020",
-       "affinityType": "None",
        "raw": 0.08000183,
        "ratio": 1,
        "effective": 0.08000183,
@@ -1363,55 +1566,50 @@
      "stat": "Mass",
      "label": "MASS",
      "operation": "Multiply",
-     "total": -0.06704712,
+     "total": -0.058258057,
      "sources": [
       {
        "kind": "Module",
        "asset": "1304467395283315534",
-       "affinityType": "None",
-       "raw": -0.05999756,
+       "raw": -0.070007324,
        "ratio": 1,
-       "effective": -0.05999756,
-       "isStackingExempt": false,
-       "parts": []
-      },
-      {
-       "kind": "Module",
-       "asset": "1343056967634011071",
-       "affinityType": "None",
-       "raw": -0.040008545,
-       "ratio": 0.95799255,
-       "effective": -0.038330078,
+       "effective": -0.070007324,
        "isStackingExempt": false,
        "parts": []
       },
       {
        "kind": "Module",
        "asset": "1276464883135659217",
-       "affinityType": "None",
-       "raw": 0.02999878,
+       "raw": 0.05999756,
        "ratio": 1,
-       "effective": 0.02999878,
-       "isStackingExempt": false,
-       "parts": []
-      },
-      {
-       "kind": "RegaliaPiece",
-       "asset": "359734331002714082",
-       "affinityType": "None",
-       "raw": 0.020004272,
-       "ratio": 0.95799255,
-       "effective": 0.019165039,
+       "effective": 0.05999756,
        "isStackingExempt": false,
        "parts": []
       },
       {
        "kind": "Module",
        "asset": "1329495787612835751",
-       "affinityType": "None",
-       "raw": -0.020004272,
+       "raw": -0.05000305,
+       "ratio": 0.95799255,
+       "effective": -0.04789734,
+       "isStackingExempt": false,
+       "parts": []
+      },
+      {
+       "kind": "RegaliaPiece",
+       "asset": "359734331002714082",
+       "raw": 0.039993286,
+       "ratio": 0.95799255,
+       "effective": 0.03831482,
+       "isStackingExempt": false,
+       "parts": []
+      },
+      {
+       "kind": "Module",
+       "asset": "1343056967634011071",
+       "raw": -0.040008545,
        "ratio": 0.8410034,
-       "effective": -0.016830444,
+       "effective": -0.03364563,
        "isStackingExempt": false,
        "parts": []
       }
@@ -1427,61 +1625,66 @@
      "stat": "SensorRange",
      "label": "SENSOR RANGE",
      "operation": "Multiply",
-     "total": 0.11999512,
+     "total": 0.08000183,
      "sources": [
       {
        "kind": "Module",
        "asset": "1278500398224355069",
-       "affinityType": "None",
-       "raw": 0.11999512,
+       "raw": 0.08000183,
        "ratio": 1,
-       "effective": 0.11999512,
+       "effective": 0.08000183,
        "isStackingExempt": false,
        "parts": []
       }
      ]
     },
     {
-     "stat": "SignatureRadius",
-     "label": "SIGNATURE RADIUS",
+     "stat": "TacticalMaxRange",
+     "label": "TACTICAL MAX RANGE",
      "operation": "Multiply",
-     "total": -0.09799194,
+     "total": 0.054992676,
+     "sources": [
+      {
+       "kind": "Atlas",
+       "asset": null,
+       "raw": 0.054992676,
+       "ratio": 1,
+       "effective": 0.054992676,
+       "isStackingExempt": true,
+       "parts": []
+      }
+     ]
+    },
+    {
+     "stat": "Profile",
+     "label": "PROFILE",
+     "operation": "Multiply",
+     "total": -0.004470825,
      "sources": [
       {
        "kind": "Module",
        "asset": "1329495787612835751",
-       "affinityType": "None",
-       "raw": -0.17999268,
+       "raw": -0.21000671,
        "ratio": 1,
-       "effective": -0.17999268,
+       "effective": -0.21000671,
+       "isStackingExempt": false,
+       "parts": []
+      },
+      {
+       "kind": "Module",
+       "asset": "1278500398224355069",
+       "raw": 0.1499939,
+       "ratio": 1,
+       "effective": 0.1499939,
        "isStackingExempt": false,
        "parts": []
       },
       {
        "kind": "Module",
        "asset": "1340739176998289780",
-       "affinityType": "None",
        "raw": 0.1000061,
-       "ratio": 1,
-       "effective": 0.1000061,
-       "isStackingExempt": false,
-       "parts": []
-      }
-     ]
-    },
-    {
-     "stat": "ECMMaxRange",
-     "label": "ECM MAX RANGE",
-     "operation": "Multiply",
-     "total": 0.07998657,
-     "sources": [
-      {
-       "kind": "Module",
-       "asset": "1278500398224355069",
-       "affinityType": "None",
-       "raw": 0.07998657,
-       "ratio": 1,
-       "effective": 0.07998657,
+       "ratio": 0.95799255,
+       "effective": 0.09580994,
        "isStackingExempt": false,
        "parts": []
       }
@@ -1494,18 +1697,34 @@
    "label": "UTILITY",
    "rows": [
     {
-     "stat": "SalvageLuck",
-     "label": "SALVAGE LUCK",
+     "stat": "MiningYield",
+     "label": "MINING YIELD",
      "operation": "Multiply",
-     "total": 0.07998657,
+     "total": 0.08999634,
      "sources": [
       {
        "kind": "Module",
        "asset": "1278500398224355069",
-       "affinityType": "None",
-       "raw": 0.07998657,
+       "raw": 0.08999634,
        "ratio": 1,
-       "effective": 0.07998657,
+       "effective": 0.08999634,
+       "isStackingExempt": false,
+       "parts": []
+      }
+     ]
+    },
+    {
+     "stat": "SalvageLuck",
+     "label": "SALVAGE LUCK",
+     "operation": "Multiply",
+     "total": 0.05999756,
+     "sources": [
+      {
+       "kind": "Module",
+       "asset": "1278500398224355069",
+       "raw": 0.05999756,
+       "ratio": 1,
+       "effective": 0.05999756,
        "isStackingExempt": false,
        "parts": []
       }
@@ -1515,22 +1734,20 @@
      "stat": "CargoCapacity",
      "label": "CARGO CAPACITY",
      "operation": "Add",
-     "total": -4,
+     "total": -5,
      "sources": [
       {
-       "kind": "Module",
-       "asset": "1276464883135659217",
-       "affinityType": "None",
-       "raw": -2,
+       "kind": "RegaliaPiece",
+       "asset": "359734331002714082",
+       "raw": -3,
        "ratio": 1,
-       "effective": -2,
+       "effective": -3,
        "isStackingExempt": false,
        "parts": []
       },
       {
-       "kind": "RegaliaPiece",
-       "asset": "359734331002714082",
-       "affinityType": "None",
+       "kind": "Module",
+       "asset": "1276464883135659217",
        "raw": -2,
        "ratio": 1,
        "effective": -2,

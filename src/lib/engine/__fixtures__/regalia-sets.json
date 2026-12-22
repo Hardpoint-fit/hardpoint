@@ -1,5 +1,5 @@
 {
- "build": "6429a7a5c2656bfcd6e4841df2947c8824d38020",
+ "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
  "regaliaSets": [
   {
    "def": "271759098196484334",
@@ -17,33 +17,14 @@
       {
        "stat": "TurretCritChance",
        "operation": "Multiply",
-       "value": "83231",
+       "value": "85197",
        "row": {
         "label": "TURRET CRIT CHANCE",
-        "value": "+27%",
+        "value": "+30%",
         "unit": null,
         "tone": "Positive",
         "id": "TurretCritChance",
-        "number": 27.000427
-       }
-      }
-     ],
-     "effects": []
-    },
-    {
-     "pieces": 3,
-     "modifiers": [
-      {
-       "stat": "MaxSpeed",
-       "operation": "Multiply",
-       "value": "76677",
-       "row": {
-        "label": "MAX VELOCITY",
-        "value": "+17%",
-        "unit": null,
-        "tone": "Positive",
-        "id": "MaxSpeed",
-        "number": 16.999817
+        "number": 30.000305
        }
       },
       {
@@ -63,30 +44,62 @@
      "effects": []
     },
     {
-     "pieces": 4,
+     "pieces": 3,
      "modifiers": [
+      {
+       "stat": "MaxSpeed",
+       "operation": "Multiply",
+       "value": "70779",
+       "row": {
+        "label": "MAX VELOCITY",
+        "value": "+8%",
+        "unit": null,
+        "tone": "Positive",
+        "id": "MaxSpeed",
+        "number": 8.000183
+       }
+      },
       {
        "stat": "TurretRotationRate",
        "operation": "Multiply",
-       "value": "80609",
+       "value": "81920",
        "row": {
         "label": "TRACKING SPEED",
-        "value": "+23%",
+        "value": "+25%",
         "unit": null,
         "tone": "Positive",
         "id": "TurretTrackingSpeed",
-        "number": 22.999573
+        "number": 25
+       }
+      }
+     ],
+     "effects": []
+    },
+    {
+     "pieces": 4,
+     "modifiers": [
+      {
+       "stat": "TurretCritDamage",
+       "operation": "Multiply",
+       "value": "81265",
+       "row": {
+        "label": "TURRET CRIT DAMAGE",
+        "value": "+24%",
+        "unit": null,
+        "tone": "Positive",
+        "id": "TurretCritDamage",
+        "number": 24.00055
        }
       }
      ],
      "effects": [
       {
        "kind": "Triggered",
-       "rule": "498402145893224930",
-       "text": "ON CRITICAL HIT +50% MAX SPEED FOR 3S (10S COOLDOWN)",
+       "rule": "518293401627490312",
+       "text": "+25% DAMAGE AGAINST AN EXPOSED TARGET OR ONE WITH AN OPEN HULL PENETRATION",
        "chance": "65536",
        "strength": null,
-       "displayText": "ON CRITICAL HIT +50% MAX SPEED FOR 3S (10S COOLDOWN)",
+       "displayText": "+25% DAMAGE AGAINST AN EXPOSED TARGET OR ONE WITH AN OPEN HULL PENETRATION",
        "chanceNumber": 1
       }
      ]
@@ -109,46 +122,14 @@
       {
        "stat": "TurretRange",
        "operation": "Multiply",
-       "value": "77988",
+       "value": "79954",
        "row": {
         "label": "TURRET RANGE",
-        "value": "+19%",
+        "value": "+22%",
         "unit": null,
         "tone": "Positive",
         "id": "TurretRangeMultiplier",
-        "number": 19.000244
-       }
-      },
-      {
-       "stat": "ECMMaxRange",
-       "operation": "Multiply",
-       "value": "114688",
-       "row": {
-        "label": "ECM MAX RANGE",
-        "value": "+75%",
-        "unit": null,
-        "tone": "Positive",
-        "id": "MaxRange",
-        "number": 75
-       }
-      }
-     ],
-     "effects": []
-    },
-    {
-     "pieces": 3,
-     "modifiers": [
-      {
-       "stat": "TurretCritChance",
-       "operation": "Multiply",
-       "value": "80609",
-       "row": {
-        "label": "TURRET CRIT CHANCE",
-        "value": "+23%",
-        "unit": null,
-        "tone": "Positive",
-        "id": "TurretCritChance",
-        "number": 22.999573
+        "number": 22.000122
        }
       },
       {
@@ -168,30 +149,80 @@
      "effects": []
     },
     {
+     "pieces": 3,
+     "modifiers": [
+      {
+       "stat": "TurretCritChance",
+       "operation": "Multiply",
+       "value": "81920",
+       "row": {
+        "label": "TURRET CRIT CHANCE",
+        "value": "+25%",
+        "unit": null,
+        "tone": "Positive",
+        "id": "TurretCritChance",
+        "number": 25
+       }
+      },
+      {
+       "stat": "TacticalMaxRange",
+       "operation": "Multiply",
+       "value": "98304",
+       "row": {
+        "label": "TACTICAL MAX RANGE",
+        "value": "+50%",
+        "unit": null,
+        "tone": "Positive",
+        "id": "MaxRange",
+        "number": 50
+       }
+      }
+     ],
+     "effects": []
+    },
+    {
      "pieces": 4,
      "modifiers": [
       {
-       "stat": "SignatureRadius",
+       "stat": "TurretCritDamage",
        "operation": "Multiply",
-       "value": "56361",
+       "value": "88474",
        "row": {
-        "label": "SIGNATURE RADIUS",
-        "value": "-14%",
+        "label": "TURRET CRIT DAMAGE",
+        "value": "+35%",
         "unit": null,
         "tone": "Positive",
-        "id": "SignatureRadius",
-        "number": -13.999939
+        "id": "TurretCritDamage",
+        "number": 35.00061
        }
       }
      ],
      "effects": [
       {
        "kind": "Triggered",
-       "rule": "353836214286116472",
-       "text": "ON KILL CLOAKS SHIP FOR 15S (60S CD)",
+       "rule": "518293401627490334",
+       "text": "ON KILL CLOAK FOR 15s (20s COOLDOWN)",
        "chance": "65536",
        "strength": null,
-       "displayText": "ON KILL CLOAKS SHIP FOR 15S (60S CD)",
+       "displayText": "ON KILL CLOAK FOR 15s (20s COOLDOWN)",
+       "chanceNumber": 1
+      },
+      {
+       "kind": "Triggered",
+       "rule": "518293401627490335",
+       "text": "ON DECLOAK +35% TURRET CRIT CHANCE FOR 4s (10s COOLDOWN)",
+       "chance": "65536",
+       "strength": null,
+       "displayText": "ON DECLOAK +35% TURRET CRIT CHANCE FOR 4s (10s COOLDOWN)",
+       "chanceNumber": 1
+      },
+      {
+       "kind": "Triggered",
+       "rule": "518293401627490337",
+       "text": "ON DECLOAK +15% TURRET DAMAGE FOR 4s (10s COOLDOWN)",
+       "chance": "65536",
+       "strength": null,
+       "displayText": "ON DECLOAK +15% TURRET DAMAGE FOR 4s (10s COOLDOWN)",
        "chanceNumber": 1
       }
      ]

@@ -52,12 +52,21 @@ export type OpenScaledStat = { rule: string | null; strength: string };
 
 export type OpenModule = { item: OpenItem; row: number; col: number; rotation: number };
 
+/** What the hull has spent in the Atlas (GET /v1/atlas). */
 export type OpenProgression = {
-  affinityType: string;
-  affinityXp: number;
-  allocatedPoints: number[];
-  thresholdSelections: number[];
+  /** Sets the hull's level, and so its points. */
+  xp: number;
+  /** The tree revision the nodes were picked in; 0 with no nodes. */
+  atlasRevision: number;
+  /** The nodes held, oldest first, without the start node. */
+  nodes: OpenAtlasNode[];
+  /** Points a seated Sigil adds, for `sigilRegion` alone; 0 and null with no Sigil. */
+  sigilPoints: number;
+  sigilRegion: string | null;
 };
+
+/** `choice` is the stat picked, one of the node's `choices`; 0 on a node that offers none. */
+export type OpenAtlasNode = { id: number; choice: number };
 
 export type OpenAmmo = { moduleIndex: number; ammoType: string };
 
@@ -114,7 +123,6 @@ export type ModifierRow = {
 export type ModifierSource = {
   kind: string;
   asset: string | null;
-  affinityType: string;
   raw: number;
   ratio: number;
   effective: number;
@@ -127,7 +135,6 @@ export type ModifierPart = { kind: string; asset: string | null; raw: number };
 export type StatSource = {
   kind: string;
   asset: string | null;
-  affinityType: string;
   raw: number;
   ratio: number;
   effective: number;
@@ -178,7 +185,23 @@ export type FactRow = {
 
 /** GET /v1/status: which build is live. */
 export type StatusResponse = { build: string; liveSince: string; counts: StatusCounts };
-export type StatusCounts = { hulls: number; items: number; ciphers: number; artifacts: number; regaliaSets: number };
+/** How many of each the build holds. An older engine counts only the first five. */
+export type StatusCounts = {
+  hulls: number;
+  items: number;
+  ciphers: number;
+  artifacts: number;
+  regaliaSets: number;
+  materials?: number;
+  consumables?: number;
+  drones?: number;
+  recipes?: number;
+  hubs?: number;
+  lootTables?: number;
+  lootSources?: number;
+  drops?: number;
+  breachMutators?: number;
+};
 export type FitBody = { fit: OpenFit };
 export type FitStringBody = { fitString: string };
 /** Every error: `code` is "bad_request", "not_found", "too_large", "rate_limited", "starting" or "internal". */
@@ -195,7 +218,7 @@ export type HullsBody = { build: string; hulls: CatalogHull[] };
 export type CiphersBody = { build: string; ciphers: CatalogCipher[] };
 export type ArtifactsBody = { build: string; artifacts: CatalogArtifact[] };
 export type RegaliaSetsBody = { build: string; regaliaSets: CatalogRegaliaSet[] };
-export type AffinityBody = { build: string; affinity: CatalogAffinity };
+export type AtlasBody = { build: string; atlas: CatalogAtlas };
 export type RegaliaBody = { build: string; regalia: CatalogRegalia[] };
 export type HereticalSpecialsBody = { build: string; hereticalSpecials: CatalogHereticalSpecial[] };
 export type HarmonicSetsBody = { build: string; harmonicSets: CatalogHarmonicSet[] };
@@ -204,7 +227,7 @@ export type QualitiesBody = { build: string; qualities: CatalogQuality[] };
 export type PlacementRulesBody = { build: string; placementRules: CatalogSlotPlacement[] };
 export type GridConsumablesBody = { build: string; gridConsumables: CatalogGridConsumable[] };
 export type BreachTiersBody = { build: string; breachTiers: CatalogBreachTier[] };
-export type StatsBody = { build: string; stats: CatalogStat[] };
+export type StatsBody = { build: string; stats: CatalogStat[]; statPrices: CatalogStatPrices };
 export type FittingGridBody = { build: string; fittingGrid: FittingGridStyle | null };
 
 /**
@@ -234,7 +257,7 @@ export type Catalog = {
   hereticalSpecials: CatalogHereticalSpecial[];
   harmonicSets: CatalogHarmonicSet[];
   ciphers: CatalogCipher[];
-  affinity: CatalogAffinity;
+  atlas: CatalogAtlas;
   qualities: CatalogQuality[];
   /** Where an item of each slot type may sit on a fitting grid, read from the game's FittingSlotRules. */
   placement: CatalogSlotPlacement[];
@@ -253,6 +276,10 @@ export type Catalog = {
  * whether its values are whole numbers, and whether a multiplier of it shows its sign inverted.
  */
 export type CatalogStat = { id: string; label: string; lowerIsBetter: boolean; integer: boolean; invertedSign: boolean };
+
+/** What each stat adds to a rating, with the reference ship's hull and armor. Fixed-point strings. */
+export type CatalogStatPrices = { referenceHull: string; referenceArmor: string; prices: CatalogStatPrice[] };
+export type CatalogStatPrice = { stat: string; unit: string; perPoint: string; perPercent: string };
 
 /** A rectangle in the grid's art space: pixels of a `cellSize` cell, from the slot box's top left. */
 export type GridArtRect = { x: number; y: number; width: number; height: number };
@@ -276,8 +303,26 @@ export type FittingGridStyle = {
   colors: Record<string, string>;
 };
 
-/** A breach tier as the game names it; `index` is what POST /v1/roll takes as `breachTier`. */
-export type CatalogBreachTier = { index: number; name: string };
+/**
+ * A breach tier as the game names it; `index` is what POST /v1/roll takes as `breachTier`. The rest is how
+ * loot rolls there: the weights of each rarity and quality, of each modifier tier (`tierWeights`, tier 1
+ * first) and of each port count (`portCountWeights`, no ports first), and the tier's NPC value and surface
+ * spawn numbers (the two strings are fixed-point). An older engine sends only the index and name.
+ */
+export type CatalogBreachTier = {
+  index: number;
+  name: string;
+  rarity?: CatalogRarityWeights;
+  quality?: CatalogQualityWeights;
+  tierWeights?: number[];
+  portCountWeights?: number[];
+  npcPointValueMultiplier?: string;
+  surfaceSpawnBudgetPercent?: string;
+  surfaceClusterCountMin?: number;
+  surfaceClusterCountMax?: number;
+};
+export type CatalogRarityWeights = { normal: number; augmented: number; prototype: number; artifact: number; regalia: number };
+export type CatalogQualityWeights = { flawed: number; standard: number; superior: number; masterwork: number };
 
 /**
  * A grid consumable (FittingGridConsumableRules.TryResolveSpec). `kind` is "FittingGridExtender" (BROKKR SLOT
@@ -339,7 +384,12 @@ export type CatalogItem = {
   targeting?: string;
   ability?: CatalogAbility | null;
   autoActivateOnOverheat?: boolean;
+  /** What a drone bay gives its drones; null for every other module. An older engine sends none. */
+  droneController?: CatalogDroneController | null;
 };
+
+/** A drone bay's control: the bandwidth its drones share and what it repairs of them each second (fixed-point). */
+export type CatalogDroneController = { bandwidth: number; repairPerSecond: string };
 
 /** `bonuses`, lowest piece count first, is what the set adds as more of it is linked. An older engine sends none. */
 export type CatalogRegaliaSet = { def: string; name: string; pieces: string[]; bonuses?: CatalogSetBonus[] };
@@ -357,6 +407,11 @@ export type CatalogRoll = {
   rarities: string[];
   modifierCounts: CatalogModifierCount[];
   modifierPool: CatalogModifierSlots;
+  /**
+   * What the item's size multiplies a pool line's bonus by (fixed-point). `modifierPool` has it applied; the
+   * pools a type override reaches (`Catalog.modifierPools`) don't (roll-ranges.ts applies it).
+   */
+  modifierRange: string;
   typeOverrides: string[];
   artifacts: string[];
   regalia: string[];
@@ -396,15 +451,7 @@ export type CatalogTier = { tier: number; min: string; max: string; allowed: boo
 
 export type CatalogModifierPool = { moduleType: string; modifiers: CatalogModifierSlots };
 
-export type CatalogItemRating = {
-  base: number;
-  scalesWithQuality: boolean;
-  /** Rating each modifier adds, by tier - 1. */
-  tierShares: number[];
-  regaliaShare: number;
-  hereticalShare: number;
-  ascendedHereticalShare: number;
-};
+export type CatalogItemRating = { base: number; scalesWithQuality: boolean };
 
 export type CatalogQuality = { quality: string; multiplier: string };
 
@@ -422,6 +469,8 @@ export type CatalogArtifact = {
   targeting?: string;
   /** The ability the artifact grants, in the game's words; null for most. An older engine sends none. */
   ability?: CatalogAbility | null;
+  /** The lowest breach tier it drops in. An older engine sends none. */
+  minBreachTier?: number;
 };
 
 /** An active ability in the game's words. */
@@ -434,8 +483,11 @@ export type CatalogRegalia = {
   set: string | null;
   modifiers: CatalogTemplateLine[];
   scaledStat: CatalogScaledStatRange | null;
+  pointRating: number;
   /** The piece's own bonus once linked to others of its set. An older engine sends none. */
   linkedBonuses?: CatalogSetBonus[];
+  /** The lowest breach tier it drops in. An older engine sends none. */
+  minBreachTier?: number;
 };
 
 /**
@@ -462,15 +514,15 @@ export type CatalogSetBonus = { pieces: number; modifiers: CatalogSetBonusLine[]
 
 export type CatalogSetBonusLine = { stat: string; operation: string; value: string; row: CatalogStatRow };
 
-/** A triggered effect; `displayText` is the game's line, with its chance when that is below 100%. */
+/** A triggered effect; `displayText` is the game's line, with its chance when that is below 100%. An effect with no chance of its own has null for both chance fields. */
 export type CatalogSetEffect = {
   kind: string;
   rule: string;
   text: string;
-  chance: string;
+  chance: string | null;
   strength: string | null;
   displayText: string;
-  chanceNumber: number;
+  chanceNumber: number | null;
 };
 
 export type CatalogScaledStatRange = { rule: string; min: string; max: string };
@@ -481,7 +533,14 @@ export type CatalogHereticalSpecial = {
   heresy: string;
   ascended: boolean;
   moduleTypes: string[];
+  pointRating: number;
+  /** What the special adds to its module, and how likely each module type is to be branded with it. An older engine sends none of the three. */
+  modifiers?: CatalogSetBonusLine[];
+  effects?: CatalogSetEffect[];
+  brandWeights?: CatalogBrandWeight[];
 };
+
+export type CatalogBrandWeight = { moduleType: string; weight: number };
 
 export type CatalogHarmonicSet = {
   def: string;
@@ -490,6 +549,9 @@ export type CatalogHarmonicSet = {
   moduleTypes: string[];
   ciphers: string[];
   pointRating: number;
+  /** How often it drops against the other sets, and the lowest breach tier it drops in. An older engine sends neither. */
+  dropWeight?: number;
+  minBreachTier?: number;
 };
 
 export type CatalogCipher = {
@@ -502,53 +564,68 @@ export type CatalogCipher = {
   art: ArtKeys | null;
 };
 
-export type CatalogAffinity = {
+/** The Atlas (GET /v1/atlas): the tree a hull spends its points in. Positions are the page's own units, y down. */
+export type CatalogAtlas = {
+  /** Changes when nodes do; a fit names the one its nodes were picked in. */
+  revision: number;
   maxLevel: number;
-  maxPointsPerCategory: number;
-  maxPointsPerBonus: number;
+  pointsPerLevel: number;
+  /** The most points a hull has, before a Sigil. */
+  maxPoints: number;
   /** `levelXp[level - 1]` is the XP a level needs. */
   levelXp: number[];
-  ratingByPoints: number[];
-  types: CatalogAffinityType[];
-  /** Where a progression keeps each point and choice. An older engine sends none; the assembled catalog then holds null. */
-  layout?: ProgressionLayout | null;
+  /** Points a module's region needs for each of its modifiers to work: the first at `[0]`, the second at `[1]`... */
+  modifierUnlockPoints: number[];
+  startNode: number;
+  regions: CatalogAtlasRegion[];
+  stats: CatalogAtlasStat[];
+  nodes: CatalogAtlasNode[];
+  examples: CatalogAtlasExample[];
 };
 
-/**
- * Where an open fit's progression keeps each value (AffinitySystem's indices): the points on a bonus at
- * `allocatedPoints[moduleTypes[type] * optionsPerType + option]`, a threshold choice at
- * `thresholdSelections[moduleTypes[type] * tiersPerType + tier]`, `selectionUnset` for no choice.
- */
-export type ProgressionLayout = {
-  moduleTypes: Record<string, number>;
-  optionsPerType: number;
-  tiersPerType: number;
-  allocationSlots: number;
-  thresholdSlots: number;
-  selectionUnset: number;
-};
+export type CatalogAtlasPosition = { x: number; y: number };
 
-export type CatalogAffinityType = {
+export type CatalogAtlasRegion = {
+  id: string;
+  /** What a node's `region` names it by; "None" is the core. */
   moduleType: string;
   name: string;
-  optionName: string;
-  description: string;
-  bonuses: CatalogAffinityBonus[];
-  thresholds: CatalogAffinityTier[];
+  shape: string;
+  /** `#rrggbb`. */
+  hue: string;
+  /** The module types whose modifiers points here switch on. */
+  moduleTypes: string[];
+  choices: number[];
+  labels: CatalogAtlasPosition[];
 };
 
-export type CatalogAffinityBonus = {
-  option: number;
-  stat: string;
-  operation: string;
-  valuePerPoint: string;
+/** What one small node gives; `text` holds `amount`, in the game's words. */
+export type CatalogAtlasStat = { id: number; name: string; amount: number; text: string };
+
+export type CatalogAtlasNode = {
+  id: number;
+  /** "Start", "Small", "Notable" or "Keystone". */
+  kind: string;
+  region: string;
   name: string;
-  description: string;
-  invertDisplaySign: boolean;
+  x: number;
+  y: number;
+  /** Only an enabled node can be held. */
+  enabled: boolean;
+  pointRating: number;
+  /** The stat it always gives, or null. */
+  stat: number | null;
+  /** Empty on a node that gives one of its `choices`. */
+  effects: string[];
+  drawbacks: string[];
+  /** The stats it offers, the default first; a hull that holds it picks one. */
+  choices: number[];
+  neighbours: number[];
+  /** Nodes that can't be held together with it. */
+  rivals: number[];
 };
 
-export type CatalogAffinityTier = { tier: number; requiredPoints: number; choices: CatalogAffinityChoice[] };
-export type CatalogAffinityChoice = { option: number; name: string; description: string };
+export type CatalogAtlasExample = { id: string; name: string; note: string; nodes: OpenAtlasNode[] };
 
 // ---- Grid modification (GridMods.cs: POST /v1/grid-mods {fit}) -------------------------------------
 

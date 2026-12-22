@@ -43,19 +43,17 @@ test("sources are named from the catalog, with the stacking share they kept", ()
   const names = sourceNames(FIXTURES.catalog);
   const mass = FIXTURES.evaluateValid.stats.find((line) => line.stat === "Mass");
   const coolant = describeSource(words, mass, mass.sources[0], names);
-  assert.deepEqual(coolant, { name: "COOLANT RESERVOIR", kind: "MODULE", value: "+3%", tone: "Negative", stacking: null });
+  assert.deepEqual(coolant, { name: "COOLANT RESERVOIR", kind: "MODULE", value: "+6%", tone: "Negative", stacking: null });
   const slip = describeSource(words, mass, mass.sources[1], names);
-  assert.equal(slip.stacking, "x0.84");
+  assert.equal(slip.stacking, "x0.96");
   const set = FIXTURES.evaluateValid.stats.find((line) => line.stat === "TurretCritChance");
   assert.equal(describeSource(words, set, set.sources[0], names).name, "KASSIK'S SEVERANCE");
   assert.equal(describeSource(words, set, { ...set.sources[0], asset: "1" }, names).name, "UNKNOWN SOURCE");
 });
 
-test("an affinity source is named for its type, from the catalog when it can be", () => {
+test("the Atlas is one source, and a verdict stored before it still reads", () => {
   const speed = { stat: "MaxSpeed", operation: "Multiply" };
-  const source = { kind: "AffinityClass", asset: null, affinityType: "Propulsion", raw: 0.02, ratio: 1, effective: 0.02, isStackingExempt: true };
-  const named = describeSource(words, speed, source, sourceNames(FIXTURES.catalog));
-  assert.deepEqual(named, { name: "AGILITY AFFINITY", kind: "AFFINITY", value: "+2%", tone: "Positive", stacking: null });
-  assert.equal(describeSource(words, speed, source, new Map()).name, "PROPULSION AFFINITY");
-  assert.equal(describeSource(words, speed, { ...source, kind: "AffinitySpecialization" }, new Map()).kind, "SPECIALIZATION");
+  const source = { kind: "Atlas", asset: null, raw: 0.02, ratio: 1, effective: 0.02, isStackingExempt: true };
+  assert.deepEqual(describeSource(words, speed, source, new Map()), { name: "ATLAS", kind: "ATLAS", value: "+2%", tone: "Positive", stacking: null });
+  assert.equal(describeSource(words, speed, { ...source, kind: "AffinityClass", affinityType: "Propulsion" }, new Map()).name, "AFFINITY");
 });

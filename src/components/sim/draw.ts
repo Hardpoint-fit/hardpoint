@@ -1,5 +1,5 @@
 // Draws one frame of the test flight on a 2D canvas: a grid floor in metres, range rings round the ship,
-// the dummy with its lock brackets and ECM marks, tracers, missiles, mines, drones, the barrier and the
+// the dummy with its lock brackets and status marks, tracers, missiles, mines, drones, the barrier and the
 // ship (its top-down sprite when there is one, else a chevron). The camera follows the ship; north is up.
 import { DEG } from "#/lib/sim/flight";
 import { ASSUMPTIONS } from "#/lib/sim/assumptions";
@@ -119,7 +119,7 @@ export function drawWorld(ctx: CanvasRenderingContext2D, world: World, view: Vie
     ctx.globalAlpha = 1;
   }
 
-  // The dummy: a target ring, lock brackets when locked, its ECM marks above.
+  // The dummy: a target ring, lock brackets when locked, its status marks above.
   const dx = sx(world.dummy.x);
   const dy = sy(world.dummy.y);
   const dr = Math.max(10, ASSUMPTIONS.dummyRadius * zoom);
@@ -159,7 +159,7 @@ export function drawWorld(ctx: CanvasRenderingContext2D, world: World, view: Vie
     ctx.fillText(tag.tag, dx + dr + 12, dy - 10 - i * 12);
   });
 
-  // ECM beams from the ship to the dummy while a targeted module runs.
+  // Beams from the ship to the dummy while a tactical module holds it.
   if (world.dummy.tags.length > 0) {
     ctx.strokeStyle = palette.ecm;
     ctx.globalAlpha = 0.5;

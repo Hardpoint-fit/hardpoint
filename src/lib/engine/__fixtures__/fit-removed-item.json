@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "hull": {
   "def": "1274722114706556685",
   "roll": {
@@ -21,10 +21,11 @@
   "patina": 0
  },
  "progression": {
-  "affinityType": "None",
-  "affinityXp": 0,
-  "allocatedPoints": [],
-  "thresholdSelections": []
+  "xp": 0,
+  "atlasRevision": 0,
+  "nodes": [],
+  "sigilPoints": 0,
+  "sigilRegion": null
  },
  "modules": [
   {
@@ -38,7 +39,7 @@
        "stat": "MaxHull",
        "operation": "Multiply",
        "tier": 1,
-       "value": "67502",
+       "value": "67895",
        "slot": 0,
        "isInverted": false,
        "isFractured": false

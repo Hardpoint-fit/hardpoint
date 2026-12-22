@@ -1,5 +1,5 @@
 {
- "build": "6429a7a5c2656bfcd6e4841df2947c8824d38020",
+ "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
  "hereticalSpecials": [
   {
    "def": "268945908987856069",
@@ -8,7 +8,26 @@
    "ascended": false,
    "moduleTypes": [
     "Drone"
-   ]
+   ],
+   "modifiers": [],
+   "effects": [
+    {
+     "kind": "Triggered",
+     "rule": "292953154914526640",
+     "text": "EACH SECOND YOU HOLD A TARGET LOCK ADDS +2% DRONE SPEED, UP TO 10 STACKS; ALL STACKS DROP 5s AFTER THE LAST ONE",
+     "chance": "65536",
+     "strength": null,
+     "displayText": "EACH SECOND YOU HOLD A TARGET LOCK ADDS +2% DRONE SPEED, UP TO 10 STACKS; ALL STACKS DROP 5s AFTER THE LAST ONE",
+     "chanceNumber": 1
+    }
+   ],
+   "brandWeights": [
+    {
+     "moduleType": "Drone",
+     "weight": 1
+    }
+   ],
+   "pointRating": 165
   },
   {
    "def": "271857800551874815",
@@ -17,7 +36,26 @@
    "ascended": true,
    "moduleTypes": [
     "Drone"
-   ]
+   ],
+   "modifiers": [],
+   "effects": [
+    {
+     "kind": "Triggered",
+     "rule": "283612240794127459",
+     "text": "YOUR DRONES MAKE 60% LESS HEAT FOR 3s AFTER YOUR TURRETS OR MISSILES HIT A SHIP",
+     "chance": "65536",
+     "strength": null,
+     "displayText": "YOUR DRONES MAKE 60% LESS HEAT FOR 3s AFTER YOUR TURRETS OR MISSILES HIT A SHIP",
+     "chanceNumber": 1
+    }
+   ],
+   "brandWeights": [
+    {
+     "moduleType": "Drone",
+     "weight": 1
+    }
+   ],
+   "pointRating": 300
   }
  ]
 }

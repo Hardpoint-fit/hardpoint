@@ -4,7 +4,8 @@
 // owner of the loadout; everything drawn is derived from it.
 import { cellKey, type Cell } from "#/components/grid/geometry";
 import type { OpenFit, OpenItem, OpenModule, OpenRoll } from "#/lib/engine/types";
-import { allocate, selectThreshold, setLevel } from "#/components/affinity/affinity";
+import { choose, giveBack, indexAtlas, loadExample, setLevel, settle, take, type Picks } from "#/components/atlas/atlas";
+import { FIT_VERSION } from "#/lib/engine/legacy-fit";
 import { dropPreview, firstOpenCell, gridOf, type Held } from "./placement";
 import { withCellSlot } from "./grid-mods";
 import * as edits from "./roll-edits";
@@ -94,18 +95,24 @@ export type BuilderAction =
   | { type: "patina"; target: Target; value: number }
   | { type: "ammo"; index: number; ammoType: string | null }
   | { type: "level"; level: number }
-  | { type: "allocate"; moduleType: string; option: number; delta: 1 | -1 }
-  | { type: "threshold"; moduleType: string; tier: number; choice: number | null }
+  /** Takes an Atlas node and the shortest way to it; `picks` is the stat last picked in each region. */
+  | { type: "atlasTake"; id: number; picks: Picks }
+  /** Returns an Atlas node and what depends on it. */
+  | { type: "atlasReturn"; id: number }
+  | { type: "atlasChoose"; id: number; choice: number }
+  /** One of the game's example builds in place of the nodes held. */
+  | { type: "atlasExample"; id: string }
+  /** Keeps what is still legal of nodes picked on another revision of the tree. */
+  | { type: "atlasSettle" }
   | { type: "meta"; patch: Partial<FitMeta> };
 
 export function newFit(cat: BuilderCatalog, hullDef: string): OpenFit | null {
   const subject = hullSubject(cat, hullDef);
   if (!subject) return null;
-  const affinity = cat.catalog.affinity;
   return {
-    version: 1,
+    version: FIT_VERSION,
     hull: { def: hullDef, roll: edits.defaultRoll(subject), patina: 0 },
-    progression: { affinityType: "None", affinityXp: affinity.levelXp[0] ?? 0, allocatedPoints: [], thresholdSelections: [] },
+    progression: { xp: cat.catalog.atlas.levelXp[0] ?? 0, atlasRevision: 0, nodes: [], sigilPoints: 0, sigilRegion: null },
     modules: [],
     ammo: [],
     slotOverrides: [],
@@ -328,11 +335,17 @@ export function reduce(cat: BuilderCatalog, state: BuilderState, action: Builder
       return withFit(state, { ...fit, ammo });
     }
     case "level":
-      return progression(state, fit, setLevel(cat.catalog.affinity, fit.progression, action.level));
-    case "allocate":
-      return progression(state, fit, allocate(cat.catalog.affinity, fit.progression, action.moduleType, action.option, action.delta));
-    case "threshold":
-      return progression(state, fit, selectThreshold(cat.catalog.affinity, fit.progression, action.moduleType, action.tier, action.choice));
+      return progression(state, fit, setLevel(indexAtlas(cat.catalog.atlas), fit.progression, action.level));
+    case "atlasTake":
+      return progression(state, fit, take(indexAtlas(cat.catalog.atlas), fit.progression, action.id, action.picks));
+    case "atlasReturn":
+      return progression(state, fit, giveBack(indexAtlas(cat.catalog.atlas), fit.progression, action.id));
+    case "atlasChoose":
+      return progression(state, fit, choose(indexAtlas(cat.catalog.atlas), fit.progression, action.id, action.choice));
+    case "atlasExample":
+      return progression(state, fit, loadExample(indexAtlas(cat.catalog.atlas), fit.progression, action.id));
+    case "atlasSettle":
+      return progression(state, fit, settle(indexAtlas(cat.catalog.atlas), fit.progression));
   }
 }
 

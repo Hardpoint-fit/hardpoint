@@ -31,20 +31,23 @@ const parked = (ship, distance, seed = 1) => {
 const withoutCrits = (ship) => ({ ...ship, modules: ship.modules.map((module) => (module.turret ? { ...module, turret: { ...module.turret, critChance: 0 } } : module)) });
 
 test("the model's DPS, burst and time to scram match the engine's rows on every recorded fit", () => {
-  for (const name of ["condor", "eidolon", "beltane"]) {
+  for (const name of ["condor", "eidolon", "beltane", "hydra"]) {
     const ship = shipOf(name);
     const checks = modelChecks(ship);
     near(checks.dps, ship.engine.dps, 0.001, `${name} DPS`);
     near(checks.burstDps, ship.engine.burstDps, 0.001, `${name} burst`);
-    near(checks.timeToScram, ship.reactor.timeToScram, 0.001, `${name} time to scram`);
+    // The Hydra makes less heat than it sheds, so it never scrams.
+    if (name === "hydra") assert.deepEqual([checks.timeToScram, ship.reactor.timeToScram], [null, null]);
+    else near(checks.timeToScram, ship.reactor.timeToScram, 0.001, `${name} time to scram`);
   }
 });
 
 test("the ship model reads the spec rows, groups modules under keys and keeps passive modules out", () => {
   const condor = shipOf("condor");
   assert.equal(condor.hullName, "CONDOR");
-  near(condor.agility.maxSpeed, 400, 0.001, "max speed");
-  near(condor.sensorRange, 4490, 0.01, "sensor range in metres");
+  near(condor.agility.maxSpeed, 357, 0.001, "max speed");
+  near(condor.sensorRange, 4250, 0.01, "sensor range in metres");
+  assert.ok(condor.profile > 0, "profile");
   assert.deepEqual(condor.groups.map((group) => [group.key, group.kind, group.name, group.modules.length]), [
     ["1", "weapon", "AUTO-CANNON", 4],
     ["2", "active", "AUTO VENTING", 1],
@@ -57,9 +60,9 @@ test("the ship model reads the spec rows, groups modules under keys and keeps pa
     { stat: "HeatDissipation", percent: 1200 },
     { stat: "TurnRate", percent: -50 },
   ]);
-  const painter = shipOf("eidolon").modules.find((module) => module.name === "TARGET PAINTER").active;
-  assert.equal(painter.target, "enemy");
-  assert.deepEqual(painter.tags, ["MARKED"]);
+  const jacker = shipOf("eidolon").modules.find((module) => module.name === "LOCK JACKER").active;
+  assert.equal(jacker.target, "enemy");
+  assert.deepEqual(jacker.tags, ["TAUNTED"], "its status, not who it reaches");
 });
 
 test("flight reaches max speed and no more, turns no faster than turn rate, and drift keeps the velocity", () => {
@@ -113,6 +116,18 @@ test("a magazine empties, then reloads in full before the next volley", () => {
   assert.ok(world.totals.volleys > volleys, "it fires again once reloaded");
 });
 
+test("a turret that fires two rounds a volley empties its magazine in half the volleys", () => {
+  const ship = withoutCrits(shipOf("beltane"));
+  const turret = ship.modules.find((module) => module.name === "FLAK CANNON").turret;
+  assert.equal(turret.rounds, 2);
+  const flown = parked(ship, 800);
+  run(flown, (turret.magazine / 2) * turret.cycle - STEP);
+  assert.equal(flown.modules[0].mag, 0);
+  assert.ok(flown.modules[0].reloadLeft > 0, "reloading");
+  run(flown, 300);
+  near(flown.totals.damage / flown.t, ship.engine.turretDps, 0.03, "sustained DPS");
+});
+
 test("one seed replays the same flight", () => {
   const ship = shipOf("beltane");
   const fly = () => {
@@ -134,19 +149,54 @@ test("missiles fly to the dummy and keep up the engine's missile DPS", () => {
   near(world.totals.damage / world.t, ship.engine.missileDps, 0.05, "missile DPS");
 });
 
-test("ECM needs the lock and range, marks the dummy for its cycle, then cools down", () => {
+test("carpet bombs are laid where the ship is, arm, and go off once the dummy is in their trigger radius", () => {
+  const ship = shipOf("hydra");
+  const { guided } = ship.modules.find((module) => module.name === "CARPET BOMBS");
+  assert.equal(guided.count, 5);
+  const far = parked(ship, 2000);
+  run(far, guided.laid.armingTime + 1);
+  assert.ok(far.mines.length > 1 && far.missiles.length === 0, "laid, not fired");
+  assert.ok(far.mines.every((bomb) => bomb.x === far.body.x && bomb.y === far.body.y));
+  assert.equal(far.totals.mines, 0, "the dummy is out of their reach");
+  const near = parked(ship, guided.laid.triggerRadius - 10);
+  run(near, guided.laid.armingTime - 0.1);
+  assert.equal(near.totals.mines, 0, "still arming");
+  run(near, 1);
+  assert.ok(near.totals.mines > 0);
+  assert.equal(near.totals.damage, near.totals.mines * guided.damage);
+});
+
+test("activation heat lands at once, and never past max heat", () => {
   const ship = shipOf("eidolon");
   const world = createWorld(ship);
-  const painter = ship.groups.findIndex((group) => group.name === "TARGET PAINTER");
-  toggleGroup(world, painter);
+  toggleLock(world);
+  const group = ship.groups.findIndex((each) => each.name === "LOCK JACKER");
+  const { activationHeat } = ship.modules[ship.groups[group].modules[0]];
+  assert.equal(activationHeat, 20);
+  toggleGroup(world, group);
+  assert.equal(world.heat, activationHeat);
+  toggleGroup(world, group);
+  assert.equal(world.heat, activationHeat, "a press that starts nothing makes none");
+  const hot = createWorld(ship);
+  toggleLock(hot);
+  hot.heat = ship.reactor.maxHeat - 1;
+  toggleGroup(hot, group);
+  assert.equal(hot.heat, ship.reactor.maxHeat);
+});
+
+test("a tactical module needs the lock and range, marks the dummy for its cycle, then cools down", () => {
+  const ship = shipOf("eidolon");
+  const world = createWorld(ship);
+  const jacker = ship.groups.findIndex((group) => group.name === "LOCK JACKER");
+  toggleGroup(world, jacker);
   assert.match(world.notice.text, /NEEDS A LOCK/);
   toggleLock(world);
-  toggleGroup(world, painter);
-  assert.deepEqual(world.dummy.tags.map((tag) => tag.tag), ["MARKED"]);
-  const spec = ship.modules[ship.groups[painter].modules[0]].active;
+  toggleGroup(world, jacker);
+  assert.deepEqual(world.dummy.tags.map((tag) => tag.tag), ["TAUNTED"]);
+  const spec = ship.modules[ship.groups[jacker].modules[0]].active;
   run(world, spec.duration + 0.1);
   assert.deepEqual(world.dummy.tags, []);
-  toggleGroup(world, painter);
+  toggleGroup(world, jacker);
   assert.match(world.notice.text, /COOLS DOWN/);
 });
 
@@ -161,14 +211,16 @@ test("under full load the reactor scrams when the engine says, auto venting fire
       if (ship.modules[i].active.autoOnOverheat) state.running = false;
     }
   });
+  const venting = ship.modules.findIndex((module) => module.name === "AUTO VENTING");
   let unstableAt = null;
-  while (world.reactor !== "scram" && world.t < 60) {
+  let vented = false;
+  while (world.reactor !== "scram" && world.t < 300) {
     step(world, still);
+    vented ||= world.modules[venting].running;
     if (unstableAt === null && world.reactor === "unstable") unstableAt = world.t;
   }
   assert.ok(unstableAt !== null, "it went unstable first");
-  const venting = ship.modules.findIndex((module) => module.name === "AUTO VENTING");
-  assert.equal(world.modules[venting].cooldownLeft > 0 || world.modules[venting].running, true, "auto venting fired");
+  assert.ok(vented, "auto venting fired");
   assert.equal(world.reactor, "scram");
   // Venting at +1200% dissipation for 3 s delays the scram past the engine's figure, which assumes no vent.
   assert.ok(world.t > ship.reactor.timeToScram, `${world.t} > ${ship.reactor.timeToScram}`);
@@ -188,7 +240,7 @@ test("without venting, full load scrams at the engine's time to scram", () => {
       state.runLeft = Infinity;
     }
   });
-  while (world.reactor !== "scram" && world.t < 60) step(world, still);
+  while (world.reactor !== "scram" && world.t < 300) step(world, still);
   near(world.t, ship.reactor.timeToScram, 0.01, "time to scram");
 });
 
@@ -204,7 +256,8 @@ test("the lock drops outside sensor range", () => {
   assert.ok(distanceToDummy(world) > ship.sensorRange);
 });
 
-test("sustainedDps counts a magazine and its full reload", () => {
-  assert.equal(sustainedDps({ volley: 10, cycle: 1, magazine: 10, reloadPerRound: 1 }), 5);
-  assert.equal(sustainedDps({ volley: 10, cycle: 0.5, magazine: null, reloadPerRound: null }), 20);
+test("sustainedDps counts each volley's rounds and their reload", () => {
+  assert.equal(sustainedDps({ volley: 10, cycle: 1, magazine: 10, rounds: 1, reloadPerRound: 1 }), 5);
+  assert.equal(sustainedDps({ volley: 10, cycle: 1, magazine: 10, rounds: 4, reloadPerRound: 1 }), 2);
+  assert.equal(sustainedDps({ volley: 10, cycle: 0.5, magazine: null, rounds: 1, reloadPerRound: null }), 20);
 });

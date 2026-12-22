@@ -13,7 +13,7 @@ before(async () => {
 after(() => stub.close());
 beforeEach(() => {
   stub.fail(null);
-  for (const key of ["POST /v1/fits/evaluate", "GET /v1/qualities", "GET /v1/items", "GET /v1/grid-consumables", "GET /v1/breach-tiers", "GET /v1/ui/fitting-grid", "GET /v1/affinity"]) {
+  for (const key of ["POST /v1/fits/evaluate", "GET /v1/qualities", "GET /v1/items", "GET /v1/grid-consumables", "GET /v1/breach-tiers", "GET /v1/ui/fitting-grid"]) {
     stub.route(key, undefined);
   }
   stub.requests.length = 0;
@@ -157,19 +157,11 @@ test("an older API without grid consumables or breach tiers still gives a catalo
   assert.notEqual(upgraded.etag, first.etag);
 });
 
-test("an older API without the grid style or the affinity layout gives a catalog that holds neither", async (t) => {
+test("an API without the grid style gives a catalog that holds none", async (t) => {
   t.mock.method(console, "warn", () => {});
   stub.route("GET /v1/ui/fitting-grid", notFound);
-  const { layout, ...tree } = FIXTURES.parts.affinity.affinity;
-  assert.ok(layout, "the fixture has a layout to leave out");
-  stub.route("GET /v1/affinity", (req, res) => {
-    res.writeHead(200, { "content-type": "application/json", etag: '"old-affinity"' });
-    res.end(JSON.stringify({ build: FIXTURES.parts.affinity.build, affinity: tree }));
-  });
   const { catalog } = ok(await client.catalog());
   assert.equal(catalog.gridStyle, null, "no grid style: the fit page and builder say the grid can't be drawn");
-  assert.equal(catalog.affinity.layout, null, "no layout: the affinity panels say points aren't available");
-  assert.equal(catalog.affinity.types.length, tree.types.length, "the rest of the tree loads");
   assert.equal(catalog.stats.length, FIXTURES.parts.stats.stats.length);
 });
 
@@ -216,7 +208,7 @@ test("grid mods post the fit and return what each grid consumable can do; an unr
     assert.ok(defs.has(option.def), option.def);
     for (const target of option.targets) assert.ok(target.results.length > 0);
   }
-  const rejected = err(await client.gridMods({ ...FIXTURES.fit, version: 2 }));
+  const rejected = err(await client.gridMods(FIXTURES.fitLegacy));
   assert.equal(rejected.kind, "rejected");
   assert.match(rejected.message, /version/);
   stub.fail(429);

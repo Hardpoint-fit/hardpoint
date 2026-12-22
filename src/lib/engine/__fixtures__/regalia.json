@@ -1,10 +1,10 @@
 {
- "build": "6429a7a5c2656bfcd6e4841df2947c8824d38020",
+ "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
  "regalia": [
   {
    "def": "270456803905027437",
-   "name": "CULMINAR'S JUDGEMENT",
-   "item": "1530715940003253209",
+   "name": "CULMINAR'S JUDGMENT",
+   "item": "1432696588780265789",
    "set": "319623611465924437",
    "modifiers": [
     {
@@ -12,11 +12,11 @@
      "operation": "Multiply",
      "tier": 4,
      "min": "69468",
-     "max": "72744",
-     "scope": "Local",
+     "max": "74055",
+     "scope": "ShipWide",
      "row": {
       "label": "TURRET DAMAGE",
-      "value": "6-11",
+      "value": "6-13",
       "unit": "%",
       "tone": "Positive",
       "id": "TurretDamageMultiplier",
@@ -32,11 +32,11 @@
      },
      "maxRow": {
       "label": "TURRET DAMAGE",
-      "value": "+11%",
+      "value": "+13%",
       "unit": null,
       "tone": "Positive",
       "id": "TurretDamageMultiplier",
-      "number": 10.998535
+      "number": 12.998962
      }
     }
    ],
@@ -48,20 +48,22 @@
       {
        "stat": "TurretRange",
        "operation": "Multiply",
-       "value": "74711",
+       "value": "72090",
        "row": {
         "label": "TURRET RANGE",
-        "value": "+14%",
+        "value": "+10%",
         "unit": null,
         "tone": "Positive",
         "id": "TurretRangeMultiplier",
-        "number": 13.999939
+        "number": 10.00061
        }
       }
      ],
      "effects": []
     }
-   ]
+   ],
+   "minBreachTier": 3,
+   "pointRating": 0
   },
   {
    "def": "272157818179065936",
@@ -73,64 +75,32 @@
      "stat": "MiningSpeed",
      "operation": "Multiply",
      "tier": 4,
-     "min": "74055",
-     "max": "81264",
-     "scope": "ShipWide",
-     "row": {
-      "label": "MINING SPEED",
-      "value": "13-24",
-      "unit": "%",
-      "tone": "Positive",
-      "id": "MiningDamage",
-      "number": null
-     },
-     "minRow": {
-      "label": "MINING SPEED",
-      "value": "+13%",
-      "unit": null,
-      "tone": "Positive",
-      "id": "MiningDamage",
-      "number": 12.998962
-     },
-     "maxRow": {
-      "label": "MINING SPEED",
-      "value": "+24%",
-      "unit": null,
-      "tone": "Positive",
-      "id": "MiningDamage",
-      "number": 23.999023
-     }
-    },
-    {
-     "stat": "SalvageLuck",
-     "operation": "Multiply",
-     "tier": 4,
      "min": "70123",
-     "max": "74711",
+     "max": "72744",
      "scope": "ShipWide",
      "row": {
-      "label": "SALVAGE LUCK",
-      "value": "7-14",
+      "label": "MINING SPEED",
+      "value": "7-11",
       "unit": "%",
       "tone": "Positive",
-      "id": "SalvageLuck",
+      "id": "MiningDamage",
       "number": null
      },
      "minRow": {
-      "label": "SALVAGE LUCK",
+      "label": "MINING SPEED",
       "value": "+7%",
       "unit": null,
       "tone": "Positive",
-      "id": "SalvageLuck",
+      "id": "MiningDamage",
       "number": 6.9992065
      },
      "maxRow": {
-      "label": "SALVAGE LUCK",
-      "value": "+14%",
+      "label": "MINING SPEED",
+      "value": "+11%",
       "unit": null,
       "tone": "Positive",
-      "id": "SalvageLuck",
-      "number": 13.999939
+      "id": "MiningDamage",
+      "number": 10.998535
      }
     }
    ],
@@ -142,20 +112,22 @@
       {
        "stat": "MaxHeat",
        "operation": "Multiply",
-       "value": "77332",
+       "value": "72090",
        "row": {
         "label": "MAX HEAT CAPACITY",
-        "value": "+18%",
+        "value": "+10%",
         "unit": null,
         "tone": "Positive",
         "id": "MaxHeatCapacity",
-        "number": 17.999268
+        "number": 10.00061
        }
       }
      ],
      "effects": []
     }
-   ]
+   ],
+   "minBreachTier": 1,
+   "pointRating": 0
   }
  ]
 }

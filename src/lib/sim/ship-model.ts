@@ -4,7 +4,7 @@
 // stage, which is how the engine's volley, burst and sustained DPS rows come out (checked in the tests
 // against recorded fits). Guided weapons read the engine's own per-launcher rows instead.
 import type { CatalogItem, EvaluationResponse, FactRow, OpenFit, SpecRow, StatLine } from "#/lib/engine/types";
-import { ASSUMPTIONS } from "./assumptions";
+import { ASSUMPTIONS, ROUNDS_PER_VOLLEY } from "./assumptions";
 
 export type TurretSpec = {
   volley: number;
@@ -19,15 +19,27 @@ export type TurretSpec = {
   critChance: number;
   /** Rounds, or null for a turret that never reloads. */
   magazine: number | null;
+  /** Rounds a volley takes from the magazine. */
+  rounds: number;
   /** Seconds to load one round; an empty magazine reloads in full (rounds × this). */
   reloadPerRound: number | null;
   /** Full width of the forward firing arc in degrees, or null for all around. */
   arc: number | null;
 };
 
-export type GuidedSpec = { damage: number; speed: number; homing: number; range: number; count: number; fireInterval: number; recharge: number };
+export type GuidedSpec = {
+  damage: number;
+  speed: number;
+  homing: number;
+  range: number;
+  count: number;
+  fireInterval: number;
+  recharge: number;
+  /** Set when it lays its bombs where the ship is instead of firing them at the target (CARPET BOMBS). */
+  laid: LaidSpec | null;
+};
 
-export type MineSpec = { damage: number; triggerRadius: number; dropInterval: number; maxActive: number; armingTime: number; lifetime: number };
+export type LaidSpec = { triggerRadius: number; armingTime: number; lifetime: number };
 
 export type DroneSpec = { count: number; repairRate: number };
 
@@ -43,7 +55,7 @@ export type ActiveSpec = {
   target: "self" | "enemy";
   range: number | null;
   effects: EffectSpec[];
-  /** What it does to its target, as the game words it (SCRAMBLED, DISRUPTED, MARKED). */
+  /** What it does to its target, as the game words it (SUPPRESSED, TAUNTED). */
   tags: string[];
   autoOnOverheat: boolean;
   repair: { amount: number; charges: number } | null;
@@ -60,9 +72,10 @@ export type SimModule = {
   moduleType: string;
   /** GJ per second while it runs (a weapon: while its group is on). */
   heat: number;
+  /** GJ it makes at once each time it starts (a launcher: with each missile). */
+  activationHeat: number;
   turret: TurretSpec | null;
   guided: GuidedSpec | null;
-  mines: MineSpec | null;
   drones: DroneSpec | null;
   active: ActiveSpec | null;
   /** The ability the game gives it, which the test flight doesn't simulate yet. */
@@ -78,7 +91,7 @@ export type SimShip = {
   agility: { mass: number; acceleration: number; maxSpeed: number; turnRate: number; turnAcceleration: number };
   reactor: { maxHeat: number; dissipation: number; baseHeat: number; fullLoadHeat: number; timeToScram: number | null };
   sensorRange: number;
-  signatureRadius: number;
+  profile: number;
   maxArmor: number;
   maxHull: number;
   /** Simulated modules, by their position here; passive ones are already in the spec rows. */
@@ -141,7 +154,7 @@ function guidedRows(evaluation: Pick<EvaluationResponse, "sections">): Map<strin
     .map((section) => new Map(section.rows.map((row) => [row.id, row.primary.number === null ? NaN : row.primary.unit === "KM" ? row.primary.number * 1000 : row.primary.number])));
 }
 
-function turretOf(facts: readonly FactRow[], stats: readonly StatLine[]): TurretSpec | null {
+function turretOf(def: string, facts: readonly FactRow[], stats: readonly StatLine[]): TurretSpec | null {
   const volley = absolute(facts, "TurretVolleyDamage");
   const cycle = absolute(facts, "CycleDuration");
   const maxRange = absolute(facts, "TurretMaxRange");
@@ -157,28 +170,25 @@ function turretOf(facts: readonly FactRow[], stats: readonly StatLine[]): Turret
     tracking: (absolute(facts, "TurretTrackingSpeed") ?? 0) * statMultiplier(stats, "TurretRotationRate"),
     critChance: Math.min(1, ((absolute(facts, "TurretCritChance") ?? 0) / 100) * statMultiplier(stats, "TurretCritChance")),
     magazine: magazine === null ? null : Math.max(1, Math.round(magazine * statMultiplier(stats, "MaxAmmoCount"))),
+    rounds: ROUNDS_PER_VOLLEY[def] ?? 1,
     reloadPerRound: reload === null ? null : reload * statMultiplier(stats, "TurretReloadTime"),
     arc: absolute(facts, "TurretForwardArc"),
   };
 }
 
-function minesOf(facts: readonly FactRow[], stats: readonly StatLine[]): MineSpec | null {
-  const damage = absolute(facts, "MineDamage");
-  const interval = absolute(facts, "MineDropInterval");
-  if (damage === null || interval === null) return null;
+function laidOf(facts: readonly FactRow[], stats: readonly StatLine[]): LaidSpec | null {
+  const trigger = absolute(facts, "MineTriggerRadius");
+  if (trigger === null) return null;
   return {
-    damage: damage * statMultiplier(stats, "MineDamage"),
-    triggerRadius: (absolute(facts, "MineTriggerRadius") ?? 0) * statMultiplier(stats, "MineTriggerRadius"),
-    dropInterval: interval,
-    maxActive: absolute(facts, "MineMaxActive") ?? 1,
+    triggerRadius: trigger * statMultiplier(stats, "MineTriggerRadius"),
     armingTime: (absolute(facts, "MineArmingTime") ?? 0) * statMultiplier(stats, "MineArmingTime"),
-    lifetime: absolute(facts, "MineLifetime") ?? Infinity,
+    lifetime: absolute(facts, "GuidedFuse") ?? Infinity,
   };
 }
 
 const ENEMY_TARGETING = new Set(["SelectedEnemy", "WorldAim", "EnemyAreaAroundCaster"]);
 
-function activeOf(item: CatalogItem | undefined, facts: readonly FactRow[], stats: readonly StatLine[], kind: { turret: boolean; guided: boolean; mines: boolean }): ActiveSpec | null {
+function activeOf(item: CatalogItem | undefined, facts: readonly FactRow[], stats: readonly StatLine[], kind: { turret: boolean; guided: boolean }): ActiveSpec | null {
   if (kind.turret || kind.guided) return null;
   const cooldown = absolute(facts, "DeactivationCooldown");
   const cycle = absolute(facts, "CycleDuration");
@@ -187,19 +197,21 @@ function activeOf(item: CatalogItem | undefined, facts: readonly FactRow[], stat
   const charges = absolute(facts, "ChargeCapacity");
   const barrierHp = absolute(facts, "BarrierHitPoints");
   const repairBeam = absolute(facts, "TurretVolleyDamage") !== null;
-  if (cooldown === null && cycle === null && heat === null && !kind.mines) return null;
+  if (cooldown === null && cycle === null && heat === null) return null;
   const range = absolute(facts, "MaxRange");
-  const ecm = item?.moduleType === "ECM";
+  // The tactical stats change only tactical modules, and TACTICAL DURATION only one that holds a status.
+  const tactical = (stat: string) => (item?.moduleType === "Tactical" ? statMultiplier(stats, stat) : 1);
+  const status = facts.find((fact) => fact.label === "STATUS")?.value ?? null;
   const target = range !== null && ENEMY_TARGETING.has(item?.targeting ?? "") ? "enemy" : "self";
-  const mode = barrierHp !== null || kind.mines || repairBeam ? "toggle" : repairAmount !== null && charges !== null ? "charge" : cooldown === null && heat !== null ? "toggle" : "pulse";
+  const mode = barrierHp !== null || repairBeam ? "toggle" : repairAmount !== null && charges !== null ? "charge" : cooldown === null && heat !== null ? "toggle" : "pulse";
   return {
     mode,
-    duration: (cycle ?? ASSUMPTIONS.defaultPulseSeconds) * (ecm ? statMultiplier(stats, "ECMDuration") : 1),
-    cooldown: cooldown ?? 0,
+    duration: (cycle ?? ASSUMPTIONS.defaultPulseSeconds) * (status === null ? 1 : tactical("TacticalDuration")),
+    cooldown: (cooldown ?? 0) / tactical("TacticalCooldownRate"),
     target,
-    range: range === null ? null : range * statMultiplier(stats, "ECMMaxRange"),
+    range: range === null ? null : range * tactical("TacticalMaxRange"),
     effects: facts.filter((fact) => fact.id && isPercent(fact)).map((fact) => ({ stat: fact.id!, percent: factNumber(fact) ?? 0 })),
-    tags: target === "enemy" ? facts.filter((fact) => !fact.id && fact.value).map((fact) => fact.value!) : [],
+    tags: target === "enemy" && status !== null ? [status] : [],
     autoOnOverheat: item?.autoActivateOnOverheat === true,
     repair: repairAmount !== null && charges !== null ? { amount: repairAmount, charges } : null,
     barrier:
@@ -230,7 +242,7 @@ export function buildSimShip({ fit, evaluation, items, hullName, facts }: ShipIn
     const own = facts[index] ?? item?.facts ?? [];
     const heat = absolute(own, "HeatGeneration") ?? 0;
     moduleHeat += heat;
-    const turret = item?.moduleType === "Turret" ? turretOf(own, stats) : null;
+    const turret = item?.moduleType === "Turret" ? turretOf(module.item.def, own, stats) : null;
     let guidedSpec: GuidedSpec | null = null;
     if (absolute(own, "GuidedDamage") !== null) {
       const rows = guided[guidedSeen++];
@@ -244,24 +256,24 @@ export function buildSimShip({ fit, evaluation, items, hullName, facts }: ShipIn
         homing: read("missile-homing", "GuidedHomingStrength", "MissileHomingStrength"),
         range: read("missile-range", "GuidedRange", "MissileRange"),
         count: Math.max(1, Math.round(read("missile-count", "GuidedCount", "MaxMissiles"))),
-        fireInterval: absolute(own, "GuidedFireRate") ?? 1,
+        fireInterval: absolute(own, "GuidedFireRate") ?? absolute(own, "CycleDuration") ?? 1,
         recharge: read("missile-recharge", "GuidedRechargeTime", "MissileRechargeTime"),
+        laid: laidOf(own, stats),
       };
     }
-    const mines = minesOf(own, stats);
     const bandwidth = absolute(own, "DroneBandwidth");
     const drones = bandwidth !== null ? { count: Math.max(1, Math.round(bandwidth)), repairRate: absolute(own, "DroneRepairRate") ?? 0 } : null;
-    const active = activeOf(item, own, stats, { turret: turret !== null, guided: guidedSpec !== null, mines: mines !== null });
-    if (!turret && !guidedSpec && !mines && !drones && !active) return;
+    const active = activeOf(item, own, stats, { turret: turret !== null, guided: guidedSpec !== null });
+    if (!turret && !guidedSpec && !drones && !active) return;
     modules.push({
       index,
       def: module.item.def,
       name: item?.name ?? "UNKNOWN ITEM",
       moduleType: item?.moduleType ?? "None",
       heat,
+      activationHeat: absolute(own, "ActivationHeat") ?? 0,
       turret,
       guided: guidedSpec,
-      mines,
       drones,
       active,
       ability: item?.ability?.name ?? null,
@@ -300,7 +312,7 @@ export function buildSimShip({ fit, evaluation, items, hullName, facts }: ShipIn
       timeToScram: specNumber(evaluation, "time-to-scram"),
     },
     sensorRange: specNumber(evaluation, "sensor-range") ?? 0,
-    signatureRadius: specNumber(evaluation, "signature-radius") ?? 0,
+    profile: specNumber(evaluation, "profile") ?? 0,
     maxArmor: specNumber(evaluation, "max-armor") ?? 0,
     maxHull: specNumber(evaluation, "max-hull") ?? 0,
     modules,
@@ -314,10 +326,10 @@ export function buildSimShip({ fit, evaluation, items, hullName, facts }: ShipIn
   };
 }
 
-/** A turret's damage per second through reloads, as the engine reckons it: a magazine, then a full reload. */
-export function sustainedDps(turret: TurretSpec): number {
+/** A turret's damage per second through reloads, as the engine reckons it: each volley's cycle, then reloading its rounds. */
+export function sustainedDps(turret: Pick<TurretSpec, "volley" | "cycle" | "magazine" | "rounds" | "reloadPerRound">): number {
   if (turret.magazine === null || turret.reloadPerRound === null) return turret.volley / turret.cycle;
-  return (turret.magazine * turret.volley) / (turret.magazine * turret.cycle + turret.magazine * turret.reloadPerRound);
+  return turret.volley / (turret.cycle + turret.rounds * turret.reloadPerRound);
 }
 
 /** What the model's numbers come to, beside the engine's rows (the page's self-checks). */

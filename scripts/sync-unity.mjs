@@ -1,6 +1,6 @@
 // Copies what the site takes from the Citadel Unity tree, which owns all of it: the design tokens and font
 // (visual style, not game data) and, for the grid tests, the game's rotation tables. Game data (stat wording,
-// the affinity layout, the fitting grid's drawing data, item art) comes from the game data API at run time,
+// the Atlas, the fitting grid's drawing data, item art) comes from the game data API at run time,
 // with the catalog. The outputs are committed, so builds and tests need nothing from the monorepo; never
 // edit them. Re-run this when those Unity files change:
 //   node scripts/sync-unity.mjs <citadel monorepo checkout>

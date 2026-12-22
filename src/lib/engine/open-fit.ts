@@ -1,7 +1,8 @@
 // Shape checks for open fit JSON that came from somewhere the site doesn't control: the database, a
 // browser's saved draft, a server action's argument. Enough to draw or edit it safely; the engine
 // judges everything else. Pure, so client and server code share it.
-import type { OpenFit } from "./types";
+import { isLegacyFit, type StoredFit } from "./legacy-fit.ts";
+import type { OpenFit } from "./types.ts";
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const isInts = (value: unknown): value is number[] => Array.isArray(value) && value.every((each) => Number.isInteger(each));
@@ -72,11 +73,36 @@ function isEditableRoll(value: unknown): boolean {
 
 const isEditableItem = (value: unknown) => isObject(value) && isString(value.def) && isEditableRoll(value.roll) && isInt(value.patina);
 
+const isAtlasNode = (value: unknown) => isObject(value) && isInt(value.id) && isInt(value.choice);
+
+/** Each format version's progression. */
+const FORMATS: Record<number, (progression: unknown) => boolean> = {
+  1: (progression) =>
+    isObject(progression) &&
+    isString(progression.affinityType) &&
+    isInt(progression.affinityXp) &&
+    isInts(progression.allocatedPoints) &&
+    isInts(progression.thresholdSelections),
+  2: (progression) =>
+    isObject(progression) &&
+    isInt(progression.xp) &&
+    isInt(progression.atlasRevision) &&
+    Array.isArray(progression.nodes) &&
+    progression.nodes.every(isAtlasNode) &&
+    isInt(progression.sigilPoints) &&
+    isRef(progression.sigilRegion),
+};
+
 /**
  * An open fit the builder can edit: every field it reads (rolls, ports, modifiers, progression, ammo,
  * slot overrides) present with its type. For drafts from a browser and fits read back for editing.
  */
 export function isEditableFit(value: unknown): value is OpenFit {
+  return isEditableStoredFit(value) && !isLegacyFit(value);
+}
+
+/** isEditableFit for a fit that may still be in the format from before the Atlas (legacy-fit.ts converts it). */
+export function isEditableStoredFit(value: unknown): value is StoredFit {
   if (!isOpenFit(value)) return false;
   const fit = value as unknown as Record<string, unknown> & { hull: Record<string, unknown> };
   const progression = fit.progression;
@@ -84,11 +110,7 @@ export function isEditableFit(value: unknown): value is OpenFit {
     isEditableItem(fit.hull) &&
     value.modules.every((module) => isEditableItem(module.item)) &&
     value.slotOverrides.every((override) => isObject(override) && isInt(override.cell) && isString(override.slotType)) &&
-    isObject(progression) &&
-    typeof progression.affinityType === "string" &&
-    Number.isInteger(progression.affinityXp) &&
-    isInts(progression.allocatedPoints) &&
-    isInts(progression.thresholdSelections) &&
+    (FORMATS[Number(fit.version)]?.(progression) ?? false) &&
     value.ammo.every((ammo) => isObject(ammo) && Number.isInteger(ammo.moduleIndex) && typeof ammo.ammoType === "string")
   );
 }

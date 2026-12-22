@@ -41,7 +41,7 @@ test("fact rows show label, value and unit with the engine's tone", () => {
   const html = render(h(FactRows, { facts: FIXTURES.catalog.items.find((item) => item.name === "AUTO VENTING").facts, note: "STANDARD ROLL" }));
   assert.match(html, /<div class="facts__note">STANDARD ROLL<\/div>/);
   assert.match(html, /<span class="facts__label">HEAT DISSIPATION<\/span><span class="facts__value-group"><span class="facts__value positive">\+1,200%<\/span><\/span>/);
-  assert.match(html, /<span class="facts__value ">3<\/span><span class="facts__unit">S<\/span>/);
+  assert.match(html, /<span class="facts__value ">3<\/span><span class="facts__unit">s<\/span>/);
   assert.match(html, /<span class="facts__value negative">-50%<\/span>/);
   assert.equal(render(h(FactRows, { facts: [] })), "");
 });

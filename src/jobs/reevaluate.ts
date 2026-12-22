@@ -14,7 +14,7 @@ import pg from "pg";
 import { createEngineClient, type EngineClient, type EngineError } from "../lib/engine/client.ts";
 import { dbFromPool, type Db } from "../lib/fits/pool-db.ts";
 import { fitsNeedingEvaluation, recordEvaluation } from "../lib/fits/queries.ts";
-import { reevaluate } from "../lib/fits/service.ts";
+import { reevaluate, type FitServiceDeps } from "../lib/fits/service.ts";
 
 export const BATCH_SIZE = 50;
 export const MAX_IN_FLIGHT = 4;
@@ -29,7 +29,7 @@ const DEFAULT_WAIT_MS = 5_000;
 
 export type JobOptions = {
   db: Db;
-  engine: Pick<EngineClient, "status" | "evaluate">;
+  engine: Pick<EngineClient, "status" | "evaluate" | "catalog">;
   batchSize?: number;
   maxInFlight?: number;
   maxRunMs?: number;
@@ -88,6 +88,19 @@ export async function runReevaluation(options: JobOptions): Promise<JobSummary> 
   const buildSha = status.value.build;
   summary.buildSha = buildSha;
 
+  // Loaded once, when the first fit from before the Atlas needs converting; a failed load is asked for again.
+  let loading: ReturnType<FitServiceDeps["catalog"]> | null = null;
+  const catalog: FitServiceDeps["catalog"] = () =>
+    (loading ??= engine.catalog().then((result) => {
+      if (!result.ok) {
+        loading = null;
+        return result;
+      }
+      if (result.value.status === "ok") return { ok: true, value: result.value.catalog };
+      loading = null;
+      return { ok: false, error: { kind: "unavailable", message: "the engine sent no catalog" } };
+    }));
+
   // Set when a worker meets a failure that should end the run; the others finish their current fit.
   let halted: JobOutcome | null = null;
 
@@ -140,7 +153,7 @@ export async function runReevaluation(options: JobOptions): Promise<JobSummary> 
   async function one(fitId: string): Promise<"stored" | "superseded" | { rejected: string } | "halt"> {
     for (;;) {
       if (halted !== null) return "halt";
-      const result = await reevaluate({ db, engine }, fitId);
+      const result = await reevaluate({ db, engine, catalog }, fitId);
       if (result.ok) return result.recorded ? "stored" : "superseded";
       if (result.reason === "not_found") return "superseded";
       if (result.reason !== "engine") return "halt";

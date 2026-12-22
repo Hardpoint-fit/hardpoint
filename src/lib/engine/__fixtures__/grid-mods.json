@@ -1,5 +1,5 @@
 {
- "buildSha": "6429a7a5c2656bfcd6e4841df2947c8824d38020",
+ "buildSha": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
  "refusal": null,
  "budget": {
   "expansions": 1,
@@ -252,170 +252,16 @@
   },
   {
    "def": "1307464005327200117",
-   "targets": [
-    {
-     "cell": 0,
-     "results": [
-      {
-       "cell": 0,
-       "slotType": "Battery"
-      }
-     ]
-    },
-    {
-     "cell": 124,
-     "results": [
-      {
-       "cell": 124,
-       "slotType": "Battery"
-      }
-     ]
-    },
-    {
-     "cell": 126,
-     "results": [
-      {
-       "cell": 126,
-       "slotType": "Battery"
-      }
-     ]
-    },
-    {
-     "cell": 129,
-     "results": [
-      {
-       "cell": 129,
-       "slotType": "Battery"
-      }
-     ]
-    },
-    {
-     "cell": 130,
-     "results": [
-      {
-       "cell": 130,
-       "slotType": "Battery"
-      }
-     ]
-    },
-    {
-     "cell": 140,
-     "results": [
-      {
-       "cell": 140,
-       "slotType": "Battery"
-      }
-     ]
-    },
-    {
-     "cell": 141,
-     "results": [
-      {
-       "cell": 141,
-       "slotType": "Battery"
-      }
-     ]
-    },
-    {
-     "cell": 156,
-     "results": [
-      {
-       "cell": 156,
-       "slotType": "Battery"
-      }
-     ]
-    },
-    {
-     "cell": 158,
-     "results": [
-      {
-       "cell": 158,
-       "slotType": "Battery"
-      }
-     ]
-    }
-   ]
+   "targets": []
   },
   {
    "def": "1390159403341153497",
    "targets": [
     {
-     "cell": 0,
+     "cell": 97,
      "results": [
       {
-       "cell": 0,
-       "slotType": "Subsystem"
-      }
-     ]
-    },
-    {
-     "cell": 124,
-     "results": [
-      {
-       "cell": 124,
-       "slotType": "Subsystem"
-      }
-     ]
-    },
-    {
-     "cell": 126,
-     "results": [
-      {
-       "cell": 126,
-       "slotType": "Subsystem"
-      }
-     ]
-    },
-    {
-     "cell": 129,
-     "results": [
-      {
-       "cell": 129,
-       "slotType": "Subsystem"
-      }
-     ]
-    },
-    {
-     "cell": 130,
-     "results": [
-      {
-       "cell": 130,
-       "slotType": "Subsystem"
-      }
-     ]
-    },
-    {
-     "cell": 140,
-     "results": [
-      {
-       "cell": 140,
-       "slotType": "Subsystem"
-      }
-     ]
-    },
-    {
-     "cell": 141,
-     "results": [
-      {
-       "cell": 141,
-       "slotType": "Subsystem"
-      }
-     ]
-    },
-    {
-     "cell": 156,
-     "results": [
-      {
-       "cell": 156,
-       "slotType": "Subsystem"
-      }
-     ]
-    },
-    {
-     "cell": 158,
-     "results": [
-      {
-       "cell": 158,
+       "cell": 97,
        "slotType": "Subsystem"
       }
      ]
@@ -426,82 +272,10 @@
    "def": "1429554554519939890",
    "targets": [
     {
-     "cell": 0,
+     "cell": 97,
      "results": [
       {
-       "cell": 0,
-       "slotType": "Propulsion"
-      }
-     ]
-    },
-    {
-     "cell": 124,
-     "results": [
-      {
-       "cell": 124,
-       "slotType": "Propulsion"
-      }
-     ]
-    },
-    {
-     "cell": 126,
-     "results": [
-      {
-       "cell": 126,
-       "slotType": "Propulsion"
-      }
-     ]
-    },
-    {
-     "cell": 129,
-     "results": [
-      {
-       "cell": 129,
-       "slotType": "Propulsion"
-      }
-     ]
-    },
-    {
-     "cell": 130,
-     "results": [
-      {
-       "cell": 130,
-       "slotType": "Propulsion"
-      }
-     ]
-    },
-    {
-     "cell": 140,
-     "results": [
-      {
-       "cell": 140,
-       "slotType": "Propulsion"
-      }
-     ]
-    },
-    {
-     "cell": 141,
-     "results": [
-      {
-       "cell": 141,
-       "slotType": "Propulsion"
-      }
-     ]
-    },
-    {
-     "cell": 156,
-     "results": [
-      {
-       "cell": 156,
-       "slotType": "Propulsion"
-      }
-     ]
-    },
-    {
-     "cell": 158,
-     "results": [
-      {
-       "cell": 158,
+       "cell": 97,
        "slotType": "Propulsion"
       }
      ]

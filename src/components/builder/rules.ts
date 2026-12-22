@@ -12,7 +12,6 @@ import type {
   CatalogHull,
   CatalogItem,
   CatalogModifierSlots,
-  CatalogPoolEntry,
   CatalogPortCandidate,
   CatalogPortRules,
   CatalogRegalia,
@@ -24,10 +23,10 @@ import type {
   OpenRoll,
 } from "#/lib/engine/types";
 import { isIntegerValued, statWords, type StatWords } from "#/lib/fits/stat-format";
+import { FP_ONE, clampToRange, invertValue, poolEntries, rangeOf, rolledValue, sameLine, type PoolOption, type Slot, type ValueRange } from "#/lib/engine/roll-ranges";
 import { specialLookups, type SpecialLookups } from "#/components/grid/specials";
 
-/** FP's 1.0 as a raw value (16 fractional bits). */
-export const FP_ONE = 65536;
+export { FP_ONE, clampToRange, invertValue, rolledValue, type PoolOption, type Slot, type ValueRange };
 
 export type BuilderCatalog = {
   catalog: Catalog;
@@ -235,37 +234,18 @@ export function patinaMax(cat: BuilderCatalog, roll: OpenRoll): number {
 
 // ---- Modifiers --------------------------------------------------------------------------------
 
-/** ModifierSlot: 0 prefix, 1 suffix. */
-export type Slot = 0 | 1;
-
 /**
  * At most two prefixes and two suffixes: ModifierRoller.GetPrefixCap / GetSuffixCap at Prototype, which
  * NORN keeps (RollRules.ModifierError checks the same cap).
  */
 export const SLOT_CAP = 2;
 
-export type PoolOption = { slot: Slot; entry: CatalogPoolEntry };
-
 /** The pool entries the roll can draw from: its own pool, and with a THOTH type every adapter type's pool. */
 export function poolOptions(cat: BuilderCatalog, subject: RollSubject, roll: OpenRoll): PoolOption[] {
-  const options: PoolOption[] = [];
-  const seen = new Set<string>();
-  const add = (slots: CatalogModifierSlots | undefined) => {
-    if (!slots) return;
-    ([0, 1] as const).forEach((slot) => {
-      for (const entry of slot === 0 ? slots.prefix : slots.suffix) {
-        if (entry.onlyOnModule !== null && entry.onlyOnModule !== subject.def) continue;
-        const key = `${slot}|${entry.pool}|${entry.stat}|${entry.operation}|${entry.group}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        options.push({ slot, entry });
-      }
-    });
-  };
-  add(subject.roll.modifierPool);
-  if (roll.moduleTypeOverride !== null) for (const type of subject.roll.typeOverrides) add(cat.pools.get(type));
-  return options;
+  return poolEntries(subject, roll.moduleTypeOverride, cat.pools, integerIn(cat));
 }
+
+const integerIn = (cat: BuilderCatalog) => (stat: string) => isIntegerValued(cat.words, stat);
 
 /** Template lines and scaled stat of the roll's artifact or regalia piece. */
 export function templateOf(
@@ -287,9 +267,6 @@ export function modifierCount(cat: BuilderCatalog, subject: RollSubject, roll: O
   const count = subject.roll.modifierCounts.find((entry) => entry.rarity === roll.rarity);
   return count ? { min: count.min, max: count.max } : { min: 0, max: 0 };
 }
-
-const sameLine = (option: PoolOption, modifier: Pick<OpenModifier, "stat" | "operation" | "slot">) =>
-  option.entry.stat === modifier.stat && option.entry.operation === modifier.operation && option.slot === modifier.slot;
 
 /** The pool entries a rolled line can have come from. */
 export function entriesFor(cat: BuilderCatalog, subject: RollSubject, roll: OpenRoll, modifier: Pick<OpenModifier, "stat" | "operation" | "slot">): PoolOption[] {
@@ -342,32 +319,10 @@ export function tierOptions(cat: BuilderCatalog, subject: RollSubject, roll: Ope
   return [...tiers].sort((a, b) => a - b);
 }
 
-export type ValueRange = {
-  /** Raw FP, inclusive, of the un-inverted value. */
-  min: number;
-  max: number;
-  /** Raw step: whole numbers for an integer-valued Add stat (ModifierRoller.UsesWholeNumbers). */
-  step: number;
-};
-
-function rangeOf(words: StatWords, stat: string, operation: string, min: string, max: string): ValueRange | null {
-  let low = Number(min);
-  let high = Number(max);
-  if (!Number.isFinite(low) || !Number.isFinite(high)) return null;
-  if (low > high) [low, high] = [high, low];
-  if (operation === "Add" && isIntegerValued(words, stat)) {
-    low = Math.ceil(low / FP_ONE) * FP_ONE;
-    high = Math.floor(high / FP_ONE) * FP_ONE;
-    if (low > high) return null;
-    return { min: low, max: high, step: FP_ONE };
-  }
-  return { min: low, max: high, step: 1 };
-}
-
 /** The range of a template's line (ModifierRoller.TryGetRollRange), which KISHAR rerolls within. */
 export function templateRange(cat: BuilderCatalog, roll: Pick<OpenRoll, "rarity" | "artifact" | "regalia">, index: number): ValueRange | null {
   const line = templateOf(cat, roll)?.lines[index];
-  return line ? rangeOf(cat.words, line.stat, line.operation, line.min, line.max) : null;
+  return line ? rangeOf(integerIn(cat), line.stat, line.operation, line.min, line.max) : null;
 }
 
 /** The value range of a line at a tier: the template's line, or the first candidate entry allowing the tier. */
@@ -378,7 +333,7 @@ export function valueRange(cat: BuilderCatalog, subject: RollSubject, roll: Open
   for (const option of entriesFor(cat, subject, roll, modifier)) {
     const data = option.entry.tiers.find((each) => each.tier === tier && each.allowed);
     if (data) {
-      const range = rangeOf(cat.words, modifier.stat, modifier.operation, data.min, data.max);
+      const range = rangeOf(integerIn(cat), modifier.stat, modifier.operation, data.min, data.max);
       if (range) return range;
     }
   }
@@ -388,22 +343,6 @@ export function valueRange(cat: BuilderCatalog, subject: RollSubject, roll: Open
 export function midpoint(range: ValueRange): number {
   const mid = (range.min + range.max) / 2;
   return clampToRange(range, mid);
-}
-
-export function clampToRange(range: ValueRange, value: number): number {
-  const clamped = Math.min(range.max, Math.max(range.min, value));
-  return range.step === 1 ? Math.round(clamped) : range.min + Math.round((clamped - range.min) / range.step) * range.step;
-}
-
-/** HereticalRules.Invert: a brand mirrors a Multiply around 1 and negates anything else. */
-export function invertValue(operation: string, raw: number): number {
-  return operation === "Multiply" ? 2 * FP_ONE - raw : -raw;
-}
-
-/** The value as rolled, before a brand inverted it: what the tier range bounds. */
-export function rolledValue(modifier: OpenModifier): number {
-  const raw = Number(modifier.value);
-  return modifier.isInverted ? invertValue(modifier.operation, raw) : raw;
 }
 
 /** STYX fractures one line, never an inverted one, and never a template's. */

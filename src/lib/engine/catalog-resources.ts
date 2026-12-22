@@ -2,9 +2,9 @@
 // place that knows which routes make up the catalog and how their bodies join into the shape the builder
 // and the fit pages read (types.ts `Catalog`), and the one place art URLs become absolute.
 import type {
-  AffinityBody,
   ArtKeys,
   ArtifactsBody,
+  AtlasBody,
   BreachTiersBody,
   Catalog,
   CiphersBody,
@@ -32,7 +32,7 @@ export const CATALOG_ROUTES = {
   ciphers: { path: "/v1/ciphers", key: "ciphers" },
   artifacts: { path: "/v1/artifacts", key: "artifacts" },
   regaliaSets: { path: "/v1/regalia-sets", key: "regaliaSets" },
-  affinity: { path: "/v1/affinity", key: "affinity" },
+  atlas: { path: "/v1/atlas", key: "atlas" },
   regalia: { path: "/v1/regalia", key: "regalia" },
   hereticalSpecials: { path: "/v1/heretical-specials", key: "hereticalSpecials" },
   harmonicSets: { path: "/v1/harmonic-sets", key: "harmonicSets" },
@@ -61,7 +61,7 @@ export const isOptionalPart = (part: CatalogPart): part is OptionalCatalogPart =
   (OPTIONAL_CATALOG_PARTS as readonly CatalogPart[]).includes(part);
 
 /** Parts whose content is one object rather than a list. */
-const OBJECT_PARTS: readonly CatalogPart[] = ["affinity", "fittingGrid"];
+const OBJECT_PARTS: readonly CatalogPart[] = ["atlas", "fittingGrid"];
 
 /** The body an optional part reads as when its route is missing: nothing (no entries, or null), of the catalog's build. */
 export function absentPartBody<P extends OptionalCatalogPart>(part: P, build: string): CatalogBodies[P] {
@@ -75,7 +75,7 @@ export type CatalogBodies = {
   ciphers: CiphersBody;
   artifacts: ArtifactsBody;
   regaliaSets: RegaliaSetsBody;
-  affinity: AffinityBody;
+  atlas: AtlasBody;
   regalia: RegaliaBody;
   hereticalSpecials: HereticalSpecialsBody;
   harmonicSets: HarmonicSetsBody;
@@ -133,7 +133,7 @@ export function assembleCatalog(bodies: CatalogBodies, artBase: string | null): 
     hereticalSpecials: bodies.hereticalSpecials.hereticalSpecials,
     harmonicSets: bodies.harmonicSets.harmonicSets,
     ciphers: withArt(bodies.ciphers.ciphers, artBase),
-    affinity: { ...bodies.affinity.affinity, layout: bodies.affinity.affinity.layout ?? null },
+    atlas: bodies.atlas.atlas,
     qualities: bodies.qualities.qualities,
     placement: bodies.placementRules.placementRules,
     gridConsumables: withArt(bodies.gridConsumables.gridConsumables, artBase),

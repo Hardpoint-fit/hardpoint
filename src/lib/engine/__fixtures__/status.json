@@ -1,11 +1,20 @@
 {
- "build": "6429a7a5c2656bfcd6e4841df2947c8824d38020",
- "liveSince": "2026-10-20T13:20:11Z",
+ "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
+ "liveSince": "2026-12-21T22:17:31Z",
  "counts": {
-  "hulls": 20,
-  "items": 104,
-  "ciphers": 17,
-  "artifacts": 48,
-  "regaliaSets": 12
+  "hulls": 23,
+  "items": 116,
+  "ciphers": 26,
+  "artifacts": 67,
+  "regaliaSets": 18,
+  "materials": 16,
+  "consumables": 25,
+  "drones": 3,
+  "recipes": 146,
+  "hubs": 7,
+  "lootTables": 50,
+  "lootSources": 472,
+  "drops": 320,
+  "breachMutators": 10
  }
 }

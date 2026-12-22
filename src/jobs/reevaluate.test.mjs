@@ -301,3 +301,24 @@ test("a draft or hidden fit is not evaluated, so nothing is said about it", asyn
   await run();
   assert.deepEqual(await brokenFor(hidden.id), []);
 });
+
+test("fits from before the Atlas are converted with one catalog, and wait when there is none", async () => {
+  engineAt(OLD);
+  for (let i = 0; i < 5; i++) {
+    const fit = await publishedFit(`Old ${i}`);
+    await db.query(`UPDATE fits SET fit = $2 WHERE id = $1`, [fit.id, JSON.stringify(FIXTURES.fitLegacy)]);
+  }
+  await db.query(`DELETE FROM fit_evaluations`);
+  stub.route("GET /v1/items", (req, res) => json(res, 503, { error: { code: "unavailable", message: "no" } }));
+  const waiting = await run();
+  stub.route("GET /v1/items", null);
+  assert.equal(waiting.outcome, "engine");
+  assert.deepEqual(await rows(OLD), [], "no fit is called invalid for want of a catalog");
+
+  stub.requests.length = 0;
+  const summary = await run();
+  assert.equal(summary.outcome, "done");
+  assert.equal(summary.evaluated, 5);
+  assert.equal(stub.requests.filter((r) => r.path === "/v1/items").length, 1);
+  assert.ok(stub.requests.filter((r) => r.path === "/v1/fits/evaluate").every((r) => r.body.fit.version === 2));
+});

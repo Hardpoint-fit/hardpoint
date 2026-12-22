@@ -157,11 +157,11 @@ export function CompareView({ data, signedIn }: { data: Ready; signedIn: boolean
               </div>
             )}
           </Panel>
-          {data.affinity.length > 0 && (
-            <Panel title="AFFINITY" aside="CHANGED VALUES ARE HIGHLIGHTED">
+          {data.atlas.length > 0 && (
+            <Panel title="ATLAS" aside="CHANGED VALUES ARE HIGHLIGHTED">
               <div className="specs">
-                <section className="specs__section" aria-label="Affinity">
-                  {data.affinity.map((row) => (
+                <section className="specs__section" aria-label="Atlas">
+                  {data.atlas.map((row) => (
                     <div key={row.id} className={`compare-row ${row.differs ? "compare-row--differs" : ""}`} data-differs={row.differs}>
                       <span className="compare-row__label">{row.label}</span>
                       <TextCell text={row.a} tag="A" />

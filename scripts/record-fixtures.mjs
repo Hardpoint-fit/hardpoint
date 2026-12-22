@@ -5,7 +5,7 @@
 //   node scripts/record-fixtures.mjs https://api.thecitadel.com
 //
 // Inputs kept by hand (not recorded): fit.json, fit-showcase.json, fit-removed-item.json,
-// item-facts-request.json (roll-request.json and roll-line-request.json are built here from fit.json and
+// item-facts-request.json, fit-legacy.json (a format version 1 fit, for the conversion) (roll-request.json and roll-line-request.json are built here from fit.json and
 // the roll it gets). Everything else in __fixtures__ except placement-oracle.json (see
 // record-placement-oracle.mjs, which needs the fixtures this writes) is written here. The API must serve
 // one build for the whole run.
@@ -20,7 +20,7 @@ const write = (name, value) => writeFileSync(new URL(name, dir), JSON.stringify(
 // What the tests use, by name (items, hulls) or by def. Items and hulls are named because defs of a
 // rebuilt game differ less than names do; the rest were picked by def.
 const ITEM_NAMES = [
-  "COOLANT RESERVOIR", "SURVEY SCANNER", "REPAIR PROJECTOR", "AUTO VENTING", "ARMOR HARDENER", "LIGHTFRAME THRUSTERS", "INCENDIARY SALVO",
+  "COOLANT RESERVOIR", "SURVEY SCANNER", "REPAIR BEAM", "AUTO VENTING", "ARMOR HARDENER", "LIGHTFRAME THRUSTERS", "INCENDIARY SALVO",
   "SLIP COATING", "TRACER ROUNDS", "BARRIER RACK", "PROPULSION CONDUIT", "INERTIA COUPLER", "HEATSINK MAGAZINE",
 ];
 const HULL_NAMES = ["SCARAB", "SERAPH"];
@@ -69,7 +69,7 @@ const routes = {
   ciphers: ["/v1/ciphers", "ciphers"],
   artifacts: ["/v1/artifacts", "artifacts"],
   "regalia-sets": ["/v1/regalia-sets", "regaliaSets"],
-  affinity: ["/v1/affinity", "affinity"],
+  atlas: ["/v1/atlas", "atlas"],
   regalia: ["/v1/regalia", "regalia"],
   "heretical-specials": ["/v1/heretical-specials", "hereticalSpecials"],
   "harmonic-sets": ["/v1/harmonic-sets", "harmonicSets"],
@@ -106,7 +106,7 @@ const cut = {
   ciphers: { build: status.build, ciphers: withoutPath(byDef(live.ciphers.ciphers, DEFS.ciphers, "cipher")) },
   artifacts: { build: status.build, artifacts: withoutPath(byDef(live.artifacts.artifacts, DEFS.artifacts, "artifact")) },
   "regalia-sets": { build: status.build, regaliaSets: byDef(live["regalia-sets"].regaliaSets, DEFS.regaliaSets, "regalia set") },
-  affinity: live.affinity,
+  atlas: live.atlas,
   regalia: { build: status.build, regalia: byDef(live.regalia.regalia, DEFS.regalia, "regalia") },
   "heretical-specials": { build: status.build, hereticalSpecials: byDef(live["heretical-specials"].hereticalSpecials, DEFS.hereticalSpecials, "heretical special") },
   "harmonic-sets": { build: status.build, harmonicSets: byDef(live["harmonic-sets"].harmonicSets, DEFS.harmonicSets, "harmonic set") },
@@ -157,5 +157,37 @@ for (let rotation = 0; rotation < 4; rotation++) {
   cases.push({ moduleIndex: 5, rotation, valid, issues });
 }
 write("rotation-oracle.json", { note: `API verdicts (build ${status.build.slice(0, 8)}) for fit-showcase.json with module 5 turned to each rotation.`, cases });
+
+// The Atlas rules: the game's example builds, and ways to break one. atlas.test.mjs must agree with each verdict.
+const { atlas } = live.atlas;
+const nodeOf = new Map(atlas.nodes.map((node) => [node.id, node]));
+const xpFor = (points) => atlas.levelXp[Math.ceil(points / atlas.pointsPerLevel) - 1];
+const holding = (nodes, more = {}) => ({ xp: xpFor(nodes.length), atlasRevision: atlas.revision, nodes, sigilPoints: 0, sigilRegion: null, ...more });
+const [first] = atlas.examples;
+const rivals = atlas.examples.flatMap(({ nodes }) => {
+  const held = nodes.find((node) => nodeOf.get(node.id).rivals.some((rival) => nodeOf.get(rival).neighbours.some((next) => nodes.some((each) => each.id === next))));
+  const rival = held && nodeOf.get(held.id).rivals.find((id) => nodeOf.get(id).neighbours.some((next) => nodes.some((each) => each.id === next)));
+  return rival === undefined ? [] : [[...nodes, { id: rival, choice: nodeOf.get(rival).choices[0] ?? 0 }]];
+});
+const chosen = first.nodes.findIndex((node) => node.choice !== 0);
+const progressions = {
+  ...Object.fromEntries(atlas.examples.map((example) => [`example ${example.id}`, holding(example.nodes)])),
+  "a level short": holding(first.nodes, { xp: xpFor(first.nodes.length) - 1 }),
+  "an older revision": holding(first.nodes, { atlasRevision: atlas.revision + 1 }),
+  "a gap in the path": holding(first.nodes.slice(1)),
+  "the start node held": holding([{ id: atlas.startNode, choice: 0 }]),
+  "a disabled node": holding([...first.nodes, { id: atlas.nodes.find((node) => !node.enabled).id, choice: 0 }]),
+  "an unknown node": holding([...first.nodes, { id: 999999, choice: 0 }]),
+  "a node twice": holding([...first.nodes, first.nodes[0]]),
+  "a choice the node lacks": holding(first.nodes.map((node, index) => (index === chosen ? { ...node, choice: 1 } : node))),
+  "no choice made": holding(first.nodes.map((node, index) => (index === chosen ? { ...node, choice: 0 } : node))),
+  ...(rivals.length > 0 ? { "two rivals": holding(rivals[0]) } : {}),
+};
+const verdicts = [];
+for (const [name, progression] of Object.entries(progressions)) {
+  const { valid, issues } = await evaluate({ ...fit, progression });
+  verdicts.push({ name, progression, valid, issues: issues.map((issue) => issue.message) });
+}
+write("atlas-oracle.json", { note: `API verdicts (build ${status.build.slice(0, 8)}) for fit.json with each Atlas progression.`, cases: verdicts });
 
 console.log(`recorded build ${status.build.slice(0, 10)} from ${api}`);

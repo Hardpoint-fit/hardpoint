@@ -46,7 +46,7 @@ function StatRow({ label, stat, operation, total, sources, words, names }: RowPr
                 </div>
                 {/* A module's own lines, stacked as the source above: each at its raw value. */}
                 {source.parts?.map((part, k) => {
-                  const line = describeSource(words, { stat, operation }, { ...part, affinityType: "None", ratio: 1, effective: part.raw, isStackingExempt: true }, names);
+                  const line = describeSource(words, { stat, operation }, { ...part, ratio: 1, effective: part.raw, isStackingExempt: true }, names);
                   return (
                     <div key={k} className="plate__row plate__row--part">
                       <span>

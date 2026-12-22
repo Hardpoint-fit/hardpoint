@@ -228,9 +228,9 @@ export function Arena({ ship }: { ship: SimShip }) {
               MISSILE HITS <b>{hud.missiles}</b>
             </div>
           )}
-          {(hud.mines > 0 || ship.modules.some((module) => module.mines)) && (
+          {(hud.mines > 0 || ship.modules.some((module) => module.guided?.laid)) && (
             <div className="plate__row">
-              MINE HITS <b>{hud.mines}</b>
+              BOMB HITS <b>{hud.mines}</b>
             </div>
           )}
         </Panel>

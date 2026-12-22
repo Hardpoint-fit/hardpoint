@@ -1,37 +1,268 @@
 {
- "build": "6429a7a5c2656bfcd6e4841df2947c8824d38020",
+ "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
  "breachTiers": [
   {
    "index": 0,
-   "name": "Stratum 0"
+   "name": "Stratum 0",
+   "rarity": {
+    "normal": 1500,
+    "augmented": 20,
+    "prototype": 30,
+    "artifact": 0,
+    "regalia": 0
+   },
+   "quality": {
+    "flawed": 30,
+    "standard": 60,
+    "superior": 10,
+    "masterwork": 0
+   },
+   "tierWeights": [
+    36,
+    30,
+    18,
+    10
+   ],
+   "portCountWeights": [
+    90,
+    10
+   ],
+   "npcPointValueMultiplier": "58982",
+   "surfaceSpawnBudgetPercent": "9830",
+   "surfaceClusterCountMin": 3,
+   "surfaceClusterCountMax": 6
   },
   {
    "index": 1,
-   "name": "Stratum 1"
+   "name": "Stratum 1",
+   "rarity": {
+    "normal": 2018,
+    "augmented": 569,
+    "prototype": 31,
+    "artifact": 8,
+    "regalia": 11
+   },
+   "quality": {
+    "flawed": 38,
+    "standard": 60,
+    "superior": 2,
+    "masterwork": 0
+   },
+   "tierWeights": [
+    45,
+    25,
+    6,
+    2
+   ],
+   "portCountWeights": [
+    80,
+    15,
+    5
+   ],
+   "npcPointValueMultiplier": "65536",
+   "surfaceSpawnBudgetPercent": "9830",
+   "surfaceClusterCountMin": 12,
+   "surfaceClusterCountMax": 24
   },
   {
    "index": 2,
-   "name": "Stratum 2"
+   "name": "Stratum 2",
+   "rarity": {
+    "normal": 1692,
+    "augmented": 638,
+    "prototype": 36,
+    "artifact": 10,
+    "regalia": 13
+   },
+   "quality": {
+    "flawed": 30,
+    "standard": 65,
+    "superior": 10,
+    "masterwork": 0
+   },
+   "tierWeights": [
+    55,
+    30,
+    10,
+    5
+   ],
+   "portCountWeights": [
+    70,
+    20,
+    10
+   ],
+   "npcPointValueMultiplier": "72090",
+   "surfaceSpawnBudgetPercent": "9830",
+   "surfaceClusterCountMin": 3,
+   "surfaceClusterCountMax": 6
   },
   {
    "index": 3,
-   "name": "Stratum 3"
+   "name": "Stratum 3",
+   "rarity": {
+    "normal": 1647,
+    "augmented": 601,
+    "prototype": 60,
+    "artifact": 11,
+    "regalia": 14
+   },
+   "quality": {
+    "flawed": 30,
+    "standard": 60,
+    "superior": 15,
+    "masterwork": 0
+   },
+   "tierWeights": [
+    25,
+    35,
+    30,
+    10
+   ],
+   "portCountWeights": [
+    60,
+    25,
+    10,
+    5
+   ],
+   "npcPointValueMultiplier": "78643",
+   "surfaceSpawnBudgetPercent": "9830",
+   "surfaceClusterCountMin": 3,
+   "surfaceClusterCountMax": 6
   },
   {
    "index": 4,
-   "name": "Stratum 4"
+   "name": "Stratum 4",
+   "rarity": {
+    "normal": 1490,
+    "augmented": 612,
+    "prototype": 115,
+    "artifact": 15,
+    "regalia": 20
+   },
+   "quality": {
+    "flawed": 15,
+    "standard": 55,
+    "superior": 20,
+    "masterwork": 0
+   },
+   "tierWeights": [
+    10,
+    30,
+    35,
+    25
+   ],
+   "portCountWeights": [
+    50,
+    20,
+    20,
+    10
+   ],
+   "npcPointValueMultiplier": "85197",
+   "surfaceSpawnBudgetPercent": "9830",
+   "surfaceClusterCountMin": 3,
+   "surfaceClusterCountMax": 6
   },
   {
    "index": 5,
-   "name": "Abyssal"
+   "name": "Abyssal",
+   "rarity": {
+    "normal": 1319,
+    "augmented": 605,
+    "prototype": 140,
+    "artifact": 17,
+    "regalia": 23
+   },
+   "quality": {
+    "flawed": 10,
+    "standard": 45,
+    "superior": 30,
+    "masterwork": 0
+   },
+   "tierWeights": [
+    5,
+    20,
+    35,
+    40
+   ],
+   "portCountWeights": [
+    40,
+    25,
+    18,
+    12,
+    5
+   ],
+   "npcPointValueMultiplier": "91750",
+   "surfaceSpawnBudgetPercent": "9830",
+   "surfaceClusterCountMin": 3,
+   "surfaceClusterCountMax": 6
   },
   {
    "index": 6,
-   "name": "The Nest"
+   "name": "The Nest",
+   "rarity": {
+    "normal": 1236,
+    "augmented": 625,
+    "prototype": 169,
+    "artifact": 18,
+    "regalia": 26
+   },
+   "quality": {
+    "flawed": 5,
+    "standard": 40,
+    "superior": 35,
+    "masterwork": 0
+   },
+   "tierWeights": [
+    2,
+    8,
+    40,
+    50
+   ],
+   "portCountWeights": [
+    25,
+    20,
+    20,
+    20,
+    15
+   ],
+   "npcPointValueMultiplier": "98304",
+   "surfaceSpawnBudgetPercent": "9830",
+   "surfaceClusterCountMin": 3,
+   "surfaceClusterCountMax": 6
   },
   {
    "index": 7,
-   "name": "Deep Strata"
+   "name": "Deep Strata",
+   "rarity": {
+    "normal": 1016,
+    "augmented": 610,
+    "prototype": 220,
+    "artifact": 20,
+    "regalia": 30
+   },
+   "quality": {
+    "flawed": 1,
+    "standard": 40,
+    "superior": 39,
+    "masterwork": 0
+   },
+   "tierWeights": [
+    2,
+    7,
+    36,
+    55
+   ],
+   "portCountWeights": [
+    25,
+    20,
+    20,
+    20,
+    15
+   ],
+   "npcPointValueMultiplier": "98304",
+   "surfaceSpawnBudgetPercent": "9830",
+   "surfaceClusterCountMin": 3,
+   "surfaceClusterCountMax": 6
   }
  ]
 }

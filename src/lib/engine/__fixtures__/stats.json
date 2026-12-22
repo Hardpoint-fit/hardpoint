@@ -1,5 +1,5 @@
 {
- "build": "6429a7a5c2656bfcd6e4841df2947c8824d38020",
+ "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
  "stats": [
   {
    "id": "Mass",
@@ -37,8 +37,8 @@
    "invertedSign": false
   },
   {
-   "id": "SignatureRadius",
-   "label": "SIGNATURE RADIUS",
+   "id": "Profile",
+   "label": "PROFILE",
    "lowerIsBetter": true,
    "integer": false,
    "invertedSign": false
@@ -107,13 +107,6 @@
    "invertedSign": false
   },
   {
-   "id": "ArmorResistAcid",
-   "label": "ARMOR ACID RESIST",
-   "lowerIsBetter": false,
-   "integer": false,
-   "invertedSign": false
-  },
-  {
    "id": "ArmorResistExplosive",
    "label": "ARMOR EXPLOSIVE RESIST",
    "lowerIsBetter": false,
@@ -163,11 +156,11 @@
    "invertedSign": false
   },
   {
-   "id": "DroneEndurance",
-   "label": "DRONE ENDURANCE",
+   "id": "DroneHeat",
+   "label": "DRONE HEAT",
    "lowerIsBetter": false,
    "integer": false,
-   "invertedSign": false
+   "invertedSign": true
   },
   {
    "id": "MissileDamage",
@@ -250,7 +243,7 @@
    "id": "PortCount",
    "label": "PORTS",
    "lowerIsBetter": false,
-   "integer": false,
+   "integer": true,
    "invertedSign": false
   },
   {
@@ -303,8 +296,8 @@
    "invertedSign": false
   },
   {
-   "id": "ECMMaxRange",
-   "label": "ECM MAX RANGE",
+   "id": "TacticalMaxRange",
+   "label": "TACTICAL MAX RANGE",
    "lowerIsBetter": false,
    "integer": false,
    "invertedSign": false
@@ -366,8 +359,8 @@
    "invertedSign": false
   },
   {
-   "id": "ECMDuration",
-   "label": "ECM DURATION",
+   "id": "TacticalDuration",
+   "label": "TACTICAL DURATION",
    "lowerIsBetter": false,
    "integer": false,
    "invertedSign": false
@@ -392,6 +385,654 @@
    "lowerIsBetter": false,
    "integer": false,
    "invertedSign": false
+  },
+  {
+   "id": "ReflectDamage",
+   "label": "REFLECT DAMAGE",
+   "lowerIsBetter": false,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "BombTriggerRadius",
+   "label": "BOMB TRIGGER RADIUS",
+   "lowerIsBetter": false,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "BombArmingTime",
+   "label": "BOMB ARMING TIME",
+   "lowerIsBetter": true,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "TurretCritDamage",
+   "label": "TURRET CRIT DAMAGE",
+   "lowerIsBetter": false,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "ScramDuration",
+   "label": "SCRAM DURATION",
+   "lowerIsBetter": true,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "DroneFuelCapacity",
+   "label": "DRONE FUEL CAPACITY",
+   "lowerIsBetter": false,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "DroneMaxHP",
+   "label": "DRONE HP",
+   "lowerIsBetter": false,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "TurretProjectileSpeed",
+   "label": "TURRET PROJECTILE SPEED",
+   "lowerIsBetter": false,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "TacticalCooldownRate",
+   "label": "TACTICAL COOLDOWN RATE",
+   "lowerIsBetter": false,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "MissileBlastRadius",
+   "label": "MISSILE BLAST RADIUS",
+   "lowerIsBetter": false,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "ControlRodCapacity",
+   "label": "CONTROL ROD CAPACITY",
+   "lowerIsBetter": false,
+   "integer": true,
+   "invertedSign": false
+  },
+  {
+   "id": "DamageReduction",
+   "label": "DAMAGE REDUCTION",
+   "lowerIsBetter": false,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "SafetyCargoCapacity",
+   "label": "SAFETY CARGO CELLS",
+   "lowerIsBetter": false,
+   "integer": true,
+   "invertedSign": false
+  },
+  {
+   "id": "DroneCargoCapacity",
+   "label": "DRONE CARGO CELLS",
+   "lowerIsBetter": false,
+   "integer": true,
+   "invertedSign": false
+  },
+  {
+   "id": "DroneSafetyCargoCapacity",
+   "label": "DRONE SAFETY CARGO CELLS",
+   "lowerIsBetter": false,
+   "integer": true,
+   "invertedSign": false
+  },
+  {
+   "id": "DroneHoldCapacity",
+   "label": "DRONE HOLD CAPACITY",
+   "lowerIsBetter": false,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "ReverseSpeed",
+   "label": "REVERSE SPEED",
+   "lowerIsBetter": false,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "BrakingAcceleration",
+   "label": "BRAKING ACCELERATION",
+   "lowerIsBetter": false,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "HeatGeneration",
+   "label": "HEAT GENERATED",
+   "lowerIsBetter": true,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "HarpoonRange",
+   "label": "HARPOON RANGE",
+   "lowerIsBetter": false,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "TacticalStrength",
+   "label": "TACTICAL STRENGTH",
+   "lowerIsBetter": false,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "TacticalResistance",
+   "label": "TACTICAL RESISTANCE",
+   "lowerIsBetter": false,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "HealingReceived",
+   "label": "HEALING RECEIVED",
+   "lowerIsBetter": false,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "MaxProjectorGrenades",
+   "label": "PROJECTOR MAGAZINE",
+   "lowerIsBetter": false,
+   "integer": true,
+   "invertedSign": false
   }
- ]
+ ],
+ "statPrices": {
+  "referenceHull": "39321600",
+  "referenceArmor": "144179200",
+  "prices": [
+   {
+    "stat": "Mass",
+    "unit": "Percent",
+    "perPoint": "1232077",
+    "perPercent": "0"
+   },
+   {
+    "stat": "Thrust",
+    "unit": "Percent",
+    "perPoint": "589824",
+    "perPercent": "0"
+   },
+   {
+    "stat": "Torque",
+    "unit": "Percent",
+    "perPoint": "642253",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MaxSpeed",
+    "unit": "Percent",
+    "perPoint": "2149581",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MinTurningSpeedFactor",
+    "unit": "Percent",
+    "perPoint": "0",
+    "perPercent": "0"
+   },
+   {
+    "stat": "Profile",
+    "unit": "Percent",
+    "perPoint": "707789",
+    "perPercent": "0"
+   },
+   {
+    "stat": "SensorRange",
+    "unit": "Percent",
+    "perPoint": "557056",
+    "perPercent": "0"
+   },
+   {
+    "stat": "TurretRotationRate",
+    "unit": "Percent",
+    "perPoint": "773325",
+    "perPercent": "0"
+   },
+   {
+    "stat": "TurretDamage",
+    "unit": "Percent",
+    "perPoint": "1835008",
+    "perPercent": "0"
+   },
+   {
+    "stat": "TurretCycleDuration",
+    "unit": "Percent",
+    "perPoint": "1133773",
+    "perPercent": "0"
+   },
+   {
+    "stat": "TurretRange",
+    "unit": "Percent",
+    "perPoint": "1468006",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MaxHull",
+    "unit": "Percent",
+    "perPoint": "439091",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MaxArmor",
+    "unit": "Percent",
+    "perPoint": "1395917",
+    "perPercent": "0"
+   },
+   {
+    "stat": "HeatDissipationRate",
+    "unit": "Percent",
+    "perPoint": "1212416",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MaxHeat",
+    "unit": "Percent",
+    "perPoint": "1015808",
+    "perPercent": "0"
+   },
+   {
+    "stat": "ArmorResistExplosive",
+    "unit": "Resist",
+    "perPoint": "806093",
+    "perPercent": "0"
+   },
+   {
+    "stat": "ArmorResistKinetic",
+    "unit": "Resist",
+    "perPoint": "1186202",
+    "perPercent": "0"
+   },
+   {
+    "stat": "DroneBandwidth",
+    "unit": "Each",
+    "perPoint": "9830400",
+    "perPercent": "956826"
+   },
+   {
+    "stat": "MiningSpeed",
+    "unit": "Percent",
+    "perPoint": "1723597",
+    "perPercent": "0"
+   },
+   {
+    "stat": "DroneSpeed",
+    "unit": "Percent",
+    "perPoint": "878182",
+    "perPercent": "0"
+   },
+   {
+    "stat": "DroneOutput",
+    "unit": "Percent",
+    "perPoint": "1454899",
+    "perPercent": "0"
+   },
+   {
+    "stat": "DroneResist",
+    "unit": "Resist",
+    "perPoint": "419430",
+    "perPercent": "0"
+   },
+   {
+    "stat": "DroneHeat",
+    "unit": "Percent",
+    "perPoint": "445645",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MissileDamage",
+    "unit": "Percent",
+    "perPoint": "1415578",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MissileSpeed",
+    "unit": "Percent",
+    "perPoint": "576717",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MissileHomingStrength",
+    "unit": "Percent",
+    "perPoint": "465306",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MineTriggerRadius",
+    "unit": "Percent",
+    "perPoint": "0",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MineDamage",
+    "unit": "Percent",
+    "perPoint": "386662",
+    "perPercent": "0"
+   },
+   {
+    "stat": "BarrierMaxHP",
+    "unit": "Percent",
+    "perPoint": "819200",
+    "perPercent": "0"
+   },
+   {
+    "stat": "BuildRating",
+    "unit": "Each",
+    "perPoint": "0",
+    "perPercent": "0"
+   },
+   {
+    "stat": "SalvageLuck",
+    "unit": "Percent",
+    "perPoint": "1055130",
+    "perPercent": "0"
+   },
+   {
+    "stat": "TurretCritChance",
+    "unit": "Percent",
+    "perPoint": "380109",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MiningYield",
+    "unit": "Percent",
+    "perPoint": "1533542",
+    "perPercent": "0"
+   },
+   {
+    "stat": "CargoCapacity",
+    "unit": "Each",
+    "perPoint": "1310720",
+    "perPercent": "0"
+   },
+   {
+    "stat": "PortCount",
+    "unit": "Each",
+    "perPoint": "2752512",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MissileRange",
+    "unit": "Percent",
+    "perPoint": "583270",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MaxMissiles",
+    "unit": "Each",
+    "perPoint": "9909043",
+    "perPercent": "543949"
+   },
+   {
+    "stat": "MineRechargeTime",
+    "unit": "Percent",
+    "perPoint": "0",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MaxAmmoCount",
+    "unit": "Each",
+    "perPoint": "8899789",
+    "perPercent": "792986"
+   },
+   {
+    "stat": "MaxRepairCharges",
+    "unit": "Each",
+    "perPoint": "1966080",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MaxRepairAmount",
+    "unit": "Percent",
+    "perPoint": "1035469",
+    "perPercent": "0"
+   },
+   {
+    "stat": "BarrierRegenRate",
+    "unit": "Percent",
+    "perPoint": "786432",
+    "perPercent": "0"
+   },
+   {
+    "stat": "TacticalMaxRange",
+    "unit": "Percent",
+    "perPoint": "570163",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MaxMines",
+    "unit": "Each",
+    "perPoint": "1926758",
+    "perPercent": "0"
+   },
+   {
+    "stat": "WinchSpeed",
+    "unit": "Percent",
+    "perPoint": "629146",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MissileRechargeTime",
+    "unit": "Percent",
+    "perPoint": "904397",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MineArmingTime",
+    "unit": "Percent",
+    "perPoint": "0",
+    "perPercent": "0"
+   },
+   {
+    "stat": "ConduitThroughput",
+    "unit": "Percent",
+    "perPoint": "1114112",
+    "perPercent": "0"
+   },
+   {
+    "stat": "TekResonance",
+    "unit": "Percent",
+    "perPoint": "1101005",
+    "perPercent": "0"
+   },
+   {
+    "stat": "ShieldResistExplosive",
+    "unit": "Resist",
+    "perPoint": "452198",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MerchantSystem",
+    "unit": "Each",
+    "perPoint": "3932160",
+    "perPercent": "0"
+   },
+   {
+    "stat": "TacticalDuration",
+    "unit": "Percent",
+    "perPoint": "753664",
+    "perPercent": "0"
+   },
+   {
+    "stat": "TurretReloadTime",
+    "unit": "Percent",
+    "perPoint": "681574",
+    "perPercent": "0"
+   },
+   {
+    "stat": "TurretAbilityCooldown",
+    "unit": "Percent",
+    "perPoint": "367002",
+    "perPercent": "0"
+   },
+   {
+    "stat": "DroneCargoRepairRate",
+    "unit": "Percent",
+    "perPoint": "393216",
+    "perPercent": "0"
+   },
+   {
+    "stat": "ReflectDamage",
+    "unit": "Percent",
+    "perPoint": "353894",
+    "perPercent": "0"
+   },
+   {
+    "stat": "BombTriggerRadius",
+    "unit": "Percent",
+    "perPoint": "786432",
+    "perPercent": "0"
+   },
+   {
+    "stat": "BombArmingTime",
+    "unit": "Percent",
+    "perPoint": "1022362",
+    "perPercent": "0"
+   },
+   {
+    "stat": "TurretCritDamage",
+    "unit": "Percent",
+    "perPoint": "596378",
+    "perPercent": "0"
+   },
+   {
+    "stat": "ScramDuration",
+    "unit": "Percent",
+    "perPoint": "655360",
+    "perPercent": "0"
+   },
+   {
+    "stat": "DroneFuelCapacity",
+    "unit": "Percent",
+    "perPoint": "393216",
+    "perPercent": "0"
+   },
+   {
+    "stat": "DroneMaxHP",
+    "unit": "Percent",
+    "perPoint": "196608",
+    "perPercent": "0"
+   },
+   {
+    "stat": "TurretProjectileSpeed",
+    "unit": "Percent",
+    "perPoint": "412877",
+    "perPercent": "0"
+   },
+   {
+    "stat": "TacticalCooldownRate",
+    "unit": "Percent",
+    "perPoint": "622592",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MissileBlastRadius",
+    "unit": "Percent",
+    "perPoint": "655360",
+    "perPercent": "0"
+   },
+   {
+    "stat": "ControlRodCapacity",
+    "unit": "Each",
+    "perPoint": "9830400",
+    "perPercent": "0"
+   },
+   {
+    "stat": "DamageReduction",
+    "unit": "Resist",
+    "perPoint": "2162688",
+    "perPercent": "0"
+   },
+   {
+    "stat": "SafetyCargoCapacity",
+    "unit": "Each",
+    "perPoint": "3276800",
+    "perPercent": "0"
+   },
+   {
+    "stat": "DroneCargoCapacity",
+    "unit": "Each",
+    "perPoint": "458752",
+    "perPercent": "0"
+   },
+   {
+    "stat": "DroneSafetyCargoCapacity",
+    "unit": "Each",
+    "perPoint": "1310720",
+    "perPercent": "0"
+   },
+   {
+    "stat": "DroneHoldCapacity",
+    "unit": "Each",
+    "perPoint": "1310720",
+    "perPercent": "0"
+   },
+   {
+    "stat": "ReverseSpeed",
+    "unit": "Percent",
+    "perPoint": "131072",
+    "perPercent": "0"
+   },
+   {
+    "stat": "BrakingAcceleration",
+    "unit": "Percent",
+    "perPoint": "131072",
+    "perPercent": "0"
+   },
+   {
+    "stat": "HeatGeneration",
+    "unit": "Percent",
+    "perPoint": "786432",
+    "perPercent": "0"
+   },
+   {
+    "stat": "HarpoonRange",
+    "unit": "Percent",
+    "perPoint": "327680",
+    "perPercent": "0"
+   },
+   {
+    "stat": "TacticalStrength",
+    "unit": "Percent",
+    "perPoint": "655360",
+    "perPercent": "0"
+   },
+   {
+    "stat": "TacticalResistance",
+    "unit": "Resist",
+    "perPoint": "589824",
+    "perPercent": "0"
+   },
+   {
+    "stat": "HealingReceived",
+    "unit": "Percent",
+    "perPoint": "1297613",
+    "perPercent": "0"
+   },
+   {
+    "stat": "MaxProjectorGrenades",
+    "unit": "Each",
+    "perPoint": "8192000",
+    "perPercent": "0"
+   }
+  ]
+ }
 }

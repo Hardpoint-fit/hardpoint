@@ -1,5 +1,5 @@
 {
- "build": "6429a7a5c2656bfcd6e4841df2947c8824d38020",
+ "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
  "artifacts": [
   {
    "def": "275107089619583858",
@@ -11,11 +11,11 @@
      "operation": "Multiply",
      "tier": 4,
      "min": "76021",
-     "max": "83886",
+     "max": "86507",
      "scope": "ShipWide",
      "row": {
       "label": "MAX HEAT CAPACITY",
-      "value": "16-28",
+      "value": "16-32",
       "unit": "%",
       "tone": "Positive",
       "id": "MaxHeatCapacity",
@@ -31,11 +31,11 @@
      },
      "maxRow": {
       "label": "MAX HEAT CAPACITY",
-      "value": "+28%",
+      "value": "+32%",
       "unit": null,
       "tone": "Positive",
       "id": "MaxHeatCapacity",
-      "number": 27.999878
+      "number": 31.999207
      }
     },
     {
@@ -71,76 +71,77 @@
      }
     },
     {
-     "stat": "Mass",
+     "stat": "ScramDuration",
      "operation": "Multiply",
      "tier": 4,
-     "min": "93716",
-     "max": "115343",
+     "min": "53740",
+     "max": "57672",
      "scope": "ShipWide",
      "row": {
-      "label": "MASS",
-      "value": "43-76",
+      "label": "SCRAM DURATION",
+      "value": "12-18",
       "unit": "%",
-      "tone": "Negative",
-      "id": "Mass",
+      "tone": "Positive",
+      "id": "ScramDuration",
       "number": null
      },
      "minRow": {
-      "label": "MASS",
-      "value": "+43%",
+      "label": "SCRAM DURATION",
+      "value": "-18%",
       "unit": null,
-      "tone": "Negative",
-      "id": "Mass",
-      "number": 42.999268
+      "tone": "Positive",
+      "id": "ScramDuration",
+      "number": -17.999268
      },
      "maxRow": {
-      "label": "MASS",
-      "value": "+76%",
+      "label": "SCRAM DURATION",
+      "value": "-12%",
       "unit": null,
-      "tone": "Negative",
-      "id": "Mass",
-      "number": 75.99945
+      "tone": "Positive",
+      "id": "ScramDuration",
+      "number": -11.999512
      }
     },
     {
-     "stat": "SignatureRadius",
+     "stat": "Mass",
      "operation": "Multiply",
      "tier": 4,
-     "min": "340787",
-     "max": "504627",
+     "min": "89784",
+     "max": "108134",
      "scope": "ShipWide",
      "row": {
-      "label": "SIGNATURE RADIUS",
-      "value": "420-670",
+      "label": "MASS",
+      "value": "37-65",
       "unit": "%",
       "tone": "Negative",
-      "id": "SignatureRadius",
+      "id": "Mass",
       "number": null
      },
      "minRow": {
-      "label": "SIGNATURE RADIUS",
-      "value": "+420%",
+      "label": "MASS",
+      "value": "+37%",
       "unit": null,
       "tone": "Negative",
-      "id": "SignatureRadius",
-      "number": 419.9997
+      "id": "Mass",
+      "number": 36.99951
      },
      "maxRow": {
-      "label": "SIGNATURE RADIUS",
-      "value": "+670%",
+      "label": "MASS",
+      "value": "+65%",
       "unit": null,
       "tone": "Negative",
-      "id": "SignatureRadius",
-      "number": 669.9997
+      "id": "Mass",
+      "number": 64.99939
      }
     }
    ],
    "scaledStat": null,
-   "pointRating": 3850,
+   "pointRating": 600,
    "patinaMax": 0,
    "targeting": "CasterAnchored",
    "ability": null,
-   "art": null
+   "art": null,
+   "minBreachTier": 4
   },
   {
    "def": "278460097613111756",
@@ -153,7 +154,7 @@
      "tier": 4,
      "min": "72089",
      "max": "76677",
-     "scope": "Local",
+     "scope": "ShipWide",
      "row": {
       "label": "MISSILE DAMAGE",
       "value": "10-17",
@@ -217,7 +218,7 @@
      "tier": 4,
      "min": "47186",
      "max": "55051",
-     "scope": "Local",
+     "scope": "ShipWide",
      "row": {
       "label": "MISSILE RANGE",
       "value": "16-28",
@@ -245,11 +246,14 @@
     }
    ],
    "scaledStat": null,
-   "pointRating": 300,
+   "pointRating": 150,
    "patinaMax": 0,
    "targeting": "WorldAim",
    "ability": null,
-   "art": null
+   "art": {
+    "base": "/v1/art/b738c22fbd26c4458b65c864e688829d.0faa21b8f3f4b474.webp"
+   },
+   "minBreachTier": 3
   },
   {
    "def": "358841703442488635",
@@ -292,12 +296,12 @@
      "stat": "TurretRange",
      "operation": "Multiply",
      "tier": 4,
-     "min": "77332",
-     "max": "87818",
+     "min": "74055",
+     "max": "79953",
      "scope": "ShipWide",
      "row": {
       "label": "TURRET RANGE",
-      "value": "18-34",
+      "value": "13-22",
       "unit": "%",
       "tone": "Positive",
       "id": "TurretRangeMultiplier",
@@ -305,51 +309,51 @@
      },
      "minRow": {
       "label": "TURRET RANGE",
-      "value": "+18%",
+      "value": "+13%",
       "unit": null,
       "tone": "Positive",
       "id": "TurretRangeMultiplier",
-      "number": 17.999268
+      "number": 12.998962
      },
      "maxRow": {
       "label": "TURRET RANGE",
-      "value": "+34%",
+      "value": "+22%",
       "unit": null,
       "tone": "Positive",
       "id": "TurretRangeMultiplier",
-      "number": 33.999634
+      "number": 21.998596
      }
     },
     {
-     "stat": "ECMMaxRange",
+     "stat": "TacticalMaxRange",
      "operation": "Multiply",
      "tier": 4,
-     "min": "93716",
-     "max": "115343",
+     "min": "83230",
+     "max": "102236",
      "scope": "ShipWide",
      "row": {
-      "label": "ECM MAX RANGE",
-      "value": "43-76",
+      "label": "TACTICAL MAX RANGE",
+      "value": "27-56",
       "unit": "%",
       "tone": "Positive",
       "id": "MaxRange",
       "number": null
      },
      "minRow": {
-      "label": "ECM MAX RANGE",
-      "value": "+43%",
+      "label": "TACTICAL MAX RANGE",
+      "value": "+27%",
       "unit": null,
       "tone": "Positive",
       "id": "MaxRange",
-      "number": 42.999268
+      "number": 26.998901
      },
      "maxRow": {
-      "label": "ECM MAX RANGE",
-      "value": "+76%",
+      "label": "TACTICAL MAX RANGE",
+      "value": "+56%",
       "unit": null,
       "tone": "Positive",
       "id": "MaxRange",
-      "number": 75.99945
+      "number": 55.999756
      }
     },
     {
@@ -390,15 +394,16 @@
     "min": "65536",
     "max": "131072"
    },
-   "pointRating": 3250,
+   "pointRating": 500,
    "patinaMax": 0,
    "targeting": "CasterAnchored",
    "ability": null,
-   "art": null
+   "art": null,
+   "minBreachTier": 3
   },
   {
    "def": "522214128622278413",
-   "name": "DREADNOUGHTS BANE",
+   "name": "DREADNOUGHT'S BANE",
    "item": "1530715940003253209",
    "modifiers": [
     {
@@ -406,11 +411,11 @@
      "operation": "Multiply",
      "tier": 4,
      "min": "55051",
-     "max": "60949",
-     "scope": "Local",
+     "max": "59638",
+     "scope": "ShipWide",
      "row": {
       "label": "FIRE RATE",
-      "value": "7-16",
+      "value": "9.9-19",
       "unit": "%",
       "tone": "Positive",
       "id": "TurretFireRateMultiplier",
@@ -418,50 +423,50 @@
      },
      "minRow": {
       "label": "FIRE RATE",
-      "value": "+16%",
+      "value": "+19%",
       "unit": null,
       "tone": "Positive",
       "id": "TurretFireRateMultiplier",
-      "number": 15.99884
+      "number": 19.045973
      },
      "maxRow": {
       "label": "FIRE RATE",
-      "value": "+7%",
+      "value": "+9.9%",
       "unit": null,
       "tone": "Positive",
       "id": "TurretFireRateMultiplier",
-      "number": 6.9992065
+      "number": 9.889662
      }
     },
     {
-     "stat": "SignatureRadius",
+     "stat": "Profile",
      "operation": "Multiply",
      "tier": 4,
      "min": "51119",
      "max": "57672",
      "scope": "ShipWide",
      "row": {
-      "label": "SIGNATURE RADIUS",
+      "label": "PROFILE",
       "value": "12-22",
       "unit": "%",
       "tone": "Positive",
-      "id": "SignatureRadius",
+      "id": "Profile",
       "number": null
      },
      "minRow": {
-      "label": "SIGNATURE RADIUS",
+      "label": "PROFILE",
       "value": "-22%",
       "unit": null,
       "tone": "Positive",
-      "id": "SignatureRadius",
+      "id": "Profile",
       "number": -21.998596
      },
      "maxRow": {
-      "label": "SIGNATURE RADIUS",
+      "label": "PROFILE",
       "value": "-12%",
       "unit": null,
       "tone": "Positive",
-      "id": "SignatureRadius",
+      "id": "Profile",
       "number": -11.999512
      }
     },
@@ -469,12 +474,12 @@
      "stat": "TurretDamage",
      "operation": "Multiply",
      "tier": 4,
-     "min": "70778",
-     "max": "77332",
-     "scope": "Local",
+     "min": "72089",
+     "max": "76021",
+     "scope": "ShipWide",
      "row": {
       "label": "TURRET DAMAGE",
-      "value": "8-18",
+      "value": "10-16",
       "unit": "%",
       "tone": "Positive",
       "id": "TurretDamageMultiplier",
@@ -482,31 +487,31 @@
      },
      "minRow": {
       "label": "TURRET DAMAGE",
-      "value": "+8%",
+      "value": "+10%",
       "unit": null,
       "tone": "Positive",
       "id": "TurretDamageMultiplier",
-      "number": 7.998657
+      "number": 9.999084
      },
      "maxRow": {
       "label": "TURRET DAMAGE",
-      "value": "+18%",
+      "value": "+16%",
       "unit": null,
       "tone": "Positive",
       "id": "TurretDamageMultiplier",
-      "number": 17.999268
+      "number": 15.99884
      }
     },
     {
      "stat": "HeatDissipationRate",
      "operation": "Multiply",
      "tier": 4,
-     "min": "36701",
-     "max": "53740",
+     "min": "47186",
+     "max": "52429",
      "scope": "ShipWide",
      "row": {
       "label": "HEAT DISSIPATION",
-      "value": "18-44",
+      "value": "20-28",
       "unit": "%",
       "tone": "Negative",
       "id": "HeatDissipation",
@@ -514,30 +519,31 @@
      },
      "minRow": {
       "label": "HEAT DISSIPATION",
-      "value": "-44%",
+      "value": "-28%",
       "unit": null,
       "tone": "Negative",
       "id": "HeatDissipation",
-      "number": -43.99872
+      "number": -27.999878
      },
      "maxRow": {
       "label": "HEAT DISSIPATION",
-      "value": "-18%",
+      "value": "-20%",
       "unit": null,
       "tone": "Negative",
       "id": "HeatDissipation",
-      "number": -17.999268
+      "number": -19.999695
      }
     }
    ],
    "scaledStat": null,
-   "pointRating": 750,
+   "pointRating": 500,
    "patinaMax": 0,
    "targeting": "SelectedEnemy",
    "ability": null,
    "art": {
-    "base": "/v1/art/53d8c335b7d1b461d99612fa3806c7fa.996793cfe9b54c2f.webp"
-   }
+    "base": "/v1/art/10145a1e0af404adbaad764cb12e8e1b.8d33107f1c49d427.webp"
+   },
+   "minBreachTier": 6
   },
   {
    "def": "424160229327184801",
@@ -550,7 +556,7 @@
      "tier": 4,
      "min": "70123",
      "max": "75366",
-     "scope": "Local",
+     "scope": "ShipWide",
      "row": {
       "label": "TURRET DAMAGE",
       "value": "7-15",
@@ -581,11 +587,11 @@
      "operation": "Multiply",
      "tier": 4,
      "min": "72089",
-     "max": "78643",
-     "scope": "Local",
+     "max": "77987",
+     "scope": "ShipWide",
      "row": {
       "label": "TURRET RANGE",
-      "value": "10-20",
+      "value": "10-19",
       "unit": "%",
       "tone": "Positive",
       "id": "TurretRangeMultiplier",
@@ -601,11 +607,11 @@
      },
      "maxRow": {
       "label": "TURRET RANGE",
-      "value": "+20%",
+      "value": "+19%",
       "unit": null,
       "tone": "Positive",
       "id": "TurretRangeMultiplier",
-      "number": 19.999695
+      "number": 18.998718
      }
     },
     {
@@ -613,11 +619,11 @@
      "operation": "Multiply",
      "tier": 4,
      "min": "80609",
-     "max": "93061",
-     "scope": "Local",
+     "max": "89784",
+     "scope": "ShipWide",
      "row": {
       "label": "TURRET CRIT CHANCE",
-      "value": "23-42",
+      "value": "23-37",
       "unit": "%",
       "tone": "Positive",
       "id": "TurretCritChance",
@@ -633,11 +639,11 @@
      },
      "maxRow": {
       "label": "TURRET CRIT CHANCE",
-      "value": "+42%",
+      "value": "+37%",
       "unit": null,
       "tone": "Positive",
       "id": "TurretCritChance",
-      "number": 41.999817
+      "number": 36.99951
      }
     },
     {
@@ -674,14 +680,15 @@
     }
    ],
    "scaledStat": null,
-   "pointRating": 750,
+   "pointRating": 250,
    "patinaMax": 0,
    "targeting": "SelectedEnemy",
    "ability": {
     "name": "FLOB'S RECKONING",
-    "description": "CHARGES THE BATTERY, THEN GATHERS EVERY LANCE'S SHOT INTO ONE SHELL. IT BURSTS ON THE FIRST SHIP IT STRIKES, ALLIES INCLUDED, OR WHERE ITS REACH RUNS OUT, AND THE BLAST SWEEPS A CONE BEYOND IT. THE RECOIL SHOVES YOUR SHIP BACK. FIRE BEFORE THE FIRE WINDOW EXPIRES."
+    "description": "CHARGES THE BATTERY, THEN GATHERS EVERY LANCE'S SHOT INTO ONE SHELL. IT DETONATES ON IMPACT OR AT MAX REACH IN A 350M BLAST AROUND THE TARGET. THE RECOIL SHOVES YOUR SHIP BACK. FIRE BEFORE THE FIRE WINDOW EXPIRES."
    },
-   "art": null
+   "art": null,
+   "minBreachTier": 5
   }
  ]
 }

@@ -22,7 +22,7 @@ test("a fresh flight reads at rest, unlocked, weapons on and actives ready", () 
   assert.deepEqual(
     hud.groups.map((group) => [group.key, group.name, group.status]),
     [
-      ["1", "AUTO-CANNON", "MAG 20/20"],
+      ["1", "AUTO-CANNON", "MAG 15/15"],
       ["2", "AUTO VENTING", "READY"],
       ["3", "SMOKE PROJECTOR", "READY"],
       ["4", "HEAVY REPAIRER", "READY · 4 CHARGES"],

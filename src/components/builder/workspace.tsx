@@ -17,7 +17,8 @@ import type { EvaluationResponse, GridModResult } from "#/lib/engine/types";
 import { useEngine } from "#/lib/engine/use-engine";
 import { CopyFitString } from "#/components/fit/copy-fit-string";
 import type { BuilderStart } from "#/lib/site/loaders";
-import { AffinityPanel } from "./affinity-panel";
+import { AtlasEditor } from "#/components/atlas/atlas-editor";
+import { conversionNote, currentFit, type Conversion } from "#/lib/engine/legacy-fit";
 import { autosave, bootDraft, browserStorage, clearDraft, draftSlot, writeTestFlight } from "./draft-storage";
 import { SetBonusList } from "#/components/grid/module-special";
 import { setSummaries, type SetSummary } from "#/components/grid/specials";
@@ -34,15 +35,20 @@ import type { BuilderCatalog } from "./rules";
 import { initialState, reduce, type BuilderAction, type BuilderState } from "./state";
 
 
-type Boot = { state: BuilderState; restored: boolean };
+type Boot = { state: BuilderState; notice: string | null; conversion: Conversion | null; restored: boolean };
 
 /** The start the server chose, or this browser's autosave of it when that is newer work on the same fit. */
-function boot(start: BuilderStart): Boot {
+function boot(cat: BuilderCatalog, start: BuilderStart): Boot {
   const draft = bootDraft(browserStorage(), start);
-  return draft ? { state: initialState(draft.fit, draft.meta), restored: true } : { state: initialState(start.fit, start.meta), restored: false };
+  const from = draft ?? start;
+  // Either may be from before the Atlas. The converted fit differs from what is saved, so it counts as unsaved.
+  const converted = from.fit ? currentFit(from.fit, cat.catalog) : null;
+  const conversion = converted?.conversion ?? draft?.conversion ?? null;
+  const notes = [draft ? "RESTORED THE UNSAVED CHANGES KEPT IN THIS BROWSER." : start.note, conversion ? conversionNote(conversion) : null].filter((note) => note !== null);
+  return { state: initialState(converted?.fit ?? null, from.meta), notice: notes.length > 0 ? notes.join(" ") : null, conversion, restored: draft !== null };
 }
 
-const snapshot = (state: Pick<BuilderState, "fit" | "meta">) => JSON.stringify({ fit: state.fit, meta: state.meta });
+const snapshot = (state: Pick<BuilderState, "meta"> & { fit: unknown }) => JSON.stringify({ fit: state.fit, meta: state.meta });
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
@@ -55,11 +61,15 @@ type Drag = { mode: "palette" | "module"; index?: number } | { mode: "pending"; 
 
 export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog; start: BuilderStart; auth: BuilderAuth; navigate: Navigate }) {
   const engine = useEngine();
-  const [{ state: bootState, restored }] = useState(() => boot(start));
+  const [{ state: bootState, notice: bootNotice, conversion: bootConversion, restored }] = useState(() => boot(cat, start));
   const [state, dispatch] = useReducer((current: BuilderState, action: BuilderAction) => reduce(cat, current, action), bootState);
   const [saved, setSaved] = useState<SavedState>({ fitId: start.fitId, status: start.status, updatedAt: start.updatedAt });
   const [clean, setClean] = useState(() => snapshot(start));
-  const [notice, setNotice] = useState<string | null>(restored ? "RESTORED THE UNSAVED CHANGES KEPT IN THIS BROWSER." : start.note);
+  // A fit from before the Atlas is converted as it opens, so it can be saved at once; until something is
+  // edited that is all it differs by, and there is nothing of the pilot's to keep in this browser.
+  const [untouched, setUntouched] = useState(() => (restored ? null : snapshot(bootState)));
+  const [conversion, setConversion] = useState(bootConversion);
+  const [notice, setNotice] = useState<string | null>(bootNotice);
   const [picking, setPicking] = useState(false);
   const [importing, setImporting] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -82,9 +92,9 @@ export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog;
 
   // ---- Autosave to this browser ---------------------------------------------------------------
   useEffect(() => {
-    const timer = setTimeout(() => autosave(browserStorage(), slot, { fit, meta: state.meta, dirty, base: saved.updatedAt }), 400);
+    const timer = setTimeout(() => autosave(browserStorage(), slot, { fit, meta: state.meta, dirty: dirty && current !== untouched, base: saved.updatedAt, conversion }), 400);
     return () => clearTimeout(timer);
-  }, [fit, state.meta, dirty, saved, slot]);
+  }, [fit, state.meta, dirty, current, untouched, conversion, saved, slot]);
 
   // ---- Live evaluation --------------------------------------------------------------------------
   const [evaluation, setEvaluation] = useState<LiveEvaluation>(IDLE);
@@ -282,12 +292,14 @@ export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog;
     setConfirmReset(false);
     clearDraft(browserStorage(), slot);
     setCopiedFrom(null);
+    setConversion(null);
     dispatch({ type: "reset" });
   };
   const onImported = (imported: typeof fit) => {
     if (!imported) return;
     dispatch({ type: "load", fit: imported });
     setCopiedFrom(null);
+    setConversion(null);
     setImporting(false);
     setNotice("FIT STRING IMPORTED.");
   };
@@ -519,7 +531,7 @@ export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog;
                 : "DRAG TO PLACE OR MOVE · R ROTATES · DELETE OR RIGHT-CLICK REMOVES · ENTER ON A MODULE PICKS IT UP"}
             </p>
           </Panel>
-          <AffinityPanel cat={cat} progression={fit.progression} dispatch={dispatch} />
+          <AtlasEditor atlas={cat.catalog.atlas} progression={fit.progression} dispatch={dispatch} />
         </div>
 
         <div className="builder-layout__side">
@@ -545,6 +557,8 @@ export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog;
               if (saved.fitId === null) clearDraft(browserStorage(), unsavedSlot);
               setSaved(next);
               setClean(current);
+              setUntouched(null);
+              setConversion(null);
             }}
             navigate={navigate}
           />

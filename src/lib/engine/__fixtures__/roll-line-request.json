@@ -6,20 +6,20 @@
    "rarity": "Augmented",
    "modifiers": [
     {
-     "stat": "MaxHeat",
+     "stat": "Mass",
      "operation": "Multiply",
      "tier": 3,
-     "value": "69995",
-     "slot": 0,
+     "value": "62557",
+     "slot": 1,
      "isInverted": false,
      "isFractured": false
     },
     {
-     "stat": "SignatureRadius",
+     "stat": "HeatDissipationRate",
      "operation": "Multiply",
      "tier": 3,
-     "value": "61561",
-     "slot": 1,
+     "value": "68020",
+     "slot": 0,
      "isInverted": false,
      "isFractured": false
     }

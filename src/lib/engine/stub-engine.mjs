@@ -21,6 +21,10 @@ export const FIXTURES = {
   /** The catalog the site holds: the parts assembled, art URLs absolute under FIXTURE_ART_BASE. */
   catalog: assembleCatalog(parts, FIXTURE_ART_BASE),
   fit: fixture("fit.json"),
+  /** fit.json as stored before the Atlas: format version 1, affinity points, old roll ranges. */
+  fitLegacy: fixture("fit-legacy.json"),
+  /** API verdicts for the Atlas's example builds and for ways to break one. */
+  atlasOracle: fixture("atlas-oracle.json"),
   evaluateValid: fixture("evaluate-valid.json"),
   evaluateInvalid: fixture("evaluate-invalid.json"),
   /** fit.json with a ciphered port (module 3) and a turned module (5). */
@@ -175,7 +179,7 @@ export async function startStubEngine(overrides = {}, port = 0) {
     if (req.method === "POST" && path === "/v1/grid-mods") {
       // The recorded answer is fit.json's; any other fit gets it too, as the stub doesn't run the rules.
       if (!body.json?.fit) return send(res, 400, envelope("bad_request", "Body must be { fit }."));
-      if (body.json.fit.version !== 1) return send(res, 400, envelope("bad_request", "version: expected 1"));
+      if (body.json.fit.version !== 2) return send(res, 400, envelope("bad_request", "version: expected 2"));
       return send(res, 200, FIXTURES.gridMods);
     }
     if (req.method === "POST" && path === "/v1/roll") {

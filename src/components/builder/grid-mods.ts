@@ -48,7 +48,7 @@ export function effectNote(consumable: CatalogGridConsumable): string {
     case "extender":
       return "ADDS A CORE SLOT BESIDE THE GRID";
     case "converter":
-      return `TURNS A CORE SLOT INTO A ${(consumable.fixedTargetSlotType ?? "").toUpperCase()} HARDPOINT`;
+      return `TURNS A HARDPOINT INTO A ${(consumable.fixedTargetSlotType ?? "").toUpperCase()} HARDPOINT`;
     case "skuld":
       return "RETYPES OR DESTROYS A HARDPOINT, OR ADDS A CORE SLOT BESIDE IT";
   }

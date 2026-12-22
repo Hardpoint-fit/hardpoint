@@ -3,8 +3,9 @@
 // authenticates: every function takes the acting user's id as a parameter and trusts it. Callers (the
 // server actions of Task 5) must pass the id of the authenticated session user, never one from the request.
 
-import { ENGINE_FAILED_MESSAGE, type EngineClient, type EngineError } from "../engine/client.ts";
-import type { EvaluationIssue, EvaluationResponse, ModifierGroup, OpenFit } from "../engine/types.ts";
+import { ENGINE_FAILED_MESSAGE, type EngineClient, type EngineError, type EngineResult } from "../engine/client.ts";
+import { currentFit, isLegacyFit, type StoredFit } from "../engine/legacy-fit.ts";
+import type { Catalog, EvaluationIssue, EvaluationResponse, ModifierGroup, OpenFit } from "../engine/types.ts";
 import {
   FitDataError,
   createFit,
@@ -23,7 +24,24 @@ export type FitServiceDeps = {
   db: Db;
   /** Only evaluate is used. */
   engine: Pick<EngineClient, "evaluate">;
+  /** The engine's catalog: asked for only to convert a stored fit from before the Atlas (legacy-fit.ts). */
+  catalog: () => Promise<EngineResult<Catalog>>;
 };
+
+/**
+ * The engine's verdict on a stored fit, converted first if it is from before the Atlas. The conversion moves
+ * rolls to what the catalog allows, so without the catalog, or with one of another build than the engine that
+ * answered, there is no verdict: calling the fit invalid would be our mistake, not the author's.
+ */
+async function evaluateStored({ engine, catalog }: Pick<FitServiceDeps, "engine" | "catalog">, fit: StoredFit): Promise<EngineResult<EvaluationResponse>> {
+  if (!isLegacyFit(fit)) return engine.evaluate(fit);
+  const loaded = await catalog();
+  // A refused catalog says nothing about the fit, so only "wait" is passed on as it is.
+  if (!loaded.ok) return loaded.error.kind === "rateLimited" ? loaded : { ok: false, error: { kind: "unavailable", message: `catalog: ${loaded.error.message}` } };
+  const result = await engine.evaluate(currentFit(fit, loaded.value).fit);
+  if (result.ok && result.value.buildSha !== loaded.value.buildSha) return { ok: false, error: { kind: "unavailable", message: "the engine changed builds while an old fit was converted" } };
+  return result;
+}
 
 /**
  * What is stored in a fit's evaluation `stats` column: everything the engine computed except the verdict,
@@ -122,7 +140,7 @@ function dataRefusal(error: unknown): Refusal | null {
  * verdict. Editing a published fit's content needs a valid verdict (the data layer refuses otherwise), so
  * that is refused with `not_valid` while the engine is down or the new content is illegal.
  */
-export async function saveDraft({ db, engine }: FitServiceDeps, input: SaveDraftInput): Promise<SaveDraftResult> {
+export async function saveDraft({ db, engine }: Pick<FitServiceDeps, "db" | "engine">, input: SaveDraftInput): Promise<SaveDraftResult> {
   try {
     let evaluation: EvaluationInput | undefined;
     let engineError: EngineError | null = null;
@@ -175,7 +193,7 @@ export type PublishResult = { ok: true; fit: FitDetail } | ({ ok: false } & Refu
  * changes and the refusal says so (`reason: "engine"`). If it answers "invalid", the verdict is stored
  * (so the page can show the issues) and the refusal carries them.
  */
-export async function publish({ db, engine }: FitServiceDeps, input: { fitId: string; authorUserId: string }): Promise<PublishResult> {
+export async function publish({ db, engine, catalog }: FitServiceDeps, input: { fitId: string; authorUserId: string }): Promise<PublishResult> {
   try {
     const current = await getFit(db, input.fitId, { viewer: { userId: input.authorUserId, isAdmin: false } });
     if (!current) return { ok: false, reason: "not_found", message: "No such fit." };
@@ -186,7 +204,7 @@ export async function publish({ db, engine }: FitServiceDeps, input: { fitId: st
     const stored = await getFitForEvaluation(db, input.fitId);
     if (!stored) return { ok: false, reason: "not_found", message: "No such fit." };
 
-    const result = await engine.evaluate(stored.fit as OpenFit);
+    const result = await evaluateStored({ engine, catalog }, stored.fit as StoredFit);
     if (!result.ok) return { ok: false, reason: "engine", message: engineRefusal(result.error), engineError: result.error };
 
     const evaluation = toEvaluationInput(result.value);
@@ -229,10 +247,10 @@ export type ReevaluateResult =
  * Evaluates a stored fit against the engine's current build and stores the verdict, valid or not. For the
  * re-evaluation job and for admins: it doesn't check ownership, so callers must authorise it themselves.
  */
-export async function reevaluate({ db, engine }: FitServiceDeps, fitId: string): Promise<ReevaluateResult> {
+export async function reevaluate({ db, engine, catalog }: FitServiceDeps, fitId: string): Promise<ReevaluateResult> {
   const stored = await getFitForEvaluation(db, fitId);
   if (!stored) return { ok: false, reason: "not_found", message: "No such fit." };
-  const result = await engine.evaluate(stored.fit as OpenFit);
+  const result = await evaluateStored({ engine, catalog }, stored.fit as StoredFit);
   if (!result.ok) return { ok: false, reason: "engine", message: engineRefusal(result.error), engineError: result.error };
   const evaluation = toEvaluationInput(result.value);
   const recorded = await recordEvaluation(db, fitId, evaluation, { revision: stored.revision });

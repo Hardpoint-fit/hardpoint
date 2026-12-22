@@ -1,5 +1,5 @@
 {
- "build": "6429a7a5c2656bfcd6e4841df2947c8824d38020",
+ "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
  "fittingGrid": {
   "cellSize": 48,
   "slotInset": 3,
@@ -564,6 +564,12 @@
      "M8 2L16 2L16 8L22 8L22 16L16 16L16 22L8 22L8 16L2 16L2 8L8 8ZM10 4L10 10L4 10L4 14L10 14L10 20L14 20L14 14L20 14L20 10L14 10L14 4Z"
     ]
    },
+   "SigilHardpoint": {
+    "viewBox": "0 0 24 24",
+    "paths": [
+     "M13 1L13 3L11 3L11 1ZM3 6L3 5L4 5L4 4L13 4L13 7L16 7L16 9L13 9L13 10L11 10L11 6L4 6L4 7L10 7L10 9L2 9L2 6ZM16 11L16 15L22 15L22 17L13 17L13 18L11 18L11 13L0 13L0 11ZM13 13L13 15L14 15L14 13ZM10 15L10 17L2 17L2 15ZM17 9L17 6L14 6L14 4L23 4L23 6L19 6L19 9ZM22 7L22 9L20 9L20 7ZM24 11L24 13L17 13L17 11ZM11 19L13 19L13 23L11 23Z"
+    ]
+   },
    "Subsystem": {
     "viewBox": "0 0 24 24",
     "paths": [
@@ -589,8 +595,10 @@
    "SalvageRed": "rgba(235, 60, 50, 0.7)",
    "HazardTapeBase": "rgba(12, 9, 9, 0.92)",
    "HazardTapeRed": "rgba(235, 60, 50, 0.9)",
-   "ArtifactLitanyTrough": "rgba(222, 176, 108, 0.05)",
-   "ArtifactLitanyPeak": "rgba(234, 194, 130, 0.13)",
+   "ArtifactLitanyTrough": "rgba(222, 176, 108, 0.13)",
+   "ArtifactLitanyPeak": "rgba(234, 194, 130, 0.29)",
+   "PearlDustIce": "rgba(189, 222, 255, 1)",
+   "PearlDustRose": "rgba(255, 224, 230, 1)",
    "ScrambleSuccess": "rgba(51, 230, 102, 1)",
    "ScrambleFailure": "rgba(255, 77, 64, 1)",
    "ScrambleFizzle": "rgba(217, 166, 64, 1)",

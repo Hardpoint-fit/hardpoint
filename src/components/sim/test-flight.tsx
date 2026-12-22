@@ -10,6 +10,7 @@ import { browserStorage, readTestFlight } from "#/components/builder/draft-stora
 import { indexCatalog } from "#/components/builder/rules";
 import { isPlainestRoll } from "#/lib/engine/item-facts";
 import type { EngineClient, EngineError } from "#/lib/engine/client";
+import { currentFit, type StoredFit } from "#/lib/engine/legacy-fit";
 import type { Catalog, EvaluationIssue, FactRow, OpenFit } from "#/lib/engine/types";
 import { useEngine } from "#/lib/engine/use-engine";
 import { buildSimShip, type SimShip } from "#/lib/sim/ship-model";
@@ -36,11 +37,13 @@ async function patiently<T>(call: () => Promise<{ ok: true; value: T } | { ok: f
   }
 }
 
-async function prepare(engine: EngineClient, fit: OpenFit, title: string, onProgress: (what: string) => void): Promise<Phase> {
+async function prepare(engine: EngineClient, stored: StoredFit, title: string, onProgress: (what: string) => void): Promise<Phase> {
   onProgress("LOADING THE CATALOG");
   const response = await fetch("/api/catalog", { headers: { accept: "application/json" } });
   if (!response.ok) return { status: "failed", message: "THE TEST FLIGHT NEEDS THE ENGINE'S CATALOG, AND THE SITE HASN'T GOT ONE YET." };
   const cat = indexCatalog((await response.json()) as Catalog);
+  // A hand-off left from before the Atlas is converted here; a saved fit comes converted from the server.
+  const { fit } = currentFit(stored, cat.catalog);
 
   onProgress("CHECKING THE FIT");
   const verdict = await patiently(() => engine.evaluate(fit));
