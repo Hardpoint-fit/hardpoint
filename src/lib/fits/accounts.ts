@@ -7,6 +7,8 @@ import type { Db, Queryable } from "./pool-db.ts";
 import { FitDataError } from "./queries.ts";
 
 const USER_ID = /^[A-Za-z0-9_-]{1,100}$/;
+/** What every id from before December 2026 starts with. The game's own ids are letters and digits only. */
+const OLD_PILOT = "user_";
 type Row = Record<string, any>;
 
 /** The id of the pilot a game account signs in as: the old pilot it is linked to, or its own. */
@@ -35,8 +37,8 @@ const BELONGINGS = {
 
 /**
  * Makes a game account sign in as an old pilot, and removes the empty pilot row the account got when it first
- * signed in. Throws FitDataError, changing nothing, unless both pilots exist, neither is linked yet, and the
- * account has nothing of its own. With `write: false` it only checks. Returns both names, for a person to compare.
+ * signed in. Throws FitDataError, changing nothing, unless one id is an old pilot's and the other a game account's,
+ * both have signed in here, neither is linked yet, and the account has nothing of its own. With `write: false` it only checks. Returns both names, for a person to compare.
  */
 export async function linkPilot(
   db: Db,
@@ -44,9 +46,13 @@ export async function linkPilot(
 ): Promise<{ pilotName: string; accountName: string }> {
   for (const id of [pilotId, accountId]) if (!USER_ID.test(id)) throw new FitDataError("invalid", `"${id}" is not an id.`);
   if (pilotId === accountId) throw new FitDataError("invalid", "The old pilot and the new account are the same.");
+  // Without these, one wrong paste could hand a pilot who still signs in to someone else.
+  if (!pilotId.startsWith(OLD_PILOT)) throw new FitDataError("invalid", `${pilotId} is not an old pilot's id; those start with ${OLD_PILOT}.`);
+  if (accountId.startsWith(OLD_PILOT)) throw new FitDataError("invalid", `${accountId} is an old pilot's id, not a game account's.`);
   const both = [pilotId, accountId];
   return db.transaction(async (tx) => {
-    // Locked, so neither pilot can publish, comment or be linked by someone else while this checks.
+    // Locked, so neither pilot can publish, comment or be linked by someone else while this checks. A write that was
+    // already past its own check when the link lands is refused by refuseLinkedAccount.
     const { rows: pilots } = await tx.query<Row>(`SELECT user_id, name FROM pilots WHERE user_id = ANY($1::text[]) ORDER BY user_id FOR UPDATE`, [both]);
     const { rows: links } = await tx.query<Row>(`SELECT account_id, user_id FROM pilot_accounts WHERE account_id = ANY($1::text[]) OR user_id = ANY($1::text[])`, [both]);
     if (links[0]) throw new FitDataError("invalid", `${links[0].account_id} already signs in as ${links[0].user_id}.`);

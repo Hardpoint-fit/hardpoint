@@ -4,7 +4,7 @@
 // Pure of Next, like queries.ts, so node --test runs it on pglite.
 import type { Db, Queryable } from "./db.ts";
 import { BIO_MAX } from "./limits.ts";
-import { FitDataError, ensurePilot, type PilotIdentity, type Viewer } from "./queries.ts";
+import { FitDataError, ensurePilot, refuseLinkedAccount, type PilotIdentity, type Viewer } from "./queries.ts";
 /** The longest avatar URL kept; anything longer is dropped, as a non-https one is. */
 export const AVATAR_URL_MAX = 2048;
 
@@ -42,17 +42,21 @@ export function safeAvatarUrl(value: unknown): string | null {
 
 /**
  * Records who signed in: creates their row, or refreshes its name and avatar from the session. A missing
- * or non-https avatar is stored as null. The bio is the pilot's and is never touched here.
+ * or non-https avatar is stored as null. The bio is the pilot's and is never touched here. Refuses an account
+ * linked to an old pilot, whose row the link removed.
  */
-export async function upsertPilotAtSignIn(db: Queryable, input: { userId: string; name: string; avatarUrl: string | null }): Promise<void> {
+export async function upsertPilotAtSignIn(db: Db, input: { userId: string; name: string; avatarUrl: string | null }): Promise<void> {
   const name = input.name.trim();
   if (!USER_ID.test(input.userId) || !name) throw new FitDataError("invalid", "The pilot is not valid.");
-  await db.query(
-    `INSERT INTO pilots (user_id, name, avatar_url) VALUES ($1, $2, $3)
-     ON CONFLICT (user_id) DO UPDATE SET name = EXCLUDED.name, avatar_url = EXCLUDED.avatar_url, updated_at = now()
-       WHERE (pilots.name, pilots.avatar_url) IS DISTINCT FROM (EXCLUDED.name, EXCLUDED.avatar_url)`,
-    [input.userId, name, safeAvatarUrl(input.avatarUrl)],
-  );
+  await db.transaction(async (tx) => {
+    await tx.query(
+      `INSERT INTO pilots (user_id, name, avatar_url) VALUES ($1, $2, $3)
+       ON CONFLICT (user_id) DO UPDATE SET name = EXCLUDED.name, avatar_url = EXCLUDED.avatar_url, updated_at = now()
+         WHERE (pilots.name, pilots.avatar_url) IS DISTINCT FROM (EXCLUDED.name, EXCLUDED.avatar_url)`,
+      [input.userId, name, safeAvatarUrl(input.avatarUrl)],
+    );
+    await refuseLinkedAccount(tx, input.userId);
+  });
 }
 
 type Row = Record<string, any>;

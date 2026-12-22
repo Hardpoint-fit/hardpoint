@@ -73,11 +73,36 @@ test("a mistyped, swapped or repeated link is refused and changes nothing", asyn
   await refused(link({ accountId: "gameAccount9" }), /gameAccount9 hasn't signed in/);
   await refused(link({ accountId: OLD.userId }), /same/);
   await refused(link({ accountId: "a b" }), /not an id/);
-  await refused(link({ pilotId: ACCOUNT.userId, accountId: OLD.userId }), /already has.*fits/);
+  await refused(link({ pilotId: ACCOUNT.userId, accountId: OLD.userId }), /gameAccount1 is not an old pilot's id/);
   await link();
   await refused(link(), /gameAccount1 already signs in as user_2oldPilot/);
   await refused(link({ accountId: OTHER.userId }), /gameAccount1 already signs in as user_2oldPilot/);
-  await refused(link({ pilotId: OTHER.userId }), /gameAccount1 already signs in as user_2oldPilot/);
+  await upsertPilotAtSignIn(db, { userId: "user_2second", name: "SECOND", avatarUrl: null });
+  await refused(link({ pilotId: "user_2second" }), /gameAccount1 already signs in as user_2oldPilot/);
+});
+
+test("only an old id can be the old pilot, and only a game account the new one, however empty either is", async () => {
+  // Someone who signs in today, pasted by mistake: linking would hand their fits to another player.
+  await publishedFit(OTHER);
+  await refused(link({ pilotId: OTHER.userId }), /gameAccount2 is not an old pilot's id/);
+  await refused(link({ pilotId: OTHER.userId, write: false }), /not an old pilot's id/);
+  // Swapped, when the old pilot has nothing of their own that would give it away.
+  await db.exec("TRUNCATE fits CASCADE");
+  await refused(link({ pilotId: ACCOUNT.userId, accountId: OLD.userId }), /not an old pilot's id/);
+  await upsertPilotAtSignIn(db, { userId: "user_2second", name: "SECOND", avatarUrl: null });
+  await refused(link({ accountId: "user_2second" }), /user_2second is an old pilot's id/);
+});
+
+test("a link that lands during a write or a sign-in wins: nothing is stored under the account again", async () => {
+  // As if the write or the sign-in had looked the account up just before the link was made.
+  await link();
+  const linkedMessage = (error) => error instanceof FitDataError && /now opens your old pilot/.test(error.message);
+  await assert.rejects(publishedFit(ACCOUNT), linkedMessage);
+  await assert.rejects(createComment(db, { fitId: oldFit.id, authorUserId: ACCOUNT.userId, authorName: ACCOUNT.name, body: "hello" }), linkedMessage);
+  await assert.rejects(setFollow(db, { follower: ACCOUNT, followeeUserId: OTHER.userId, following: true }), linkedMessage);
+  await assert.rejects(upsertPilotAtSignIn(db, { ...ACCOUNT, avatarUrl: null }), linkedMessage);
+  assert.deepEqual(await pilotIds(), [OTHER.userId, OLD.userId], "no second pilot row");
+  assert.deepEqual((await db.query("SELECT DISTINCT author_user_id FROM fits")).rows, [{ author_user_id: OLD.userId }]);
 });
 
 /** One of everything a pilot can have, by the column that names them. Linking would orphan any of it. */

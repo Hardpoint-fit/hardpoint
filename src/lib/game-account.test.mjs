@@ -67,11 +67,13 @@ function captureErrors(t) {
 }
 
 /** A callback that must be refused: no session, the transaction cleared, and a link to start again. */
-async function assertRefused(response, status = 400) {
+/** `keepsSignIn`: the callback wasn't for the sign-in this browser has in progress, so that one is left alone. */
+async function assertRefused(response, status = 400, { keepsSignIn = false } = {}) {
   assert.equal(response.status, status);
   const cookies = setCookies(response);
   assert.equal(cookies[SESSION_COOKIE], undefined, "no session is set");
-  assert.equal(cookies[SIGN_IN_COOKIE].value, "", "the transaction is cleared");
+  if (keepsSignIn) assert.equal(cookies[SIGN_IN_COOKIE], undefined, "the browser's own sign-in stays in progress");
+  else assert.equal(cookies[SIGN_IN_COOKIE].value, "", "the transaction is cleared");
   const body = await response.text();
   assert.match(body, status === 503 ? /Sign-in is unavailable right now/ : /Sign-in didn&#39;t complete/);
   assert.match(body, /href="\/auth\/signin\?returnTo=/);
@@ -172,7 +174,7 @@ test("a wrong or missing state, token or sign-in cookie is refused before the ga
   for (const [name, change] of Object.entries(bend)) {
     const visit = await visitGame();
     change(visit);
-    await assertRefused(await callback(visit));
+    await assertRefused(await callback(visit), 400, { keepsSignIn: name.endsWith(" state") });
     assert.equal(game.identityRequests, 0, name);
   }
 });
@@ -188,10 +190,19 @@ test("a token works once: replaying a finished sign-in is refused", async (t) =>
 
 test("two sign-ins at once: the older tab is refused and offered a new start, and the newer one still works", async (t) => {
   captureErrors(t);
+  // One browser, so one cookie: the newer tab's sign-in replaced the older's, and each answer may change it.
   const older = await visitGame("/fits/older");
   const newer = await visitGame("/fits/newer");
-  await assertRefused(await callback({ ...older, cookie: newer.cookie }));
-  assert.equal((await callback(newer)).headers.get("location"), `${SITE}/fits/newer`);
+  let { cookie } = newer;
+  const visit = async (back) => {
+    const response = await callback({ back, cookie });
+    const set = setCookies(response)[SIGN_IN_COOKIE];
+    if (set) cookie = set.value ? `${SIGN_IN_COOKIE}=${set.value}` : "";
+    return response;
+  };
+  await assertRefused(await visit(older.back), 400, { keepsSignIn: true });
+  assert.equal((await visit(newer.back)).headers.get("location"), `${SITE}/fits/newer`);
+  assert.equal(cookie, "", "and it is used up");
 });
 
 test("the site's secret differs from the game's: a 503, and a log that names the status but no secret or token", async (t) => {

@@ -20,12 +20,12 @@ const ACCOUNT_ID = /^[A-Za-z0-9_-]{1,100}$/;
 export type GameAccount = { id: string; name: string };
 
 /**
- * Why a sign-in was refused. "expired" and "invalid" are the pilot's to retry; "outage" (the game) and "lookup"
- * (this site's database) are not their doing. The message is only logged, so it never quotes the token, the
+ * Why a sign-in was refused. "expired", "mismatch" (not the sign-in this browser has in progress) and "invalid" are
+ * the pilot's to retry; "outage" (the game) and "lookup" (this site's database) are not their doing. The message is only logged, so it never quotes the token, the
  * secret or the account.
  */
 export class SignInError extends Error {
-  readonly kind: "expired" | "invalid" | "outage" | "lookup";
+  readonly kind: "expired" | "mismatch" | "invalid" | "outage" | "lookup";
   constructor(kind: SignInError["kind"], message: string) {
     super(message);
     this.name = "SignInError";
@@ -93,7 +93,7 @@ async function redeem(game: { origin: string; secret: string }, token: string, t
 /**
  * Finishes a sign-in from the game's redirect back to /auth/callback: which game account it is, or a
  * SignInError. `transaction` is what the sign-in cookie held (null when it was missing or expired); it is
- * single-use, and the caller clears the cookie whatever happens.
+ * single-use, and the caller clears the cookie unless the error is a "mismatch".
  */
 export async function completeSignIn(
   game: { origin: string; secret: string },
@@ -103,7 +103,7 @@ export async function completeSignIn(
 ): Promise<{ account: GameAccount; returnTo: string }> {
   if (!transaction) throw new SignInError("expired", "no sign-in in progress (cookie missing or expired)");
   // The state ties the token to this browser: without it, someone could be signed in to another pilot's account.
-  if (callbackUrl.searchParams.get("state") !== transaction.state) throw new SignInError("invalid", "the state isn't this browser's sign-in");
+  if (callbackUrl.searchParams.get("state") !== transaction.state) throw new SignInError("mismatch", "the state isn't this browser's sign-in");
   const token = callbackUrl.searchParams.get("token");
   if (!token) throw new SignInError("invalid", "the game sent no token");
   return { account: await redeem(game, token, timeoutMs), returnTo: safeReturnTo(transaction.returnTo) };

@@ -271,15 +271,29 @@ function pageSize(limit: number | undefined): number {
 /** The signed-in pilot a write is made for: their id, and the session's name for a row they lack. */
 export type PilotIdentity = { userId: string; name: string };
 
+export const LINKED_ACCOUNT_MESSAGE = "Your account now opens your old pilot. Sign out and sign in again.";
+
+/**
+ * Throws if the id is a game account that has been linked to an old pilot (accounts.ts). Call it in the
+ * transaction that inserts the account's pilot row, after the insert: the insert waits for a link being made, so
+ * this then sees it, and the throw takes the row back out.
+ */
+export async function refuseLinkedAccount(tx: Queryable, userId: string): Promise<void> {
+  const { rows } = await tx.query(`SELECT 1 FROM pilot_accounts WHERE account_id = $1`, [userId]);
+  if (rows.length > 0) throw new FitDataError("forbidden", LINKED_ACCOUNT_MESSAGE);
+}
+
 /**
  * Makes sure the pilot has a `pilots` row before something of theirs is written, creating it from the
  * session's name when it is missing (a session issued before pilot rows existed). Never changes an
- * existing row: sign-in owns the name. Call it inside the write's own transaction.
+ * existing row: sign-in owns the name. Refuses an account linked to an old pilot. Call it inside the write's own
+ * transaction.
  */
 export async function ensurePilot(db: Queryable, pilot: PilotIdentity): Promise<void> {
   const name = pilot.name.trim();
   if (!pilot.userId || !name) invalid("The author is not valid.");
   await db.query(`INSERT INTO pilots (user_id, name) VALUES ($1, $2) ON CONFLICT (user_id) DO NOTHING`, [pilot.userId, name]);
+  await refuseLinkedAccount(db, pilot.userId);
 }
 
 // ---------------------------------------------------------------------------------------------------

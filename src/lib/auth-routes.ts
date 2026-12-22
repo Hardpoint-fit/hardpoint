@@ -100,6 +100,7 @@ export async function handleSignIn(request: Request, config: SiteConfig): Promis
 /** The detail under "sign-in is unavailable" or "didn't complete", by why it was refused. */
 const REFUSED: Record<SignInError["kind"], string> = {
   expired: "The sign-in expired or couldn't be checked. Start again.",
+  mismatch: "The sign-in expired or couldn't be checked. Start again.",
   invalid: "The sign-in expired or couldn't be checked. Start again.",
   outage: "Citadel's sign-in didn't answer. Try again in a minute.",
   lookup: "Your pilot couldn't be loaded. Try again in a minute.",
@@ -115,7 +116,8 @@ export async function handleCallback(
   const { gameOrigin, gameServiceSecret, sessionSecret: secret } = config;
   if (!config.authEnabled || !gameServiceSecret || !secret) return notConfigured();
   const transaction = await openSignIn(secret, readCookie(request.headers.get("cookie"), SIGN_IN_COOKIE));
-  // The transaction is single-use: cleared whatever the outcome.
+  // The transaction is single-use, so every outcome clears it but one: a callback that isn't for it, which is an older
+  // tab's. The newer tab still needs it.
   const clearSignIn = clearCookieHeader(SIGN_IN_COOKIE);
   try {
     const { account, returnTo } = await completeSignIn({ origin: gameOrigin, secret: gameServiceSecret }, new URL(request.url), transaction, gameTimeoutMs);
@@ -137,7 +139,7 @@ export async function handleCallback(
     console.error(`auth callback refused (${kind}):`, describeAuthError(error));
     const retry = { href: `/auth/signin?${new URLSearchParams({ returnTo: transaction?.returnTo ?? "/" })}`, label: "Try again" };
     const outage = kind === "outage" || kind === "lookup";
-    return page(outage ? 503 : 400, outage ? SIGN_IN_OUTAGE_MESSAGE : SIGN_IN_FAILED_MESSAGE, REFUSED[kind], retry, [["Set-Cookie", clearSignIn]]);
+    return page(outage ? 503 : 400, outage ? SIGN_IN_OUTAGE_MESSAGE : SIGN_IN_FAILED_MESSAGE, REFUSED[kind], retry, kind === "mismatch" ? [] : [["Set-Cookie", clearSignIn]]);
   }
 }
 

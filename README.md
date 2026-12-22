@@ -105,12 +105,12 @@ Pilots who last signed in before December 2026 have ids that start with `user_`,
 
 A link is made by hand, because nothing in the game's data proves who an old pilot was. A matching callsign doesn't either.
 
-1. The person signs in once and sends you the address of their profile. The last part is their new account id.
+1. The person chooses a callsign in the game, signs in here once and sends you the address of their profile. The last part is their new account id. Ask them not to vote, comment or save anything yet: an account with something of its own can't be linked. Without a callsign, their old fits would show `PILOT` as the author.
 2. Check that they are who they say they are.
 3. In a shell on the `site` container (`railway ssh -s site`), run `node src/lib/fits/link-pilot.mjs <old pilot id> <new account id>`. It checks the link, shows both names and changes nothing.
-4. Run it again with `--yes`, then ask them to sign out and in. Until they do, the site refuses what they write, so nothing lands under the wrong id.
+4. Run it again with `--yes`, then ask them to sign out and in. Until they do, the site refuses what they write and tells them to sign in again.
 
-The command refuses an account that already has fits, comments, votes or anything else of its own, since linking would leave those behind. It also refuses a pilot or an account that is already linked.
+The first id must be an old one, starting with `user_`, and the second must not. The command refuses an account that already has fits, comments, votes or anything else of its own, since linking would leave those behind. It also refuses a pilot or an account that is already linked.
 
 ## Re-evaluation job
 

@@ -22,6 +22,7 @@ import { assertNotBanned, banPilot as banPilotRow, unbanPilot as unbanPilotRow, 
 import { markAllRead, openNotification as openNotificationRow, type OpenedNotification } from "../fits/notifications";
 import {
   FitDataError,
+  LINKED_ACCOUNT_MESSAGE,
   browseFits,
   createComment,
   createReport,
@@ -71,7 +72,6 @@ export type ActionRefusal = {
 
 export type ActionResult<T extends object = object> = ({ ok: true } & T) | ActionRefusal;
 
-export const LINKED_ACCOUNT_MESSAGE = "Your account now opens your old pilot. Sign out and sign in again.";
 export const DATABASE_DOWN_MESSAGE = "Fits are unavailable right now. Try again in a moment.";
 
 const DATA_STATUS: Record<FitDataError["code"], number> = { invalid: 400, not_found: 404, forbidden: 403, not_valid: 409 };
