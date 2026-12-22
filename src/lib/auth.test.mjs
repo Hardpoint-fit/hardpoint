@@ -1,12 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FALLBACK_AUTHOR_NAME, createAuth, describeAuthError, displayName, hasAdminRole } from "./auth-core.ts";
+import { createAuth, describeAuthError } from "./auth-core.ts";
 import { AuthError, authErrorResponse, withAuthRefusal } from "./auth-errors.ts";
 
-const profile = (over = {}) => ({ username: null, firstName: null, lastName: null, publicMetadata: {}, ...over });
-
 /** An adapter that counts its reads and never touches a cookie. */
-function fakeAdapter(session = { userId: "user_a", name: "ahab", adminRole: "none" }) {
+function fakeAdapter(session = { userId: "user_a", name: "ahab" }) {
   const calls = { session: 0 };
   return { calls, session: async () => (calls.session++, session) };
 }
@@ -39,36 +37,16 @@ test("signed in: the author is the session's id and name, read once per instance
   assert.equal(adapter.calls.session, 1);
 });
 
-test("display name: username, else first and last, else PILOT", () => {
-  assert.equal(displayName(profile({ username: " ahab ", firstName: "A" })), "ahab");
-  assert.equal(displayName(profile({ firstName: "Ada", lastName: "Lovelace" })), "Ada Lovelace");
-  assert.equal(displayName(profile({ firstName: "Ada" })), "Ada");
-  assert.equal(displayName(profile({ lastName: "Lovelace" })), "Lovelace");
-  assert.equal(displayName(profile({ username: "  ", firstName: " " })), FALLBACK_AUTHOR_NAME);
-  assert.equal(displayName(null), "PILOT");
-});
-
-test("admin role: public metadata role admin only", () => {
-  assert.equal(hasAdminRole(profile({ publicMetadata: { role: "admin" } })), true);
-  assert.equal(hasAdminRole(profile({ publicMetadata: { role: "member" } })), false);
-  assert.equal(hasAdminRole(null), false);
-});
-
-test("admin: the session's role, or listed in the env ids", async () => {
-  const mod = createAuth(ON, fakeAdapter({ userId: "mod", name: "m", adminRole: "active" }));
-  assert.equal(await mod.isAdmin("mod"), true);
-  assert.equal(await mod.isAdmin("someone_else"), false);
-  const listed = createAuth({ authEnabled: true, adminUserIds: ["listed"] }, fakeAdapter({ userId: "plain", name: "p", adminRole: "none" }));
-  assert.equal(await listed.isAdmin("listed"), true);
-  assert.equal(await listed.isAdmin("plain"), false);
-});
-
-test("requireAdmin: 403 for a plain user, the author for an admin", async () => {
-  await assert.rejects(createAuth(ON, fakeAdapter()).requireAdmin(), (e) => e.status === 403);
-  const admin = createAuth(ON, fakeAdapter({ userId: "user_a", name: "a", adminRole: "active" }));
-  assert.equal((await admin.requireAdmin()).userId, "user_a");
-  const listed = createAuth({ authEnabled: true, adminUserIds: ["user_a"] }, fakeAdapter());
+test("admin: listed in the env ids, and nothing else", async () => {
+  const listed = createAuth({ authEnabled: true, adminUserIds: ["user_a", "user_b"] }, fakeAdapter());
+  assert.equal(await listed.isAdmin("user_a"), true);
+  assert.equal(await listed.isAdmin("user_b"), true, "also for someone other than the signed-in pilot, whom a ban must spare");
+  assert.equal(await listed.isAdmin("user_c"), false);
   assert.equal((await listed.requireAdmin()).userId, "user_a");
+  await assert.rejects(createAuth(ON, fakeAdapter()).requireAdmin(), (e) => e instanceof AuthError && e.status === 403);
+  // Whatever a session claims about itself.
+  const claiming = createAuth(ON, fakeAdapter({ userId: "user_a", name: "ahab", adminRole: "active", wasAdminAtSignIn: true }));
+  assert.equal(await claiming.isAdmin("user_a"), false);
 });
 
 test("error to status: each AuthError maps to its HTTP response", async () => {

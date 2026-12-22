@@ -18,7 +18,7 @@ export type SiteConfig = {
   siteUrl: string;
   /** True only when the game's secret and the session secret are both set; writes are refused with 503 otherwise. */
   authEnabled: boolean;
-  /** Clerk user ids (OIDC `sub`) allowed to moderate besides the public-metadata `admin` role. */
+  /** The pilot ids that may moderate. An old pilot is listed under their old id, the one in their profile's address. */
   adminUserIds: readonly string[];
 };
 

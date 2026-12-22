@@ -310,6 +310,19 @@ test("rolling expiry: a cookie a day old is re-issued, keeping its sign-in time;
   assert.equal(await refreshedSessionCookie(get("/"), config, now), null);
 });
 
+/** A session cookie the site set before it signed in through the game, by a moderator, dated 2100 so it never expires here. */
+const OLD_COOKIE =
+  "eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIiwidHlwIjoic2Vzc2lvbiJ9..AMMG_ayRewwwpnWD.WjNqI7nFZrh31wuQzZl2k6TTRD-PzmDv1Qe_oDqgaCsuFuFxcbclM_ptPU7a6hBG_7_TPyTcwMBq2XuzCtXHTP28DjmryC9SWizaLYQ-tfLEj87kP0ZO9CAre8uhYB1Bke5qHnFzZA.JJlbO62M4mnWzvaz4ucoXQ";
+
+test("a session from before the change still opens as the same pilot, and its old admin mark grants nothing", async () => {
+  const at = 4102444800 + 60;
+  const opened = await openSession(config.sessionSecret, OLD_COOKIE, at);
+  assert.deepEqual(opened.session, { userId: "user_2oldPilot", name: "flobnox", issuedAt: 4102444800 });
+  const auth = createAuth({ authEnabled: true, adminUserIds: [] }, { session: async () => opened.session });
+  assert.equal((await auth.currentAuthor()).userId, "user_2oldPilot");
+  await assert.rejects(auth.requireAdmin(), (e) => e.status === 403);
+});
+
 test("a session ends 30 days after sign-in however often it was renewed, and its cookie is cleared", async () => {
   const opened = await sessionOf(await signIn());
   const now = Math.floor(Date.now() / 1000);

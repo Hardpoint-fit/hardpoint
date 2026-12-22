@@ -36,10 +36,11 @@ beforeEach(async () => {
 });
 
 const profiles = { [ALICE.userId]: ALICE, [BOB.userId]: BOB, [ADMIN.userId]: ADMIN };
-function authAs(userId, { enabled = true, adminRole = "none" } = {}) {
+/** Signed in as a pilot, on a site whose moderator list is ADMIN and `moderators`. */
+function authAs(userId, { enabled = true, moderators = [] } = {}) {
   return createAuth(
-    { authEnabled: enabled, adminUserIds: [ADMIN.userId] },
-    { session: async () => (userId ? { userId, name: profiles[userId]?.name ?? "PILOT", adminRole } : null) },
+    { authEnabled: enabled, adminUserIds: [ADMIN.userId, ...moderators] },
+    { session: async () => (userId ? { userId, name: profiles[userId]?.name ?? "PILOT" } : null) },
   );
 }
 const deps = (auth, { database = { status: "ready", db }, engine = createEngineClient({ baseUrl: stub.url }) } = {}) => ({
@@ -370,7 +371,7 @@ test("compare choices are the pilot's own bookmarks and fits only, capped", asyn
 // Bans
 
 const BANNED = { ok: false, reason: "banned", status: 403, message: "Your account is banned, so you can't post, vote, comment or save." };
-/** A pilot with the Clerk admin role now (not in SITE_ADMIN_USER_IDS). */
+/** A second moderator, for the tests that put them on the list. */
 const MOD = { userId: "user_mod", name: "MOD" };
 
 /**
@@ -433,12 +434,12 @@ test("a banned pilot is refused on every write with a clear message, writes noth
   assert.equal((await vote(bob, { fitId: ids.showcase, voted: true })).ok, true);
 });
 
-test("a banned moderator (Clerk role, not a site admin) can't moderate either", async () => {
+test("a banned pilot can't moderate, even once they are on the moderator list", async () => {
   await db.query(`INSERT INTO pilots (user_id, name) VALUES ($1, $2)`, [MOD.userId, MOD.name]);
-  const mod = deps(authAs(MOD.userId, { adminRole: "active" }));
+  const mod = deps(authAs(MOD.userId, { moderators: [MOD.userId] }));
   assert.equal((await moderate(mod, { targetKind: "fit", targetId: ids.showcase, hidden: true })).ok, true);
   await moderate(mod, { targetKind: "fit", targetId: ids.showcase, hidden: false });
-  assert.equal((await banPilot(deps(authAs(ADMIN.userId)), { userId: MOD.userId, reason: "Abuse", hideAll: false })).ok, true, "a Clerk-role admin can be banned");
+  assert.equal((await banPilot(deps(authAs(ADMIN.userId)), { userId: MOD.userId, reason: "Abuse", hideAll: false })).ok, true, "not listed when banned");
   for (const name of ADMIN_CALLS) assert.deepEqual(await everyCall()[name](mod), BANNED, name);
   assert.equal((await getFit(db, ids.showcase)).status, "published");
 });
@@ -462,12 +463,11 @@ test("ban and unban: admins only, never yourself or a site admin, a pilot that e
   for (const call of [everyCall().banPilot, everyCall().unbanPilot]) {
     assert.equal((await call(deps(authAs(null)))).status, 401);
     assert.equal((await call(deps(authAs(BOB.userId)))).status, 403);
-    assert.equal((await call(deps(authAs(BOB.userId, { adminRole: "expired" })))).status, 403, "an expired role must re-verify first");
     assert.equal((await call(deps(authAs(ADMIN.userId, { enabled: false })))).status, 503);
   }
   assert.deepEqual(await banPilot(admin, { userId: ADMIN.userId, reason: "x", hideAll: false }), { ok: false, reason: "invalid", status: 400, message: "You can't ban yourself." });
   await db.query(`INSERT INTO pilots (user_id, name) VALUES ($1, $2)`, [MOD.userId, MOD.name]);
-  const mod = deps(authAs(MOD.userId, { adminRole: "active" }));
+  const mod = deps(authAs(MOD.userId, { moderators: [MOD.userId] }));
   assert.deepEqual(await banPilot(mod, { userId: ADMIN.userId, reason: "x", hideAll: false }), { ok: false, reason: "forbidden", status: 403, message: "Site admins can't be banned." });
   assert.deepEqual(await banPilot(mod, { userId: MOD.userId, reason: "x", hideAll: false }), { ok: false, reason: "invalid", status: 400, message: "You can't ban yourself." });
   assert.equal((await banPilot(admin, { userId: "user_nobody", reason: "x", hideAll: false })).status, 404);
@@ -488,17 +488,12 @@ test("a ban that hides everything hides the pilot's published fits and comments 
   assert.deepEqual((await listOpenReports(db)).reports.map((r) => r.id), [ids.commentReport], "the report on Alice's reply stays open");
 });
 
-test("two moderators banning each other at once: the ban is checked inside its transaction, so only one lands", async () => {
-  const OTHER = { userId: "user_mod2", name: "MOD2" };
-  for (const pilot of [MOD, OTHER]) await db.query(`INSERT INTO pilots (user_id, name) VALUES ($1, $2)`, [pilot.userId, pilot.name]);
-  const results = await Promise.all([
-    banPilot(deps(authAs(MOD.userId, { adminRole: "active" })), { userId: OTHER.userId, reason: "x", hideAll: false }),
-    banPilot(deps(authAs(OTHER.userId, { adminRole: "active" })), { userId: MOD.userId, reason: "y", hideAll: false }),
-  ]);
-  assert.equal(results.filter((result) => result.ok).length, 1, JSON.stringify(results));
-  assert.deepEqual(results.find((result) => !result.ok), BANNED);
-  const { rows } = await db.query(`SELECT count(*)::int AS n FROM pilot_bans`);
-  assert.equal(rows[0].n, 1);
+test("moderators can't ban each other", async () => {
+  await db.query(`INSERT INTO pilots (user_id, name) VALUES ($1, $2)`, [MOD.userId, MOD.name]);
+  const refusal = { ok: false, reason: "forbidden", status: 403, message: "Site admins can't be banned." };
+  const list = { moderators: [MOD.userId] };
+  assert.deepEqual(await banPilot(deps(authAs(ADMIN.userId, list)), { userId: MOD.userId, reason: "x", hideAll: false }), refusal);
+  assert.deepEqual(await banPilot(deps(authAs(MOD.userId, list)), { userId: ADMIN.userId, reason: "y", hideAll: false }), refusal);
 });
 
 test("publish refusals say whether the engine was unreachable, failed, or refused the fit", async () => {

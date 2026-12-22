@@ -1,34 +1,19 @@
 // Who is signed in and who may moderate. The session cookie is read through a one-method adapter so
 // the rules are testable without Next. Pure (no server-only import); auth.ts wires the real adapter.
 //
-// Name and admin role are read from Clerk once, at sign-in ("Sign in with Citadel", oidc.ts), and
-// carried in the session: a name or role changed in Clerk shows after the pilot signs in again.
-// SITE_ADMIN_USER_IDS is read on every request.
+// The name is read from the game once, at sign-in ("Sign in with Citadel", game-account.ts), and carried in the
+// session: a new callsign shows after the pilot signs in again. SITE_ADMIN_USER_IDS is read on every request, and
+// is all that makes a moderator.
 
 import { AuthError } from "./auth-errors.ts";
-import type { AdminRole } from "./session.ts";
 
+/** Shown for a pilot who hasn't chosen a callsign yet. */
 export const FALLBACK_AUTHOR_NAME = "PILOT";
 
 export type Author = { userId: string; name: string };
 
-/** The parts of a Clerk user the site reads, as named in Clerk's userinfo. */
-export type ClerkProfile = {
-  username: string | null;
-  firstName: string | null;
-  lastName: string | null;
-  publicMetadata: Readonly<Record<string, unknown>>;
-};
-
-/** What the session cookie says about the current request. `adminRole` is the Clerk role as of now (session.ts adminRoleOf). */
-export type SessionState = { userId: string; name: string; adminRole: AdminRole };
-
-/**
- * What moderation the signed-in pilot gets. "active": an admin now (listed in SITE_ADMIN_USER_IDS, or signed in
- * with the Clerk role less than a day ago): live controls. "reverify": signed in with the Clerk role more than a
- * day ago: a RE-VERIFY TO MODERATE link, and every moderation write still refuses. "none": nothing.
- */
-export type ModerationState = "active" | "reverify" | "none";
+/** What the session cookie says about the current request. */
+export type SessionState = { userId: string; name: string };
 
 export type SessionAdapter = {
   /** The signed-in pilot of the current request, or null. */
@@ -37,28 +22,12 @@ export type SessionAdapter = {
 
 export type AuthSettings = { authEnabled: boolean; adminUserIds: readonly string[] };
 
-/** Clerk username, else first and last name, else "PILOT". */
-export function displayName(profile: Pick<ClerkProfile, "username" | "firstName" | "lastName"> | null): string {
-  const username = profile?.username?.trim();
-  if (username) return username;
-  const full = [profile?.firstName, profile?.lastName]
-    .map((part) => part?.trim())
-    .filter(Boolean)
-    .join(" ");
-  return full || FALLBACK_AUTHOR_NAME;
-}
-
-/** Clerk public metadata `role: "admin"`. Unsafe metadata is user-writable and never consulted. */
-export function hasAdminRole(profile: Pick<ClerkProfile, "publicMetadata"> | null): boolean {
-  return profile?.publicMetadata.role === "admin";
-}
-
 export type Auth = {
   currentAuthor(): Promise<Author | null>;
   requireAuthor(): Promise<Author>;
+  /** Whether this pilot, signed in or not, is a moderator (SITE_ADMIN_USER_IDS). */
   isAdmin(userId: string): Promise<boolean>;
   requireAdmin(): Promise<Author>;
-  moderationState(): Promise<ModerationState>;
 };
 
 type Outcome<T> = { ok: true; value: T } | { ok: false };
@@ -108,19 +77,7 @@ export function createAuth(settings: AuthSettings, adapter: SessionAdapter): Aut
     },
 
     async isAdmin(userId) {
-      if (!settings.authEnabled) return false;
-      if (settings.adminUserIds.includes(userId)) return true;
-      // The role is known only for the signed-in pilot, from their session.
-      const who = await session();
-      return who.ok && who.value?.userId === userId && who.value.adminRole === "active";
-    },
-
-    async moderationState() {
-      if (!settings.authEnabled) return "none";
-      const who = await session();
-      if (!who.ok || !who.value) return "none";
-      if (settings.adminUserIds.includes(who.value.userId) || who.value.adminRole === "active") return "active";
-      return who.value.adminRole === "expired" ? "reverify" : "none";
+      return settings.authEnabled && settings.adminUserIds.includes(userId);
     },
 
     async requireAdmin() {

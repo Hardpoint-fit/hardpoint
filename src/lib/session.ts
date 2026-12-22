@@ -15,38 +15,18 @@ export const SIGN_IN_COOKIE = "__Host-citadel-signin";
 export const SESSION_LIFETIME_SECONDS = 30 * 24 * 60 * 60;
 /** Absolute limit from sign-in: past it the session is over, however recently the cookie was renewed. */
 export const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
-/** The admin role read at sign-in is trusted this long; after it, moderation needs a fresh sign-in. */
-export const ADMIN_ROLE_MAX_AGE_SECONDS = 24 * 60 * 60;
 /** A cookie older than this is re-issued on the next request (rolling expiry, never past SESSION_MAX_AGE_SECONDS from sign-in). */
 export const SESSION_REFRESH_AFTER_SECONDS = 24 * 60 * 60;
 export const SIGN_IN_LIFETIME_SECONDS = 10 * 60;
 
-/** What the site knows about a signed-in pilot. Name and admin role are read from Clerk at sign-in only. */
+/** What the site knows about a signed-in pilot. The name is read from the game at sign-in only. */
 export type Session = {
-  /** The OIDC `sub`: the Clerk user id (`user_...`), the id fits, comments and votes are stored under. */
+  /** The pilot's id, which fits, comments and votes are stored under: the game account's, or an old pilot's (fits/accounts.ts). */
   userId: string;
   name: string;
-  /**
-   * Clerk public metadata `role === "admin"` when the pilot signed in (the `adm` claim). Kept unchanged across
-   * refreshes for the session's whole life; whether the role still counts is `adminRole`, derived from it and the
-   * sign-in's age, never sealed.
-   */
-  wasAdminAtSignIn: boolean;
   /** When the pilot signed in (seconds since the epoch). Kept across refreshes. */
   issuedAt: number;
 };
-
-/**
- * The admin role a session carries now. "active": signed in with the role less than ADMIN_ROLE_MAX_AGE_SECONDS
- * ago, so it may moderate. "expired": signed in with the role longer ago than that; a fresh sign-in (re-verify)
- * reads the role again. "none": signed in without it.
- */
-export type AdminRole = "active" | "expired" | "none";
-
-export function adminRoleOf(session: Pick<Session, "wasAdminAtSignIn" | "issuedAt">, at = now()): AdminRole {
-  if (!session.wasAdminAtSignIn) return "none";
-  return at - session.issuedAt < ADMIN_ROLE_MAX_AGE_SECONDS ? "active" : "expired";
-}
 
 /** One sign-in in flight: what the callback must see again, and where to go afterwards. */
 export type SignInTransaction = { state: string; returnTo: string };
@@ -106,8 +86,7 @@ export async function sealSession(secret: Uint8Array, session: Session, at = now
   return seal(
     secret,
     "session",
-    // `adm` is the role read at sign-in, never the derived "admin now": a refresh re-seals it unchanged.
-    { sub: session.userId, name: session.name, adm: session.wasAdminAtSignIn, sia: session.issuedAt },
+    { sub: session.userId, name: session.name, sia: session.issuedAt },
     sessionCookieLifetime(session.issuedAt, at),
     at,
   );
@@ -117,20 +96,17 @@ export type OpenedSession = {
   session: Session;
   /** When this cookie was (re)issued. */
   refreshedAt: number;
-  /** The admin role as of `at`: it counts only within a day of sign-in. */
-  adminRole: AdminRole;
 };
 
 /** The session in a cookie, or null when it is missing, invalid, or its sign-in is 30 days old or more. */
 export async function openSession(secret: Uint8Array, value: string | undefined | null, at = now()): Promise<OpenedSession | null> {
   const payload = await unseal(secret, "session", value);
   if (!payload) return null;
-  const { sub, name, adm, sia, iat } = payload;
-  if (typeof sub !== "string" || !sub || typeof name !== "string" || typeof adm !== "boolean" || typeof sia !== "number" || typeof iat !== "number") return null;
+  const { sub, name, sia, iat } = payload;
+  if (typeof sub !== "string" || !sub || typeof name !== "string" || typeof sia !== "number" || typeof iat !== "number") return null;
   const age = at - sia;
   if (age >= SESSION_MAX_AGE_SECONDS || age < -60) return null;
-  const session: Session = { userId: sub, name, wasAdminAtSignIn: adm, issuedAt: sia };
-  return { session, refreshedAt: iat, adminRole: adminRoleOf(session, at) };
+  return { session: { userId: sub, name, issuedAt: sia }, refreshedAt: iat };
 }
 
 export async function sealSignIn(secret: Uint8Array, transaction: SignInTransaction): Promise<string> {

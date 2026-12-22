@@ -43,7 +43,7 @@ import {
 export type ActionAuth = {
   requireAuthor(): Promise<Author>;
   requireAdmin(): Promise<Author>;
-  /** Listed in SITE_ADMIN_USER_IDS, or the signed-in pilot with the admin role now (auth-core isAdmin). */
+  /** Listed in SITE_ADMIN_USER_IDS (auth-core isAdmin). */
   isAdmin(userId: string): Promise<boolean>;
 };
 

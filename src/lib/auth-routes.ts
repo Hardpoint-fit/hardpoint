@@ -6,7 +6,6 @@ import { describeAuthError } from "./auth-core.ts";
 import { SIGN_IN_OUTAGE_MESSAGE, SIGN_IN_UNAVAILABLE_MESSAGE } from "./auth-errors.ts";
 import type { SiteConfig } from "./config.ts";
 import { GAME_TIMEOUT_MS, SignInError, beginSignIn, completeSignIn, safeReturnTo } from "./game-account.ts";
-import { REVERIFY_PARAM, reverifyHref } from "./reverify.ts";
 import {
   SESSION_COOKIE,
   SESSION_LIFETIME_SECONDS,
@@ -84,18 +83,15 @@ function redirect(location: string, status: 302 | 303 | 307 | 308, cookies: stri
 const notConfigured = () => page(503, SIGN_IN_UNAVAILABLE_MESSAGE, "Browsing and building work; saving, publishing, commenting and voting need sign-in.");
 
 /**
- * GET /auth/signin?returnTo=/path — sends the browser to Citadel's sign-in, always from the canonical host. It
- * runs whether or not the pilot is signed in already, so `&reverify=1` (reverify.ts) is a sign-in like any other:
- * the callback reads the admin role fresh and replaces the session.
+ * GET /auth/signin?returnTo=/path — sends the browser to the game's sign-in, always from the canonical host. It runs
+ * whether or not the pilot is signed in already; the callback replaces the session.
  */
 export async function handleSignIn(request: Request, config: SiteConfig): Promise<Response> {
   if (!config.authEnabled || !config.sessionSecret) return notConfigured();
-  const url = new URL(request.url);
-  const returnTo = safeReturnTo(url.searchParams.get("returnTo"));
+  const returnTo = safeReturnTo(new URL(request.url).searchParams.get("returnTo"));
   // The game sends pilots back to one address; a sign-in begun on www, fits.alpha or the Railway domain restarts there.
   if (requestHost(request) !== new URL(config.siteUrl).host) {
-    const reverify = url.searchParams.get(REVERIFY_PARAM) === "1";
-    return redirect(`${config.siteUrl}${reverify ? reverifyHref(returnTo) : `/auth/signin?${new URLSearchParams({ returnTo })}`}`, 307);
+    return redirect(`${config.siteUrl}/auth/signin?${new URLSearchParams({ returnTo })}`, 307);
   }
   const { url: authorize, transaction } = beginSignIn(config.gameOrigin, returnTo);
   return redirect(authorize.href, 302, [cookieHeader(SIGN_IN_COOKIE, await sealSignIn(config.sessionSecret, transaction), SIGN_IN_LIFETIME_SECONDS)]);
@@ -134,7 +130,7 @@ export async function handleCallback(
         console.error("auth callback: recording the pilot failed:", describeDatabaseError(error));
       });
     }
-    const session = { userId, name: account.name, wasAdminAtSignIn: false, issuedAt: Math.floor(Date.now() / 1000) };
+    const session = { userId, name: account.name, issuedAt: Math.floor(Date.now() / 1000) };
     return redirect(`${config.siteUrl}${returnTo}`, 303, [clearSignIn, cookieHeader(SESSION_COOKIE, await sealSession(secret, session), SESSION_LIFETIME_SECONDS)]);
   } catch (error) {
     const kind = error instanceof SignInError ? error.kind : "invalid";
