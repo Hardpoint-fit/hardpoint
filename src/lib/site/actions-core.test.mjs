@@ -443,6 +443,20 @@ test("a banned moderator (Clerk role, not a site admin) can't moderate either", 
   assert.equal((await getFit(db, ids.showcase)).status, "published");
 });
 
+test("a game account linked to an old pilot since it signed in can't write until it signs in again", async () => {
+  // The session still names the account; the link has removed its pilot row.
+  await db.query(`INSERT INTO pilot_accounts (account_id, user_id) VALUES ('gameAccount1', $1)`, [BOB.userId]);
+  const stale = deps(authAs("gameAccount1"));
+  const refusal = { ok: false, reason: "unauthenticated", status: 401, message: "Your account now opens your old pilot. Sign out and sign in again." };
+  for (const [name, call] of Object.entries(everyCall())) {
+    if (ADMIN_CALLS.includes(name) || READS.includes(name)) continue;
+    assert.deepEqual(await call(stale), refusal, name);
+  }
+  const { rows } = await db.query(`SELECT (SELECT count(*)::int FROM pilots WHERE user_id = 'gameAccount1') AS pilots, (SELECT count(*)::int FROM write_budget_windows WHERE user_id = 'gameAccount1') AS spent`);
+  assert.deepEqual(rows, [{ pilots: 0, spent: 0 }], "no second pilot appears, and no budget is spent");
+  assert.equal((await vote(deps(authAs(BOB.userId)), { fitId: ids.showcase, voted: true })).ok, true, "the old pilot writes as before");
+});
+
 test("ban and unban: admins only, never yourself or a site admin, a pilot that exists, a reason of 1 to 500", async () => {
   const admin = deps(authAs(ADMIN.userId));
   for (const call of [everyCall().banPilot, everyCall().unbanPilot]) {

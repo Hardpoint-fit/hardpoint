@@ -99,7 +99,7 @@ CREATE TABLE IF NOT EXISTS write_budget_windows (
 );
 
 -- Pilots: the one owner of a pilot's display name, avatar and bio. A row is upserted at every sign-in
--- (name from the session, avatar from Clerk's `picture`), and a write by a signed-in pilot without one
+-- (the name is the callsign; the game sends no avatar, so signing in clears an old one), and a write by a signed-in pilot without one
 -- (a session issued before this table existed) creates it from the session name (queries.ts ensurePilot).
 -- Fits and comments name their author only by user id and join here to read the name.
 CREATE TABLE IF NOT EXISTS pilots (
@@ -298,6 +298,15 @@ CREATE INDEX IF NOT EXISTS fit_comments_author_idx ON fit_comments (author_user_
 -- The admin pilot list pages newest first.
 CREATE INDEX IF NOT EXISTS pilots_recent_idx ON pilots (created_at DESC, user_id DESC);
 
+-- Schema 11: old pilots and the game accounts they sign in with now (accounts.ts, link-pilot.mjs). `account_id` is
+-- the game's id for the account; `user_id` is the pilot it signs in as. An account without a row is its own pilot.
+CREATE TABLE IF NOT EXISTS pilot_accounts (
+  account_id text PRIMARY KEY,
+  user_id text NOT NULL UNIQUE REFERENCES pilots (user_id) ON DELETE CASCADE,
+  linked_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (account_id <> user_id)
+);
+
 INSERT INTO schema_version (version) VALUES (1) ON CONFLICT DO NOTHING;
 INSERT INTO schema_version (version) VALUES (2) ON CONFLICT DO NOTHING;
 INSERT INTO schema_version (version) VALUES (3) ON CONFLICT DO NOTHING;
@@ -308,3 +317,4 @@ INSERT INTO schema_version (version) VALUES (7) ON CONFLICT DO NOTHING;
 INSERT INTO schema_version (version) VALUES (8) ON CONFLICT DO NOTHING;
 INSERT INTO schema_version (version) VALUES (9) ON CONFLICT DO NOTHING;
 INSERT INTO schema_version (version) VALUES (10) ON CONFLICT DO NOTHING;
+INSERT INTO schema_version (version) VALUES (11) ON CONFLICT DO NOTHING;

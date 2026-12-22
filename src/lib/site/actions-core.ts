@@ -1,7 +1,8 @@
 // The work behind the site's server actions, over injected dependencies so tests can run it on pglite
 // with any auth state. Every write authenticates first (requireAuthor / requireAdmin), so a site
 // without sign-in refuses with 503 before touching the database, and then refuses a banned pilot
-// (bans.ts assertNotBanned, in withAuthor, the one path every write takes). Results are values, never
+// (bans.ts assertNotBanned) and an account linked to an old pilot since it signed in (accounts.ts), both in
+// withAuthor, the one path every write takes. Results are values, never
 // throws: the UI shows `message`. Nothing here logs a body, a comment or a token.
 import { AuthError, toAuthRefusal, type AuthErrorReason } from "../auth-errors";
 import type { Author } from "../auth-core";
@@ -16,6 +17,7 @@ import { parseBrowseParams } from "../fits/filters";
 import { DESCRIPTION_MAX } from "../fits/limits";
 import { renderMarkdown } from "../fits/markdown";
 import { setBio, setFollow } from "../fits/pilots";
+import { isLinkedAccount } from "../fits/accounts";
 import { assertNotBanned, banPilot as banPilotRow, unbanPilot as unbanPilotRow, PilotBannedError, BANNED_MESSAGE, type HiddenContent } from "../fits/bans";
 import { markAllRead, openNotification as openNotificationRow, type OpenedNotification } from "../fits/notifications";
 import {
@@ -69,6 +71,7 @@ export type ActionRefusal = {
 
 export type ActionResult<T extends object = object> = ({ ok: true } & T) | ActionRefusal;
 
+export const LINKED_ACCOUNT_MESSAGE = "Your account now opens your old pilot. Sign out and sign in again.";
 export const DATABASE_DOWN_MESSAGE = "Fits are unavailable right now. Try again in a moment.";
 
 const DATA_STATUS: Record<FitDataError["code"], number> = { invalid: 400, not_found: 404, forbidden: 403, not_valid: 409 };
@@ -97,8 +100,9 @@ async function run<T extends object>(what: string, work: () => Promise<ActionRes
 }
 
 /**
- * Runs a signed-in call. Every write (`budget`, `admin`, `own`) authenticates, then refuses a banned pilot
- * (assertNotBanned: this is the one place it is called, so no write path can miss it), then spends one from the
+ * Runs a signed-in call. Every write (`budget`, `admin`, `own`) authenticates, then refuses an account that has
+ * been linked to an old pilot since it signed in, and a banned pilot (this is the one place both are checked, so
+ * no write path can miss them), then spends one from the
  * author's `budget` (write-limits.ts) before the work, so a refused write changes nothing. Moderation passes
  * `admin` and no budget. `own` is for a pilot's marker on their own rows (reading a notification): no budget, and
  * the work's SQL is scoped to the viewer. `read` is a signed-in read that writes nothing; a ban doesn't stop it.
@@ -113,7 +117,11 @@ async function withAuthor<T extends object>(
     const author = "admin" in access ? await deps.auth.requireAdmin() : await deps.auth.requireAuthor();
     const db = databaseOf(deps);
     if (!db) return refuse("unavailable", 503, DATABASE_DOWN_MESSAGE);
-    if (!("read" in access)) await assertNotBanned(db, author.userId);
+    if (!("read" in access)) {
+      // The session was issued before the link: writing under the account's id would split the pilot in two.
+      if (await isLinkedAccount(db, author.userId)) throw new AuthError(401, LINKED_ACCOUNT_MESSAGE);
+      await assertNotBanned(db, author.userId);
+    }
     if ("budget" in access) {
       const spent = await spendWriteBudget(db, author.userId, access.budget, deps.now?.());
       if (!spent.ok) return { ...refuse("rate_limited", 429, slowDownMessage(spent.retryAfterMs)), retryAfterMs: spent.retryAfterMs };
