@@ -6,10 +6,12 @@ import { getConfig } from "#/lib/site-config";
 export const dynamic = "force-dynamic";
 
 export function GET(request: Request) {
-  return handleCallback(request, getConfig(), async (pilot) => {
-    const database = getDatabase();
-    // Without a database there is nothing to record; the site runs read-only.
-    if (database.status !== "ready") return;
-    await upsertPilotAtSignIn(database.db, { userId: pilot.userId, name: pilot.name, avatarUrl: pilot.picture });
+  const database = getDatabase();
+  // Without a database there is nothing to record; the site runs read-only.
+  if (database.status !== "ready") return handleCallback(request, getConfig());
+  const { db } = database;
+  return handleCallback(request, getConfig(), {
+    // The game sends no picture, so every pilot who signs in gets the placeholder.
+    onSignedIn: ({ userId, name }) => upsertPilotAtSignIn(db, { userId, name, avatarUrl: null }),
   });
 }
