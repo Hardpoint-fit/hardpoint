@@ -29,7 +29,7 @@ export type Session = {
 };
 
 /** One sign-in in flight: what the callback must see again, and where to go afterwards. */
-export type SignInTransaction = { state: string; returnTo: string };
+export type SignInTransaction = { state: string; nonce: string; codeVerifier: string; returnTo: string };
 
 type Purpose = "session" | "signin";
 const keys = new Map<string, Promise<Uint8Array>>();
@@ -116,9 +116,9 @@ export async function sealSignIn(secret: Uint8Array, transaction: SignInTransact
 export async function openSignIn(secret: Uint8Array, value: string | undefined | null): Promise<SignInTransaction | null> {
   const payload = await unseal(secret, "signin", value);
   if (!payload) return null;
-  const { state, returnTo } = payload;
-  if (typeof state !== "string" || typeof returnTo !== "string") return null;
-  return { state, returnTo };
+  const { state, nonce, codeVerifier, returnTo } = payload;
+  if (typeof state !== "string" || typeof nonce !== "string" || typeof codeVerifier !== "string" || typeof returnTo !== "string") return null;
+  return { state, nonce, codeVerifier, returnTo };
 }
 
 /** A Set-Cookie value with the attributes every site cookie carries: HttpOnly, Secure, SameSite=Lax, Path=/, host-only. */

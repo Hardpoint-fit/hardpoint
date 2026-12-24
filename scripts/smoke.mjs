@@ -18,7 +18,7 @@ import pg from "pg";
 import { startStubEngine } from "../src/lib/engine/stub-engine.mjs";
 import { applySchema } from "../src/lib/fits/migrate.mjs";
 import { seedSite } from "../src/lib/site/seed.mjs";
-import { startFakeGame } from "../src/lib/fake-game.mjs";
+import { startFakeIdp } from "../src/lib/fake-idp.mjs";
 
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const standalone = join(appRoot, ".next/standalone");
@@ -200,25 +200,23 @@ try {
   // Sign-in not configured: the header says so, the auth routes answer 503, www still goes to the apex.
   await check(up, "/", { has: ["Sign-in isn&#x27;t configured on this site yet"], lacks: ["/auth/signin"] });
   await check(up, "/auth/signin?returnTo=%2F", { status: 503, has: ["Sign-in isn&#39;t configured on this site yet"] });
-  await check(up, "/auth/callback?token=x&state=y", { status: 503 });
+  await check(up, "/auth/callback?code=x&state=y", { status: 503 });
   await checkWww(up, "www.hardpoint.fit", "/fits/abc?x=1", "https://hardpoint.fit/fits/abc?x=1");
   up.child.kill();
 
   // ---- Sign in with Citadel, against a local fake game ---------------------------------------
-  const game = await startFakeGame();
+  const idp = await startFakeIdp();
   try {
-    const authed = await startSite((origin) => {
-      game.siteOrigin = origin;
-      return {
-        DATABASE_URL: databaseUrl,
-        GAME_DATA_API_URL: stub.url,
-        GAME_ORIGIN: game.origin,
-        GAME_SERVICE_SECRET: game.secret,
-        SESSION_SECRET: Buffer.alloc(48, 3).toString("base64"),
-        SITE_URL: origin,
-        SITE_ADMIN_USER_IDS: BOB_ID,
-      };
-    });
+    const authed = await startSite((origin) => ({
+      DATABASE_URL: databaseUrl,
+      GAME_DATA_API_URL: stub.url,
+      CITADEL_OAUTH_ISSUER: idp.issuer,
+      CITADEL_OAUTH_CLIENT_ID: idp.clientId,
+      CITADEL_OAUTH_CLIENT_SECRET: idp.clientSecret,
+      SESSION_SECRET: Buffer.alloc(48, 3).toString("base64"),
+      SITE_URL: origin,
+      SITE_ADMIN_USER_IDS: BOB_ID,
+    }));
     sites.push(authed);
     results.push("== sign in with citadel");
     await check(authed, "/", { has: ["/auth/signin?returnTo=%2F", "Sign in"], lacks: ["Sign-in isn&#x27;t configured"] });
@@ -227,8 +225,8 @@ try {
     const signIn = async (path) => {
       const start = await fetch(`${authed.url}/auth/signin?returnTo=${encodeURIComponent(path)}`, { redirect: "manual" });
       assert.equal(start.status, 302, "signin redirects to the game");
-      const back = await game.authorize(start.headers.get("location"));
-      assert.equal(`${back.origin}${back.pathname}`, `${authed.url}/auth/callback`);
+      const back = idp.authorize(start.headers.get("location"));
+      assert.equal(back.origin, authed.url, "the redirect URI is SITE_URL/auth/callback");
       const signInCookie = Object.entries(cookiesOf(start)).map(([k, v]) => `${k}=${v}`).join("; ");
       const callback = await fetch(back, { redirect: "manual", headers: { cookie: signInCookie } });
       assert.equal(callback.status, 303, "callback signs in");
@@ -240,7 +238,7 @@ try {
     };
     const as = (value, path) => fetch(authed.url + path, { redirect: "manual", headers: { cookie: `__Host-citadel-session=${value}` } });
 
-    const account = game.account.id;
+    const account = idp.account.id;
     const first = await signIn(`/fits/${ids.showcase}`);
     const page = await (await as(first, "/")).text();
     assert.ok(page.includes("AHAB") && page.includes("Sign out") && page.includes('action="/auth/signout"'), "header shows the callsign and SIGN OUT");
@@ -275,7 +273,7 @@ try {
     results.push("303 POST /auth/signout (cleared); 403 cross-site");
     authed.child.kill();
   } finally {
-    await game.close();
+    await idp.close();
   }
 
   // ---- Engine down since start: stored verdicts, a banner, no 500 --------------------------

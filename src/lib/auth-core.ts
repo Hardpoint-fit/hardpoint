@@ -1,7 +1,7 @@
 // Who is signed in and who may moderate. The session cookie is read through a one-method adapter so
 // the rules are testable without Next. Pure (no server-only import); auth.ts wires the real adapter.
 //
-// The name is read from the game once, at sign-in ("Sign in with Citadel", game-account.ts), and carried in the
+// The name is read from the game once, at sign-in ("Sign in with Citadel", oidc.ts), and carried in the
 // session: a new callsign shows after the pilot signs in again. SITE_ADMIN_USER_IDS is read on every request, and
 // is all that makes a moderator.
 

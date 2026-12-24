@@ -5,8 +5,9 @@
 #
 #   deploy.sh setup                 reconcile the site's services, settings, variables and domains (safe to re-run)
 #   deploy.sh dns                   print the DNS records the custom domains need
-#   deploy.sh signin                turn on "Sign in with Citadel": the secret shared with the game, from the
-#                                   clipboard; also sets SESSION_SECRET once and SITE_URL
+#   deploy.sh oauth <client_id>     turn on "Sign in with Citadel": the site's client ID at the game as the
+#                                   argument, its client secret on the clipboard; also sets SESSION_SECRET
+#                                   once and SITE_URL
 #
 # Railway builds the site and the cron from GitHub: a push to $BRANCH of $GITHUB_REPO deploys both, once
 # CI passes on the commit. A site change that needs a newer API ships after that API is live.
@@ -126,26 +127,27 @@ dns() {
   done
 }
 
-# "Sign in with Citadel": the site and the game share a secret, which the site's server sends when it asks the game
-# who signed in. The game holds the same value for this site. It comes from the clipboard, so it never appears in
+# "Sign in with Citadel": the game knows this site as one of its services. Takes the site's client ID, from the
+# game's console, as the argument and its client secret from the clipboard, so the secret never appears in
 # argv, history or output; secrets go to Railway through --stdin. SESSION_SECRET (the session cookies' key) is
-# generated once and kept on later runs, since replacing it signs everyone out. The variables of the retired Clerk
-# sign-in are deleted.
-signin() {
-  local secret session_secret variables old
+# generated once and kept on later runs, since replacing it signs everyone out. The retired Clerk settings are
+# deleted, an issuer among them: the site's default is the game.
+oauth() {
+  local client_id=${1:-} secret session_secret variables
+  [[ -n "$client_id" && "$client_id" != *[[:space:]]* ]] || die "usage: deploy.sh oauth <client_id>  (client secret on the clipboard)"
   secret=$(pbpaste) || die "cannot read the clipboard (pbpaste)"
-  [[ -n "$secret" ]] || die "the clipboard is empty; copy the secret shared with the game first"
-  [[ "$secret" != *[[:space:]]* ]] || die "the clipboard holds more than one word; copy only the secret shared with the game"
-  # As src/lib/config.ts requires: a shorter one leaves sign-in off.
-  ((${#secret} >= 32)) || die "the secret on the clipboard is shorter than 32 characters"
+  [[ -n "$secret" ]] || die "the clipboard is empty; copy the site's client secret first"
+  [[ "$secret" != *[[:space:]]* ]] || die "the clipboard holds more than one word; copy only the site's client secret"
   link
-  # Only the names are kept: whether SESSION_SECRET and the retired variables exist.
+  # Only the names are kept: whether SESSION_SECRET and the retired settings exist.
   variables=$(railway variable list -s site --json | jq -c 'keys') || die "cannot read the site's variables"
-  printf '%s' "$secret" | railway variable set GAME_SERVICE_SECRET --stdin -s site --skip-deploys >/dev/null \
-    || die "could not set GAME_SERVICE_SECRET"
+  printf '%s' "$client_id" | railway variable set CITADEL_OAUTH_CLIENT_ID --stdin -s site --skip-deploys >/dev/null \
+    || die "could not set CITADEL_OAUTH_CLIENT_ID"
+  printf '%s' "$secret" | railway variable set CITADEL_OAUTH_CLIENT_SECRET --stdin -s site --skip-deploys >/dev/null \
+    || die "could not set CITADEL_OAUTH_CLIENT_SECRET"
   secret=""
-  pbcopy </dev/null || die "could not clear the clipboard; clear it by hand, it still holds the secret"
-  log "set GAME_SERVICE_SECRET and cleared the clipboard"
+  pbcopy </dev/null || die "could not clear the clipboard; clear it by hand, it still holds the client secret"
+  log "set CITADEL_OAUTH_CLIENT_SECRET and cleared the clipboard"
   if [[ "$(jq 'index("SESSION_SECRET") != null' <<<"$variables")" != true ]]; then
     session_secret=$(openssl rand -base64 48 | tr -d '\n') || die "openssl rand failed"
     printf '%s' "$session_secret" | railway variable set SESSION_SECRET --stdin -s site --skip-deploys >/dev/null \
@@ -156,7 +158,8 @@ signin() {
   fi
   printf '%s' "$SITE_URL" | railway variable set SITE_URL --stdin -s site --skip-deploys >/dev/null || die "could not set SITE_URL"
   # Last, because a delete can't skip its deploy: by now that deploy has everything it needs.
-  for old in CITADEL_OAUTH_ISSUER CITADEL_OAUTH_CLIENT_ID CITADEL_OAUTH_CLIENT_SECRET NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY CLERK_SECRET_KEY; do
+  local old
+  for old in CITADEL_OAUTH_ISSUER NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY CLERK_SECRET_KEY; do
     if [[ "$(jq --arg n "$old" 'index($n) != null' <<<"$variables")" == true ]]; then
       railway variable delete "$old" -s site >/dev/null || die "could not delete $old"
       log "deleted $old"
@@ -165,12 +168,12 @@ signin() {
   # One explicit redeploy after every variable is saved: a deploy triggered by a variable change can start
   # before the earlier --skip-deploys sets land, and boot without sign-in.
   railway redeploy -s site -y >/dev/null || die "could not redeploy site"
-  log "sign-in configured on site; it redeploys now"
+  log "sign-in configured on site; it redeploys now. Its return address at the game must be $SITE_URL/auth/callback"
 }
 
 case ${1:-} in
   setup) setup ;;
   dns) link; dns ;;
-  signin) signin ;;
+  oauth) shift; oauth "$@" ;;
   *) awk 'NR > 1 && /^# Needs/ { exit } NR > 1 { sub(/^# ?/, ""); print }' "$0"; exit 1 ;;
 esac

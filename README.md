@@ -77,8 +77,8 @@ All optional, read at run time by `src/lib/config.ts` (through the server-only `
 | `GAME_DATA_API_URL` | The game data API's public URL (`https://api.thecitadel.com`). Browsers call it for evaluate, import, export, item facts, grid mods and rolls, and load item art from it: the catalog's `/v1/art/...` URLs are made absolute with it. Also the server's fallback. |
 | `GAME_DATA_API_INTERNAL_URL` | The API's URL for the server (Railway private network). Server reads, the cron, and the share card's art fetches use it. |
 | `DATABASE_URL` | Fits database (Postgres). `node src/lib/fits/migrate.mjs` applies `src/lib/fits/schema.sql` and runs before the server in the container. |
-| `GAME_SERVICE_SECRET`, `SESSION_SECRET` | "Sign in with Citadel". `authEnabled` is true only when both are set. `GAME_SERVICE_SECRET` is the secret the site shares with the game: one word of at least 32 characters, the same value on both sides. `SESSION_SECRET` is base64 of at least 32 random bytes (`openssl rand -base64 48`); it keys the session cookies, so changing it signs everyone out. |
-| `GAME_ORIGIN` | The game pilots sign in at. Default `https://beta.thecitadel.com`. Must be https, except on this machine. |
+| `CITADEL_OAUTH_CLIENT_ID`, `CITADEL_OAUTH_CLIENT_SECRET`, `SESSION_SECRET` | "Sign in with Citadel". `authEnabled` is true only when all three are set. The first two are this site's ID and key at the game, from its console. `SESSION_SECRET` is base64 of at least 32 random bytes (`openssl rand -base64 48`); it keys the session cookies, so changing it signs everyone out. |
+| `CITADEL_OAUTH_ISSUER` | The game pilots sign in at. Default `https://beta.thecitadel.com`. Must be https, except on this machine. |
 | `SITE_URL` | The canonical origin. Default `https://hardpoint.fit`. Sign-in completes at `SITE_URL/auth/callback`, and `www.<its host>` 308-redirects to it. Locally: `http://localhost:3000`. |
 | `SITE_ADMIN_USER_IDS` | Comma-separated pilot ids that may moderate, and the only thing that makes a moderator. A pilot's id is the last part of their profile's address, `/u/<id>`. |
 | `PORT` | Listen port (default 3000). |
@@ -87,17 +87,17 @@ The browser learns its config from the server: the root layout reads the environ
 
 ## Sign in with Citadel
 
-Pilots sign in with their game account. The game does the signing in and tells the site who it was, so the site never handles a password. `jose` seals the cookies.
+Pilots sign in with their game account. The game does the signing in and tells the site who it was, so the site never handles a password. To the game the site is one of its services, and the exchange is standard OpenID Connect: `oauth4webapi` runs the protocol checks, and `jose` verifies the ID token's signature against the game's published keys and seals the cookies.
 
-- `GET /auth/signin?returnTo=/path` (`src/lib/auth-routes.ts`, `src/lib/game-account.ts`) moves to `SITE_URL` if the request came to another host, then redirects to the game's `/api/site-auth/authorize?for=hardpoint&state=...`. The `state` is random and kept with `returnTo` in a 10-minute encrypted cookie, `__Host-citadel-signin`. `returnTo` must be a path on this site (`safeReturnTo`); anything else becomes `/`.
-- The game sends the pilot back to `GET /auth/callback` with the `state` and a token that works once, within a minute. The site checks the `state` against the cookie, then its server posts the token to the game's `/api/site-auth/identity` with `GAME_SERVICE_SECRET` as the bearer. From the answer it reads the account's `id` and `callsign` and nothing else. A pilot who hasn't chosen a callsign is shown as `PILOT`.
+- `GET /auth/signin?returnTo=/path` (`src/lib/auth-routes.ts`, `src/lib/oidc.ts`) moves to `SITE_URL` if the request came to another host, then redirects to the game with PKCE (S256), `state` and `nonce`, which it keeps with `returnTo` in a 10-minute encrypted cookie, `__Host-citadel-signin`. `returnTo` must be a path on this site (`safeReturnTo`); anything else becomes `/`.
+- The game sends the pilot back to `GET /auth/callback` with a code that works once. The site checks `state` and the `iss` parameter, redeems the code with its key and the PKCE verifier, and verifies the ID token (signature, `iss`, `aud`, `exp`, `nonce`). From the ID token it reads the account's id (`sub`) and callsign (`preferred_username`) and nothing else. A pilot who hasn't chosen a callsign is shown as `PILOT`.
 - The account's id is the pilot's id, as stored in `author_user_id`, unless the account is linked to an old pilot (Old pilots, below). If that lookup fails, sign-in stops with a 503: carrying on would sign an old pilot in as a new, empty one.
 - The session is `__Host-citadel-session`: a JWE (`dir`, A256GCM, key derived from `SESSION_SECRET` with HKDF), HttpOnly, Secure, SameSite=Lax, host-only on `SITE_URL`'s host, re-issued by the proxy once it is a day old but never valid past 30 days from sign-in, after which it is cleared. It holds the pilot's id and name. The name is read at sign-in only, so a new callsign shows at the next sign-in. No server-side store.
 - `POST /auth/signout` clears it, and is refused unless `Origin` (or `Sec-Fetch-Site: same-origin`) shows it came from the site.
 - `src/lib/auth.ts` reads the session for `currentAuthor`, `requireAuthor`, `isAdmin` and `requireAdmin` (rules in `auth-core.ts`): reads never throw; writes refuse 401 signed out and 503 when sign-in isn't configured. A moderator is a pilot listed in `SITE_ADMIN_USER_IDS`, read on every request.
 - A banned pilot (`pilot_bans`, `src/lib/fits/bans.ts`) is refused on every write with "Your account is suspended from posting.": actions-core checks it on the one path every write takes. Reads stay open, and site admins can't be banned.
 
-Tests run the whole flow against a local fake game (`src/lib/fake-game.mjs`), and `pnpm smoke` signs in through it on the built server.
+Tests run the whole flow against a local fake game (`src/lib/fake-idp.mjs`), and `pnpm smoke` signs in through it on the built server.
 
 ### Old pilots
 
@@ -143,7 +143,7 @@ Railway builds `site` and `reevaluate` from GitHub: every push to `main` deploys
 
 - `deploy/deploy.sh setup` reconciles the services, their settings, variables and domains, and is safe to re-run. The game data API's deploy script creates the project and owns `api`, and neither script touches the other's services.
 - `deploy/deploy.sh dns` prints the DNS records the custom domains need. `hardpoint.fit` is registered on Namecheap. The `thecitadel.com` zone is in Vercel (team `thecitadelgame`).
-- `deploy/deploy.sh signin` turns on "Sign in with Citadel" (next section).
+- `deploy/deploy.sh oauth <client_id>` turns on "Sign in with Citadel" (next section).
 
 `setup` sets these variables. `site` gets `PORT=3000`, `SITE_URL=https://hardpoint.fit`, `GAME_DATA_API_URL=https://api.thecitadel.com`, `GAME_DATA_API_INTERNAL_URL` (the API's private domain and port, `http://engine.railway.internal:8080`) and `DATABASE_URL=${{Postgres.DATABASE_URL}}`. `reevaluate` gets the same `GAME_DATA_API_INTERNAL_URL` and `DATABASE_URL`. Change them in the script and re-run it, not in the dashboard.
 
@@ -151,11 +151,13 @@ Railway builds `site` and `reevaluate` from GitHub: every push to `main` deploys
 
 Until sign-in is configured the site is read-only. Browsing, building, evaluating and copying fit strings work. Saving, publishing, commenting, voting and reporting say "Sign-in isn't configured on this site yet".
 
-1. **The game.** It has to know this site by the name `hardpoint`, with the address `https://hardpoint.fit/auth/callback` and a secret of its own (`openssl rand -hex 32`). One address is enough: a sign-in started on `www.hardpoint.fit`, `fits.alpha.thecitadel.com` or the Railway domain moves to `hardpoint.fit` first. Do this before the next step: until the game knows the site, no sign-in completes.
-2. **The site.** Copy the same secret to the clipboard, alone (no spaces or newline), and run `deploy/deploy.sh signin`. It sets `GAME_SERVICE_SECRET` on `site`. It generates `SESSION_SECRET` if the site has none, and keeps an existing one, since replacing it signs everyone out. It sets `SITE_URL`, and deletes the variables of the retired Clerk sign-in if present. Secrets reach Railway through `--stdin` and are never printed. The clipboard is cleared once the secret is set. The site then redeploys with sign-in on.
+1. **The game.** In the game's console, open Services and add this site: any name, the return address `https://hardpoint.fit/auth/callback`, "Our own site" ticked, and email left off. One address is enough: a sign-in started on `www.hardpoint.fit`, `fits.alpha.thecitadel.com` or the Railway domain moves to `hardpoint.fit` first. "Our own site" has to be ticked, because it decides the pilots' ids: ticked, a pilot's id is their game account's id. Unticked, the game makes one up for this site, and the site refuses the sign-in. The console then shows the site's ID and, once, its key.
+2. **The site.** Copy the key to the clipboard, alone (no spaces or newline), and run `deploy/deploy.sh oauth <client_id>` with the ID. It sets `CITADEL_OAUTH_CLIENT_ID` and `CITADEL_OAUTH_CLIENT_SECRET` on `site`. It generates `SESSION_SECRET` if the site has none, and keeps an existing one, since replacing it signs everyone out. It sets `SITE_URL`, and deletes the settings of the retired Clerk sign-in if present. Secrets reach Railway through `--stdin` and are never printed. The clipboard is cleared once the key is set. The site then redeploys with sign-in on.
 3. **Moderators.** Set `SITE_ADMIN_USER_IDS` on `site` to the pilot ids that may moderate. Without it nobody can. An old pilot is listed under their old id, once their account is linked.
 
 `railway variable list -s site --json | jq keys` shows which variables are set.
+
+If the key leaks, or is lost, make a new one on the console's Services page and repeat step 2 with it. The old key stops working at once, so nobody can sign in until the site has the new one. Pilots already signed in stay signed in.
 
 ## Docker
 

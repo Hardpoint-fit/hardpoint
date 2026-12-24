@@ -5,8 +5,8 @@ import { after, before, beforeEach, test } from "node:test";
 import { createAuth } from "./auth-core.ts";
 import { canonicalRedirect, handleCallback, handleSignIn, handleSignOut, refreshedSessionCookie } from "./auth-routes.ts";
 import { parseConfig } from "./config.ts";
-import { startFakeGame } from "./fake-game.mjs";
-import { safeReturnTo } from "./game-account.ts";
+import { startFakeIdp } from "./fake-idp.mjs";
+import { forgetProviders, safeReturnTo } from "./oidc.ts";
 import { SESSION_COOKIE, SIGN_IN_COOKIE, openSession, readCookie, sealSession } from "./session.ts";
 
 const DAY = 24 * 3600;
@@ -14,20 +14,25 @@ const DAY = 24 * 3600;
 const SITE = "https://fits.test";
 const SESSION_SECRET = Buffer.alloc(48, 7).toString("base64");
 
-let game;
+let idp;
 let config;
 before(async () => {
-  game = await startFakeGame({ siteOrigin: SITE });
+  idp = await startFakeIdp();
 });
-after(() => game.close());
+after(() => idp.close());
 beforeEach(() => {
-  game.account = { id: "gameAccount1", callsign: "AHAB" };
-  game.extra = {};
-  game.status = null;
-  game.body = null;
-  game.identityRequests = 0;
-  config = parseConfig({ GAME_ORIGIN: game.origin, GAME_SERVICE_SECRET: game.secret, SESSION_SECRET, SITE_URL: SITE });
+  forgetProviders();
+  idp.account = { id: "gameAccount1", callsign: "AHAB" };
+  idp.idTokenClaims = {};
+  idp.signWithOtherKey = false;
+  idp.tokenStatus = null;
+  idp.tokenBody = null;
+  idp.tokenRequests = 0;
+  config = siteConfig();
 });
+
+const siteConfig = (env = {}) =>
+  parseConfig({ CITADEL_OAUTH_ISSUER: idp.issuer, CITADEL_OAUTH_CLIENT_ID: idp.clientId, CITADEL_OAUTH_CLIENT_SECRET: idp.clientSecret, SESSION_SECRET, SITE_URL: SITE, ...env });
 
 const get = (path, { host = "fits.test", cookie } = {}) =>
   new Request(`${SITE}${path}`, { headers: { host, ...(cookie ? { cookie } : {}) } });
@@ -44,10 +49,10 @@ function setCookies(response) {
 }
 
 /** /auth/signin -> the game: where the game sends the browser back to, and the cookie the browser kept. */
-async function visitGame(returnTo = "/fits/abc?x=1") {
+async function visitGame(returnTo = "/fits/abc?x=1", options) {
   const start = await handleSignIn(get(`/auth/signin?returnTo=${encodeURIComponent(returnTo)}`), config);
   assert.equal(start.status, 302);
-  return { back: await game.authorize(start.headers.get("location")), cookie: `${SIGN_IN_COOKIE}=${setCookies(start)[SIGN_IN_COOKIE].value}` };
+  return { back: idp.authorize(start.headers.get("location"), options), cookie: `${SIGN_IN_COOKIE}=${setCookies(start)[SIGN_IN_COOKIE].value}` };
 }
 
 const callback = ({ back, cookie }, hooks, options) => handleCallback(get(`${back.pathname}${back.search}`, { cookie }), config, hooks, options);
@@ -66,8 +71,10 @@ function captureErrors(t) {
   return lines;
 }
 
-/** A callback that must be refused: no session, the transaction cleared, and a link to start again. */
-/** `keepsSignIn`: the callback wasn't for the sign-in this browser has in progress, so that one is left alone. */
+/**
+ * A callback that must be refused: no session, the transaction cleared, and a link to start again. `keepsSignIn`: the
+ * callback wasn't for the sign-in this browser has in progress, so that one is left alone.
+ */
 async function assertRefused(response, status = 400, { keepsSignIn = false } = {}) {
   assert.equal(response.status, status);
   const cookies = setCookies(response);
@@ -109,21 +116,26 @@ test("returnTo: same-site relative paths only", () => {
   }
 });
 
-test("sign-in sends the browser to the game with a random state, kept in an encrypted host-only cookie", async () => {
+test("sign-in sends the browser to the game with PKCE, a state and a nonce, kept in an encrypted host-only cookie", async () => {
   const response = await handleSignIn(get("/auth/signin?returnTo=%2Ffits%2Fabc"), config);
   assert.equal(response.status, 302);
   const location = new URL(response.headers.get("location"));
-  assert.equal(`${location.origin}${location.pathname}`, `${game.origin}/api/site-auth/authorize`);
-  assert.deepEqual([...location.searchParams.keys()].sort(), ["for", "state"], "nothing else about the pilot or the page is sent");
-  assert.equal(location.searchParams.get("for"), "hardpoint");
-  const state = location.searchParams.get("state");
-  assert.match(state, /^[A-Za-z0-9_-]{43}$/, "the only state the game accepts");
+  assert.equal(`${location.origin}${location.pathname}`, `${idp.issuer}/api/auth/oauth2/authorize`);
+  const { state, nonce, code_challenge, ...asked } = Object.fromEntries(location.searchParams);
+  assert.deepEqual(asked, {
+    response_type: "code",
+    client_id: idp.clientId,
+    redirect_uri: `${SITE}/auth/callback`,
+    scope: "openid profile",
+    code_challenge_method: "S256",
+  });
+  for (const random of [state, nonce, code_challenge]) assert.match(random, /^[\w-]{43}$/);
   const cookie = setCookies(response)[SIGN_IN_COOKIE];
   assert.deepEqual(cookie.attributes, ["Path=/", "Max-Age=600", "HttpOnly", "Secure", "SameSite=Lax"]);
   assert.equal(cookie.value.split(".").length, 5, "a compact JWE");
   assert.ok(!cookie.value.includes(state), "the state is not readable in the cookie");
-  const again = await handleSignIn(get("/auth/signin"), config);
-  assert.notEqual(new URL(again.headers.get("location")).searchParams.get("state"), state, "every sign-in has its own state");
+  const again = new URL((await handleSignIn(get("/auth/signin"), config)).headers.get("location")).searchParams;
+  for (const [name, value] of Object.entries({ state, nonce, code_challenge })) assert.notEqual(again.get(name), value, `every sign-in has its own ${name}`);
 });
 
 test("sign-in begun on another host restarts on the canonical one, keeping only a safe returnTo", async () => {
@@ -150,24 +162,28 @@ test("good sign-in: a 30-day session cookie, then currentAuthor is the game acco
 });
 
 test("only the callsign is shown: without one the pilot is PILOT, whatever else the game sends", async () => {
-  game.extra = { name: "Ada Lovelace", email: "ada@example.com", emailVerified: true, discordUsername: "ada" };
+  idp.idTokenClaims = { given_name: "Ada", family_name: "Lovelace", email: "ada@example.com", picture: "https://example.com/ada.png" };
   const recorded = [];
   const hooks = { onSignedIn: async (pilot) => void recorded.push(pilot) };
   assert.equal((await sessionOf(await signIn({ hooks }))).session.name, "AHAB");
-  for (const callsign of [null, undefined, "", "  ", 7]) {
-    game.account = { id: "gameAccount1", callsign };
-    assert.equal((await sessionOf(await signIn({ hooks }))).session.name, "PILOT", JSON.stringify(callsign));
+  idp.account = { id: "gameAccount1", callsign: null };
+  assert.equal((await sessionOf(await signIn({ hooks }))).session.name, "PILOT");
+  for (const preferred_username of [null, "", "  ", 7]) {
+    idp.idTokenClaims = { ...idp.idTokenClaims, preferred_username };
+    assert.equal((await sessionOf(await signIn({ hooks }))).session.name, "PILOT", JSON.stringify(preferred_username));
   }
   assert.deepEqual(recorded, [{ userId: "gameAccount1", name: "AHAB" }, ...Array(5).fill({ userId: "gameAccount1", name: "PILOT" })]);
 });
 
-test("a wrong or missing state, token or sign-in cookie is refused before the game is asked", async (t) => {
+test("a wrong or missing state, code, issuer or sign-in cookie is refused before the game is asked", async (t) => {
   captureErrors(t);
   const bend = {
     "wrong state": ({ back }) => back.searchParams.set("state", "A".repeat(43)),
     "no state": ({ back }) => back.searchParams.delete("state"),
-    "no token": ({ back }) => back.searchParams.delete("token"),
-    "empty token": ({ back }) => back.searchParams.set("token", ""),
+    "no code": ({ back }) => back.searchParams.delete("code"),
+    "empty code": ({ back }) => back.searchParams.set("code", ""),
+    "another issuer": ({ back }) => back.searchParams.set("iss", "https://evil.example"),
+    "no issuer": ({ back }) => back.searchParams.delete("iss"),
     "no cookie (another browser, or expired)": (visit) => (visit.cookie = ""),
     "garbage cookie": (visit) => (visit.cookie = `${SIGN_IN_COOKIE}=garbage`),
   };
@@ -175,11 +191,17 @@ test("a wrong or missing state, token or sign-in cookie is refused before the ga
     const visit = await visitGame();
     change(visit);
     await assertRefused(await callback(visit), 400, { keepsSignIn: name.endsWith(" state") });
-    assert.equal(game.identityRequests, 0, name);
+    assert.equal(idp.tokenRequests, 0, name);
   }
 });
 
-test("a token works once: replaying a finished sign-in is refused", async (t) => {
+test("a pilot who doesn't allow it at the game is told so, and can start again", async (t) => {
+  captureErrors(t);
+  assert.match(await assertRefused(await callback(await visitGame("/fits/abc", { deny: true }))), /Access wasn&#39;t granted to hardpoint\.fit/);
+  assert.equal(idp.tokenRequests, 0);
+});
+
+test("a code works once: replaying a finished sign-in is refused", async (t) => {
   captureErrors(t);
   const visit = await visitGame();
   assert.equal((await callback(visit)).status, 303);
@@ -205,40 +227,107 @@ test("two sign-ins at once: the older tab is refused and offered a new start, an
   assert.equal(cookie, "", "and it is used up");
 });
 
-test("the site's secret differs from the game's: a 503, and a log that names the status but no secret or token", async (t) => {
+test("PKCE: a code from someone else's sign-in is refused, whatever state it comes with", async (t) => {
+  captureErrors(t);
+  const [mine, theirs] = [await visitGame(), await visitGame()];
+  mine.back.searchParams.set("code", theirs.back.searchParams.get("code"));
+  await assertRefused(await callback(mine));
+  assert.equal(idp.tokenRequests, 1);
+});
+
+test("the site's key differs from the game's: a 503, and a log that names the settings but no key or code", async (t) => {
   const lines = captureErrors(t);
   const visit = await visitGame();
-  config = parseConfig({ GAME_ORIGIN: game.origin, GAME_SERVICE_SECRET: "another-secret-another-secret-0123", SESSION_SECRET, SITE_URL: SITE });
+  config = siteConfig({ CITADEL_OAUTH_CLIENT_SECRET: "another-key" });
   await assertRefused(await callback(visit), 503);
   assert.equal(lines.length, 1);
-  assert.match(lines[0], /401/);
-  for (const secret of ["another-secret", visit.back.searchParams.get("token")]) assert.ok(!lines[0].includes(secret));
+  assert.match(lines[0], /401.*CITADEL_OAUTH_CLIENT_ID.*CITADEL_OAUTH_CLIENT_SECRET/);
+  for (const secret of ["another-key", visit.back.searchParams.get("code")]) assert.ok(!lines[0].includes(secret));
+});
+
+test("an ID token that isn't the game's, for this site and this sign-in, gives no session", async (t) => {
+  const lines = captureErrors(t);
+  const now = Math.floor(Date.now() / 1000);
+  const cases = {
+    "bad signature": () => (idp.signWithOtherKey = true),
+    "another issuer": () => (idp.idTokenClaims = { iss: "https://evil.example" }),
+    "another service's": () => (idp.idTokenClaims = { aud: "someone_else" }),
+    expired: () => (idp.idTokenClaims = { iat: now - 7200, exp: now - 3600 }),
+    "another sign-in's": () => (idp.idTokenClaims = { nonce: "replayed-nonce" }),
+    "no nonce": () => (idp.idTokenClaims = { nonce: undefined }),
+    "no account": () => (idp.idTokenClaims = { sub: undefined }),
+    "an id that can't be stored": () => (idp.idTokenClaims = { sub: "a b" }),
+    "an id too long": () => (idp.idTokenClaims = { sub: "a".repeat(101) }),
+  };
+  for (const [name, bend] of Object.entries(cases)) {
+    idp.idTokenClaims = {};
+    idp.signWithOtherKey = false;
+    bend();
+    const refused = await signIn();
+    assert.equal(refused.status, 503, name);
+    await assertRefused(refused, 503);
+  }
+  for (const line of lines) assert.ok(!line.includes("gameAccount1") && !line.includes("AHAB"), line);
+});
+
+test("added at the game as an outside service, the site takes no made-up ids, and the log says what to tick", async (t) => {
+  const lines = captureErrors(t);
+  idp.idTokenClaims = { sub: Buffer.alloc(32, 7).toString("base64") };
+  await assertRefused(await signIn(), 503);
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /"Our own site"/);
 });
 
 test("a game that fails, redirects or answers nonsense is an outage, not a sign-in", async (t) => {
   captureErrors(t);
   for (const status of [302, 404, 429, 500, 503]) {
-    game.status = status;
+    idp.tokenStatus = status;
     await assertRefused(await signIn(), 503);
   }
-  game.status = null;
-  for (const body of ["", "not json", "null", "[]", "{}", '{"id":7,"callsign":"AHAB"}', '{"id":"a b","callsign":"AHAB"}', `{"id":"${"a".repeat(101)}","callsign":"AHAB"}`]) {
-    game.body = body;
+  idp.tokenStatus = null;
+  for (const body of ["", "not json", "null", "[]", "{}", '{"access_token":"x","token_type":"Bearer"}', '{"access_token":"x","token_type":"Bearer","id_token":"y"}']) {
+    idp.tokenBody = body;
     await assertRefused(await signIn(), 503);
   }
 });
 
-test("a game that is down or never answers is a 503, soon", async (t) => {
+test("a game that is down or never answers is a 503, soon", { timeout: 5_000 }, async (t) => {
   captureErrors(t);
   const visit = await visitGame();
-  config = { ...config, gameOrigin: "http://127.0.0.1:9" };
+  const up = config;
+  config = { ...up, oauthIssuer: "http://127.0.0.1:9" };
   await assertRefused(await callback(visit), 503);
+  const start = await handleSignIn(get("/auth/signin?returnTo=%2Ffits%2Fabc"), config);
+  assert.equal(start.status, 503);
+  assert.match(await start.text(), /Sign-in is unavailable right now[^]*href="\/auth\/signin\?returnTo=%2Ffits%2Fabc"/);
+  assert.equal(setCookies(start)[SIGN_IN_COOKIE], undefined);
 
-  config = { ...config, gameOrigin: game.origin };
-  game.status = "hang";
+  config = up;
+  idp.tokenStatus = "hang";
   const started = Date.now();
   await assertRefused(await signIn({ options: { gameTimeoutMs: 50 } }), 503);
   assert.ok(Date.now() - started < 2_000, "it didn't wait on the silent game");
+});
+
+test("the game is reached over https, or on this machine: the key never crosses a network in the clear", async (t) => {
+  captureErrors(t);
+  const fetched = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 500 }));
+  for (const issuer of ["http://game.example", "http://localhost.evil.example"]) {
+    assert.equal((await handleSignIn(get("/auth/signin"), { ...config, oauthIssuer: issuer })).status, 503);
+  }
+  assert.equal(fetched.mock.callCount(), 0);
+  await handleSignIn(get("/auth/signin"), { ...config, oauthIssuer: "https://game.example" });
+  assert.equal(fetched.mock.callCount(), 1);
+});
+
+test("once the game is back, sign-in works again without a restart", async (t) => {
+  captureErrors(t);
+  const { fetch } = globalThis;
+  const broken = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
+  assert.equal((await handleSignIn(get("/auth/signin"), config)).status, 503);
+  broken.mock.restore();
+  assert.equal(globalThis.fetch, fetch);
+  assert.equal((await signIn()).status, 303);
 });
 
 test("the site decides which pilot an account is: an old pilot keeps their id, with today's callsign", async () => {

@@ -5,7 +5,7 @@
 import { describeAuthError } from "./auth-core.ts";
 import { SIGN_IN_OUTAGE_MESSAGE, SIGN_IN_UNAVAILABLE_MESSAGE } from "./auth-errors.ts";
 import type { SiteConfig } from "./config.ts";
-import { GAME_TIMEOUT_MS, SignInError, beginSignIn, completeSignIn, safeReturnTo } from "./game-account.ts";
+import { GAME_TIMEOUT_MS, SignInError, beginSignIn, completeSignIn, safeReturnTo, type OidcClientConfig } from "./oidc.ts";
 import {
   SESSION_COOKIE,
   SESSION_LIFETIME_SECONDS,
@@ -51,6 +51,11 @@ async function within<T>(ms: number, work: Promise<T>): Promise<T> {
   }
 }
 
+function oidcConfig(config: SiteConfig): OidcClientConfig | null {
+  if (!config.authEnabled || !config.oauthClientId || !config.oauthClientSecret || !config.sessionSecret) return null;
+  return { issuer: config.oauthIssuer, clientId: config.oauthClientId, clientSecret: config.oauthClientSecret, siteUrl: config.siteUrl };
+}
+
 /** What is logged of a database failure here: class and code only, since the message can quote the pilot. */
 function describeDatabaseError(error: unknown): string {
   const code = (error as { code?: unknown } | null)?.code;
@@ -87,40 +92,48 @@ const notConfigured = () => page(503, SIGN_IN_UNAVAILABLE_MESSAGE, "Browsing and
  * whether or not the pilot is signed in already; the callback replaces the session.
  */
 export async function handleSignIn(request: Request, config: SiteConfig): Promise<Response> {
-  if (!config.authEnabled || !config.sessionSecret) return notConfigured();
+  const oidc = oidcConfig(config);
+  if (!oidc) return notConfigured();
   const returnTo = safeReturnTo(new URL(request.url).searchParams.get("returnTo"));
   // The game sends pilots back to one address; a sign-in begun on www, fits.alpha or the Railway domain restarts there.
   if (requestHost(request) !== new URL(config.siteUrl).host) {
     return redirect(`${config.siteUrl}/auth/signin?${new URLSearchParams({ returnTo })}`, 307);
   }
-  const { url: authorize, transaction } = beginSignIn(config.gameOrigin, returnTo);
-  return redirect(authorize.href, 302, [cookieHeader(SIGN_IN_COOKIE, await sealSignIn(config.sessionSecret, transaction), SIGN_IN_LIFETIME_SECONDS)]);
+  try {
+    const { url: authorize, transaction } = await beginSignIn(oidc, returnTo);
+    return redirect(authorize.href, 302, [cookieHeader(SIGN_IN_COOKIE, await sealSignIn(config.sessionSecret!, transaction), SIGN_IN_LIFETIME_SECONDS)]);
+  } catch (error) {
+    console.error("auth sign-in start failed:", describeAuthError(error));
+    return page(503, SIGN_IN_OUTAGE_MESSAGE, REFUSED.outage, { href: `/auth/signin?${new URLSearchParams({ returnTo })}`, label: "Try again" });
+  }
 }
 
 /** The detail under "sign-in is unavailable" or "didn't complete", by why it was refused. */
 const REFUSED: Record<SignInError["kind"], string> = {
   expired: "The sign-in expired or couldn't be checked. Start again.",
   mismatch: "The sign-in expired or couldn't be checked. Start again.",
+  denied: "Access wasn't granted to hardpoint.fit.",
   invalid: "The sign-in expired or couldn't be checked. Start again.",
   outage: "Citadel's sign-in didn't answer. Try again in a minute.",
   lookup: "Your pilot couldn't be loaded. Try again in a minute.",
 };
 
-/** GET /auth/callback — the game sends the pilot back here with a token; on success the session cookie is set. */
+/** GET /auth/callback — the game sends the pilot back here with a code; on success the session cookie is set. */
 export async function handleCallback(
   request: Request,
   config: SiteConfig,
   { pilotFor, onSignedIn }: SignInHooks = {},
   { databaseTimeoutMs = DATABASE_TIMEOUT_MS, gameTimeoutMs = GAME_TIMEOUT_MS }: { databaseTimeoutMs?: number; gameTimeoutMs?: number } = {},
 ): Promise<Response> {
-  const { gameOrigin, gameServiceSecret, sessionSecret: secret } = config;
-  if (!config.authEnabled || !gameServiceSecret || !secret) return notConfigured();
+  const oidc = oidcConfig(config);
+  if (!oidc) return notConfigured();
+  const secret = config.sessionSecret!;
   const transaction = await openSignIn(secret, readCookie(request.headers.get("cookie"), SIGN_IN_COOKIE));
   // The transaction is single-use, so every outcome clears it but one: a callback that isn't for it, which is an older
   // tab's. The newer tab still needs it.
   const clearSignIn = clearCookieHeader(SIGN_IN_COOKIE);
   try {
-    const { account, returnTo } = await completeSignIn({ origin: gameOrigin, secret: gameServiceSecret }, new URL(request.url), transaction, gameTimeoutMs);
+    const { account, returnTo } = await completeSignIn(oidc, new URL(request.url), transaction, gameTimeoutMs);
     let userId = account.id;
     if (pilotFor) {
       userId = await within(databaseTimeoutMs, pilotFor(account.id)).catch((error) => {
