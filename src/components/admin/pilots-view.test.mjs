@@ -1,5 +1,4 @@
-// Renders /admin/pilots from what loadPilots reads on pglite, and the re-verify panel the admin pages show a
-// moderator whose role has expired.
+// Renders /admin/pilots from what loadPilots reads on pglite.
 import assert from "node:assert/strict";
 import test, { after, before } from "node:test";
 import { createElement as h } from "react";
@@ -8,7 +7,7 @@ import { banPilot } from "../../lib/fits/bans.ts";
 import { upsertPilotAtSignIn } from "../../lib/fits/pilots.ts";
 import { createTestDb } from "../../lib/fits/test-db.mjs";
 import { loadPilots } from "../../lib/site/loaders.ts";
-import { AdminNav, ReverifyPanel } from "../moderation.tsx";
+import { AdminNav } from "../moderation.tsx";
 import { PilotsView } from "./pilots-view.tsx";
 
 let db;
@@ -56,9 +55,7 @@ test("the search form keeps the query and the banned filter, and an empty search
   assert.match(renderToStaticMarkup(h(PilotsView, { data: { status: "unavailable" }, viewerId: "user_admin", siteAdmins: [] })), /PILOTS/);
 });
 
-test("an admin page for an expired moderator is one re-verify link back to it, and the admin nav marks the page", () => {
-  const panel = renderToStaticMarkup(h(ReverifyPanel, { returnTo: "/admin/pilots" }));
-  assert.match(panel, /href="\/auth\/signin\?returnTo=%2Fadmin%2Fpilots&amp;reverify=1"[^>]*>RE-VERIFY TO MODERATE</);
+test("the admin nav marks the page", () => {
   const nav = renderToStaticMarkup(h(AdminNav, { current: "pilots" }));
   assert.match(nav, /aria-current="page" href="\/admin\/pilots"/);
   assert.match(nav, /href="\/admin\/reports"/);

@@ -17,8 +17,8 @@ export async function SiteHeader() {
   const author = authEnabled ? await currentAuthor() : null;
   // One indexed count per page view for a signed-in pilot; a database that can't answer reads as none.
   const unread = author ? await loadUnreadCount(siteDeps(), author.userId) : 0;
-  // Moderators, live or due a re-verify (the admin pages offer the re-verify link); never a banned one.
-  const moderation = author ? (await pageViewer()).moderation : "none";
+  // A listed moderator, never a banned one.
+  const isAdmin = author ? (await pageViewer()).isAdmin : false;
   return (
     // Below sm the links drop to their own row under the logo and sign-in, so the header never scrolls sideways.
     <header className="flex min-h-12 flex-wrap items-center gap-x-6 gap-y-1 border-b border-[color:var(--panel-border)] bg-header px-4 py-1">
@@ -48,7 +48,7 @@ export async function SiteHeader() {
             >
               Notifications{unread > 0 && <span className="bell-count">{unreadLabel(unread)}</span>}
             </Link>
-            {moderation !== "none" && (
+            {isAdmin && (
               <Link href="/admin/reports" className="text-secondary hover:text-accent">
                 Admin
               </Link>

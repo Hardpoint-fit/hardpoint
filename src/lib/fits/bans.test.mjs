@@ -60,6 +60,13 @@ test("a ban is one row with a reason; banning again keeps the first; unbanning d
   assert.equal(await isBanned(BOB), false);
 });
 
+test("two pilots banning each other at once: the ban is checked inside its transaction, so only one lands", async () => {
+  const results = await Promise.allSettled([ban(BOB, { bannedBy: CAROL.userId }), ban(CAROL, { bannedBy: BOB.userId })]);
+  assert.deepEqual(results.map((result) => result.status).sort(), ["fulfilled", "rejected"]);
+  assert.ok(results.find((result) => result.status === "rejected").reason instanceof PilotBannedError);
+  assert.equal((await isBanned(BOB)) && (await isBanned(CAROL)), false);
+});
+
 test("a ban needs a reason of 1 to 500 characters and a pilot with a row", async () => {
   await assert.rejects(ban(BOB, { reason: "   " }), (e) => e.code === "invalid");
   await assert.rejects(ban(BOB, { reason: "x".repeat(501) }), (e) => e.code === "invalid");

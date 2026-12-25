@@ -25,7 +25,7 @@ Nothing here needs the monorepo, except re-syncing the files the site copies fro
 | `/fits/[id]` | A fit: the read-only grid, stats with their breakdowns, description, tags, votes, the fit string, comments. `opengraph-image` is its share card. |
 | `/u/[userId]` | An author's published fits (and their drafts, to them). |
 | `/fly` | Test flight: fly a fit top-down against a stationary dummy. `?fit=<id>` flies a fit the viewer can see; with no id it flies what the builder's TEST FLIGHT button handed over in this browser. Kept out of search results. |
-| `/admin/reports` | Open reports with hide and resolve. A 404 for anyone but a moderator; a moderator whose role has expired gets a RE-VERIFY TO MODERATE link and no data. |
+| `/admin/reports` | Open reports with hide and resolve. A 404 for anyone but a moderator. |
 | `/admin/pilots` | Pilots, searched by name or user id: ban state, BAN (a reason, a confirm step, optionally hiding all their fits and comments) and UNBAN. Same access as `/admin/reports`. |
 
 Pages read through `src/lib/site/loaders.ts` and write through the server actions in `src/app/actions.ts` (work in `src/lib/site/actions-core.ts`). With the API down they render the stored verdicts under a banner; without a database they show an unavailable state. The grid is `src/components/grid/` (see its `geometry.ts` and `model.ts`); `scale.ts` owns its cell size, from the game's 48px up to 88px as its panel allows.
@@ -77,26 +77,40 @@ All optional, read at run time by `src/lib/config.ts` (through the server-only `
 | `GAME_DATA_API_URL` | The game data API's public URL (`https://api.thecitadel.com`). Browsers call it for evaluate, import, export, item facts, grid mods and rolls, and load item art from it: the catalog's `/v1/art/...` URLs are made absolute with it. Also the server's fallback. |
 | `GAME_DATA_API_INTERNAL_URL` | The API's URL for the server (Railway private network). Server reads, the cron, and the share card's art fetches use it. |
 | `DATABASE_URL` | Fits database (Postgres). `node src/lib/fits/migrate.mjs` applies `src/lib/fits/schema.sql` and runs before the server in the container. |
-| `CITADEL_OAUTH_CLIENT_ID`, `CITADEL_OAUTH_CLIENT_SECRET`, `SESSION_SECRET` | "Sign in with Citadel". `authEnabled` is true only when all three are set. `SESSION_SECRET` is base64 of at least 32 random bytes (`openssl rand -base64 48`); it keys the session cookies, so changing it signs everyone out. |
-| `CITADEL_OAUTH_ISSUER` | The OpenID provider. Default `https://clerk.alpha.thecitadel.com`, the game's production Clerk instance. |
+| `CITADEL_OAUTH_CLIENT_ID`, `CITADEL_OAUTH_CLIENT_SECRET`, `SESSION_SECRET` | "Sign in with Citadel". `authEnabled` is true only when all three are set. The first two are this site's ID and key at the game, from its console. `SESSION_SECRET` is base64 of at least 32 random bytes (`openssl rand -base64 48`); it keys the session cookies, so changing it signs everyone out. |
+| `CITADEL_OAUTH_ISSUER` | The game pilots sign in at. Default `https://beta.thecitadel.com`. Must be https, except on this machine. |
 | `SITE_URL` | The canonical origin. Default `https://hardpoint.fit`. Sign-in completes at `SITE_URL/auth/callback`, and `www.<its host>` 308-redirects to it. Locally: `http://localhost:3000`. |
-| `SITE_ADMIN_USER_IDS` | Comma-separated Clerk user ids that may moderate, besides the Clerk `admin` role in public metadata. |
+| `SITE_ADMIN_USER_IDS` | Comma-separated pilot ids that may moderate, and the only thing that makes a moderator. A pilot's id is the last part of their profile's address, `/u/<id>`. |
 | `PORT` | Listen port (default 3000). |
 
 The browser learns its config from the server: the root layout reads the environment per request and passes the public part (`apiUrl`, `authEnabled`) to `PublicConfigProvider`; client code calls `usePublicConfig()`. Nothing is inlined at build time, so one image serves every environment.
 
 ## Sign in with Citadel
 
-The game's production Clerk instance is the OpenID Connect provider and the site is a confidential client of its OAuth app "Citadel Fits"; there is no Clerk SDK. `oauth4webapi` runs the protocol checks and `jose` verifies the ID token's signature against the provider's JWKS and seals the cookies.
+Pilots sign in with their game account. The game does the signing in and tells the site who it was, so the site never handles a password. To the game the site is one of its services, and the exchange is standard OpenID Connect: `oauth4webapi` runs the protocol checks, and `jose` verifies the ID token's signature against the game's published keys and seals the cookies.
 
-- `GET /auth/signin?returnTo=/path` (`src/lib/auth-routes.ts`, `src/lib/oidc.ts`) moves to `SITE_URL` if the request came to another host, then redirects to Clerk with PKCE (S256), `state` and `nonce`, which it keeps in a 10-minute encrypted cookie, `__Host-citadel-signin`. `returnTo` must be a path on this site (`safeReturnTo`); anything else becomes `/`.
-- `GET /auth/callback` checks `state` and the `iss` parameter, redeems the code with the client secret and PKCE verifier, verifies the ID token (signature, `iss`, `aud`, `exp`, `nonce`) and reads userinfo for the same `sub`. The session is the `sub` (a Clerk user id, `user_...`, as stored in `author_user_id`), the display name (username, else first and last name, else `PILOT`) and whether public metadata has `role: "admin"`. Unsafe metadata, which the pilot can write, is never read.
-- The session is `__Host-citadel-session`: a JWE (`dir`, A256GCM, key derived from `SESSION_SECRET` with HKDF), HttpOnly, Secure, SameSite=Lax, host-only on `SITE_URL`'s host, re-issued by the proxy once it is a day old but never valid past 30 days from sign-in, after which it is cleared. Name and role are read at sign-in only; a change in Clerk shows at the next sign-in, and the admin role counts only within 24 hours of sign-in (`SITE_ADMIN_USER_IDS` is unaffected). The cookie keeps the role read at sign-in (`adm`) for its whole life, so past the 24 hours a moderator sees RE-VERIFY TO MODERATE in place of the moderation controls: `/auth/signin?returnTo=<page>&reverify=1` (`reverify.ts`) signs them in again, which reads the role fresh, and returns them to the page. No server-side store.
+- `GET /auth/signin?returnTo=/path` (`src/lib/auth-routes.ts`, `src/lib/oidc.ts`) moves to `SITE_URL` if the request came to another host, then redirects to the game with PKCE (S256), `state` and `nonce`, which it keeps with `returnTo` in a 10-minute encrypted cookie, `__Host-citadel-signin`. `returnTo` must be a path on this site (`safeReturnTo`); anything else becomes `/`.
+- The game sends the pilot back to `GET /auth/callback` with a code that works once. The site checks `state` and the `iss` parameter, redeems the code with its key and the PKCE verifier, and verifies the ID token (signature, `iss`, `aud`, `exp`, `nonce`). From the ID token it reads the account's id (`sub`) and callsign (`preferred_username`) and nothing else. A pilot who hasn't chosen a callsign is shown as `PILOT`.
+- The account's id is the pilot's id, as stored in `author_user_id`, unless the account is linked to an old pilot (Old pilots, below). If that lookup fails, sign-in stops with a 503: carrying on would sign an old pilot in as a new, empty one.
+- The session is `__Host-citadel-session`: a JWE (`dir`, A256GCM, key derived from `SESSION_SECRET` with HKDF), HttpOnly, Secure, SameSite=Lax, host-only on `SITE_URL`'s host, re-issued by the proxy once it is a day old but never valid past 30 days from sign-in, after which it is cleared. It holds the pilot's id and name. The name is read at sign-in only, so a new callsign shows at the next sign-in. No server-side store.
 - `POST /auth/signout` clears it, and is refused unless `Origin` (or `Sec-Fetch-Site: same-origin`) shows it came from the site.
-- `src/lib/auth.ts` reads the session for `currentAuthor`, `requireAuthor`, `isAdmin`, `requireAdmin` and `moderationState` ("active", "reverify" or "none"; rules in `auth-core.ts`): reads never throw; writes refuse 401 signed out and 503 when sign-in isn't configured.
+- `src/lib/auth.ts` reads the session for `currentAuthor`, `requireAuthor`, `isAdmin` and `requireAdmin` (rules in `auth-core.ts`): reads never throw; writes refuse 401 signed out and 503 when sign-in isn't configured. A moderator is a pilot listed in `SITE_ADMIN_USER_IDS`, read on every request.
 - A banned pilot (`pilot_bans`, `src/lib/fits/bans.ts`) is refused on every write with "Your account is suspended from posting.": actions-core checks it on the one path every write takes. Reads stay open, and site admins can't be banned.
 
-Tests run the whole flow against a local fake provider (`src/lib/fake-idp.mjs`), and `pnpm smoke` signs in through it on the built server.
+Tests run the whole flow against a local fake game (`src/lib/fake-idp.mjs`), and `pnpm smoke` signs in through it on the built server.
+
+### Old pilots
+
+Pilots who last signed in before December 2026 have ids that start with `user_`, from sign-in accounts the game has since deleted. Their fits and comments are still here, but no account signs in under those ids. `pilot_accounts` links an old pilot to the game account that person has now (`src/lib/fits/accounts.ts`), and from then on that account signs in as the old pilot, with their fits, votes and profile address.
+
+A link is made by hand, because nothing in the game's data proves who an old pilot was. A matching callsign doesn't either.
+
+1. The person chooses a callsign in the game, signs in here once and sends you the address of their profile. The last part is their new account id. Ask them not to vote, comment or save anything yet: an account with something of its own can't be linked. Without a callsign, their old fits would show `PILOT` as the author.
+2. Check that they are who they say they are.
+3. In a shell on the `site` container (`railway ssh -s site`), run `node src/lib/fits/link-pilot.mjs <old pilot id> <new account id>`. It checks the link, shows both names and changes nothing.
+4. Run it again with `--yes`, then ask them to sign out and in. Until they do, the site refuses what they write and tells them to sign in again.
+
+The first id must be an old one, starting with `user_`, and the second must not. The command refuses an account that already has fits, comments, votes or anything else of its own, since linking would leave those behind. It also refuses a pilot or an account that is already linked.
 
 ## Re-evaluation job
 
@@ -137,10 +151,13 @@ Railway builds `site` and `reevaluate` from GitHub: every push to `main` deploys
 
 Until sign-in is configured the site is read-only. Browsing, building, evaluating and copying fit strings work. Saving, publishing, commenting, voting and reporting say "Sign-in isn't configured on this site yet".
 
-1. **The OAuth app.** In the Clerk dashboard (The Citadel → Production → Configure → OAuth applications → Citadel Fits), add the redirect URI `https://hardpoint.fit/auth/callback`. It is the only one needed: a sign-in started on `www.hardpoint.fit`, `fits.alpha.thecitadel.com` or the Railway domain moves to `hardpoint.fit` first. The app is confidential (it has a client secret), its scopes include `openid`, `profile` and `public_metadata`, and its consent screen is on.
-2. **The site.** Copy the app's client secret to the clipboard, alone (no spaces or newline), and run `deploy/deploy.sh oauth <client_id>`. It sets `CITADEL_OAUTH_CLIENT_ID` and `CITADEL_OAUTH_CLIENT_SECRET` on `site`. It generates `SESSION_SECRET` if the site has none, and keeps an existing one, since replacing it signs everyone out. It sets `SITE_URL` and deletes the old `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` if present. Secrets reach Railway through `--stdin` and are never printed. The clipboard is cleared once the secret is set. The site then redeploys with sign-in on.
+1. **The game.** In the game's console, open Services and add this site: any name, the return address `https://hardpoint.fit/auth/callback`, "Our own site" ticked, and email left off. One address is enough: a sign-in started on `www.hardpoint.fit`, `fits.alpha.thecitadel.com` or the Railway domain moves to `hardpoint.fit` first. "Our own site" has to be ticked, because it decides the pilots' ids: ticked, a pilot's id is their game account's id. Unticked, the game makes one up for this site, and the site refuses the sign-in. The console then shows the site's ID and, once, its key.
+2. **The site.** Copy the key to the clipboard, alone (no spaces or newline), and run `deploy/deploy.sh oauth <client_id>` with the ID. It sets `CITADEL_OAUTH_CLIENT_ID` and `CITADEL_OAUTH_CLIENT_SECRET` on `site`. It generates `SESSION_SECRET` if the site has none, and keeps an existing one, since replacing it signs everyone out. It sets `SITE_URL`, and deletes the settings of the retired Clerk sign-in if present. Secrets reach Railway through `--stdin` and are never printed. The clipboard is cleared once the key is set. The site then redeploys with sign-in on.
+3. **Moderators.** Set `SITE_ADMIN_USER_IDS` on `site` to the pilot ids that may moderate. Without it nobody can. An old pilot is listed under their old id, once their account is linked.
 
-Optionally, set `SITE_ADMIN_USER_IDS` on `site` for moderators besides the Clerk `admin` role. `railway variable list -s site --json | jq keys` shows which variables are set.
+`railway variable list -s site --json | jq keys` shows which variables are set.
+
+If the key leaks, or is lost, make a new one on the console's Services page and repeat step 2 with it. The old key stops working at once, so nobody can sign in until the site has the new one. Pilots already signed in stay signed in.
 
 ## Docker
 

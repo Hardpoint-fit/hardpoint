@@ -8,8 +8,9 @@ export type SiteConfig = {
   apiInternalUrl: string | null;
   /** Postgres connection string. Absent: fit pages render their "unavailable" state. */
   databaseUrl: string | null;
-  /** "Sign in with Citadel": the game's Clerk instance as the OpenID Connect provider. */
+  /** The game pilots sign in at ("Sign in with Citadel"), as the OpenID Connect provider. */
   oauthIssuer: string;
+  /** This site's ID and key at the game, from its console's Services page. */
   oauthClientId: string | null;
   oauthClientSecret: string | null;
   /** SESSION_SECRET decoded from base64; null when unset or shorter than 32 bytes. */
@@ -18,11 +19,11 @@ export type SiteConfig = {
   siteUrl: string;
   /** True only when the client id, client secret and session secret are all set; writes are refused with 503 otherwise. */
   authEnabled: boolean;
-  /** Clerk user ids (OIDC `sub`) allowed to moderate besides the public-metadata `admin` role. */
+  /** The pilot ids that may moderate. An old pilot is listed under their old id, the one in their profile's address. */
   adminUserIds: readonly string[];
 };
 
-export const DEFAULT_OAUTH_ISSUER = "https://clerk.alpha.thecitadel.com";
+export const DEFAULT_OAUTH_ISSUER = "https://beta.thecitadel.com";
 export const DEFAULT_SITE_URL = "https://hardpoint.fit";
 export const SESSION_SECRET_MIN_BYTES = 32;
 

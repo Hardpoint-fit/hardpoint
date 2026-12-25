@@ -59,7 +59,7 @@ async function seed() {
     },
   };
   await applySchema({ exec: (sql) => pool.query(sql) });
-  await pool.query("TRUNCATE fits, fit_reports CASCADE");
+  await pool.query("TRUNCATE fits, fit_reports, pilots CASCADE");
   const ids = await seedSite(db);
   await pool.end();
   return ids;
@@ -123,7 +123,18 @@ async function checkWww(site, host, path, location) {
 /** Set-Cookie name -> value of a fetch response. */
 const cookiesOf = (response) => Object.fromEntries(response.headers.getSetCookie().map((line) => line.split(";")[0].split(/=(.*)/s).slice(0, 2)));
 
+/** Runs `node src/lib/fits/link-pilot.mjs` against the smoke database, as someone would in the container. */
+async function linkPilot(...args) {
+  const child = spawn(process.execPath, [join(appRoot, "src/lib/fits/link-pilot.mjs"), ...args], { env: { PATH: process.env.PATH, DATABASE_URL: databaseUrl }, stdio: ["ignore", "pipe", "pipe"] });
+  let output = "";
+  child.stdout.on("data", (chunk) => (output += chunk));
+  child.stderr.on("data", (chunk) => (output += chunk));
+  const exit = await new Promise((done) => child.on("close", done));
+  return { exit, output };
+}
+
 const ALICE_ID = "user_alice";
+const BOB_ID = "user_bob";
 const PUBLIC_API = "https://api.example.test";
 const ART_SRC = `class="item-icon" src="${PUBLIC_API}/v1/art/`;
 const ids = await seed();
@@ -193,7 +204,7 @@ try {
   await checkWww(up, "www.hardpoint.fit", "/fits/abc?x=1", "https://hardpoint.fit/fits/abc?x=1");
   up.child.kill();
 
-  // ---- Sign in with Citadel, against a local fake provider -----------------------------------
+  // ---- Sign in with Citadel, against a local fake game ---------------------------------------
   const idp = await startFakeIdp();
   try {
     const authed = await startSite((origin) => ({
@@ -204,25 +215,55 @@ try {
       CITADEL_OAUTH_CLIENT_SECRET: idp.clientSecret,
       SESSION_SECRET: Buffer.alloc(48, 3).toString("base64"),
       SITE_URL: origin,
+      SITE_ADMIN_USER_IDS: BOB_ID,
     }));
     sites.push(authed);
     results.push("== sign in with citadel");
     await check(authed, "/", { has: ["/auth/signin?returnTo=%2F", "Sign in"], lacks: ["Sign-in isn&#x27;t configured"] });
-    const start = await fetch(`${authed.url}/auth/signin?returnTo=${encodeURIComponent(`/fits/${ids.showcase}`)}`, { redirect: "manual" });
-    assert.equal(start.status, 302, "signin redirects to the provider");
-    const back = idp.authorize(start.headers.get("location"));
-    assert.equal(back.origin, authed.url, "the redirect URI is SITE_URL/auth/callback");
-    const signInCookie = Object.entries(cookiesOf(start)).map(([k, v]) => `${k}=${v}`).join("; ");
-    const callback = await fetch(back, { redirect: "manual", headers: { cookie: signInCookie } });
-    assert.equal(callback.status, 303, "callback signs in");
-    assert.equal(callback.headers.get("location"), `${authed.url}/fits/${ids.showcase}`);
-    const session = cookiesOf(callback)["__Host-citadel-session"];
-    assert.ok(session, "session cookie set");
-    results.push(`303 /auth/callback -> /fits/${ids.showcase} (session cookie set)`);
-    const signedIn = await fetch(`${authed.url}/`, { headers: { cookie: `__Host-citadel-session=${session}` } });
-    const page = await signedIn.text();
-    assert.ok(page.includes("ahab") && page.includes("Sign out") && page.includes('action="/auth/signout"'), "header shows the pilot and SIGN OUT");
-    results.push("200 / signed in  [ahab | Sign out]");
+
+    /** The whole sign-in, as a browser goes through it. Returns the session cookie. */
+    const signIn = async (path) => {
+      const start = await fetch(`${authed.url}/auth/signin?returnTo=${encodeURIComponent(path)}`, { redirect: "manual" });
+      assert.equal(start.status, 302, "signin redirects to the game");
+      const back = idp.authorize(start.headers.get("location"));
+      assert.equal(back.origin, authed.url, "the redirect URI is SITE_URL/auth/callback");
+      const signInCookie = Object.entries(cookiesOf(start)).map(([k, v]) => `${k}=${v}`).join("; ");
+      const callback = await fetch(back, { redirect: "manual", headers: { cookie: signInCookie } });
+      assert.equal(callback.status, 303, "callback signs in");
+      assert.equal(callback.headers.get("location"), `${authed.url}${path}`);
+      const value = cookiesOf(callback)["__Host-citadel-session"];
+      assert.ok(value, "session cookie set");
+      results.push(`303 /auth/callback -> ${path} (session cookie set)`);
+      return value;
+    };
+    const as = (value, path) => fetch(authed.url + path, { redirect: "manual", headers: { cookie: `__Host-citadel-session=${value}` } });
+
+    const account = idp.account.id;
+    const first = await signIn(`/fits/${ids.showcase}`);
+    const page = await (await as(first, "/")).text();
+    assert.ok(page.includes("AHAB") && page.includes("Sign out") && page.includes('action="/auth/signout"'), "header shows the callsign and SIGN OUT");
+    assert.ok(page.includes(`href="/u/${account}"`) && !page.includes("/admin/reports"), "a new pilot, who is no moderator");
+    assert.equal((await as(first, `/u/${account}`)).status, 200, "sign-in recorded the pilot");
+    assert.equal((await as(first, "/admin/reports")).status, 404);
+    results.push("200 / signed in  [AHAB | Sign out]");
+
+    // Bob published under an id from before the game moved its accounts; the new account turns out to be Bob's.
+    const dry = await linkPilot(BOB_ID, account);
+    assert.equal(dry.exit, 0, dry.output);
+    assert.match(dry.output, /BOB \(user_bob\)[^]*AHAB[^]*Nothing was changed/);
+    const linked = await linkPilot(BOB_ID, account, "--yes");
+    assert.equal(linked.exit, 0, linked.output);
+    assert.match(linked.output, /Linked/);
+    assert.equal((await linkPilot(BOB_ID, account, "--yes")).exit, 1, "a second link is refused");
+    results.push("link-pilot: dry run, --yes, and a repeat refused");
+    const session = await signIn("/");
+    const bobs = await (await as(session, "/")).text();
+    assert.ok(bobs.includes(`href="/u/${BOB_ID}"`) && bobs.includes("AHAB"), "the account now signs in as Bob's pilot, under today's callsign");
+    assert.ok(bobs.includes('href="/admin/reports"'), "Bob's old id is on the moderator list");
+    assert.match(await (await as(session, "/admin/reports")).text(), /OPEN REPORTS/);
+    assert.match(await (await as(session, `/u/${BOB_ID}`)).text(), /Old build regalia runner/);
+    assert.equal((await as(session, `/u/${account}`)).status, 404, "the account's empty pilot is gone");
+    results.push(`200 / signed in as the old pilot  [/u/${BOB_ID} | Admin]`);
     const forged = await fetch(`${authed.url}/auth/signout`, { method: "POST", redirect: "manual", headers: { origin: "https://evil.example", cookie: `__Host-citadel-session=${session}` } });
     assert.equal(forged.status, 403, "cross-site sign-out refused");
     const out = await fetch(`${authed.url}/auth/signout`, { method: "POST", redirect: "manual", headers: { origin: authed.url, "content-type": "application/x-www-form-urlencoded", cookie: `__Host-citadel-session=${session}` }, body: "returnTo=%2F" });

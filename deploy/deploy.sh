@@ -5,7 +5,7 @@
 #
 #   deploy.sh setup                 reconcile the site's services, settings, variables and domains (safe to re-run)
 #   deploy.sh dns                   print the DNS records the custom domains need
-#   deploy.sh oauth <client_id>     turn on "Sign in with Citadel": the Clerk OAuth app's client id as the
+#   deploy.sh oauth <client_id>     turn on "Sign in with Citadel": the site's client ID at the game as the
 #                                   argument, its client secret on the clipboard; also sets SESSION_SECRET
 #                                   once and SITE_URL
 #
@@ -127,19 +127,19 @@ dns() {
   done
 }
 
-# "Sign in with Citadel": the site is a confidential OAuth client of the production Clerk instance (the
-# "Citadel Fits" OAuth app). Takes the app's client id as the argument and its client secret from the
-# clipboard, so the secret never appears in argv, history or output; secrets go to Railway through
-# --stdin. SESSION_SECRET (the session cookies' key) is generated once and kept on later runs, since
-# replacing it signs everyone out. The retired Clerk SDK keys are deleted.
+# "Sign in with Citadel": the game knows this site as one of its services. Takes the site's client ID, from the
+# game's console, as the argument and its client secret from the clipboard, so the secret never appears in
+# argv, history or output; secrets go to Railway through --stdin. SESSION_SECRET (the session cookies' key) is
+# generated once and kept on later runs, since replacing it signs everyone out. The retired Clerk settings are
+# deleted, an issuer among them: the site's default is the game.
 oauth() {
   local client_id=${1:-} secret session_secret variables
   [[ -n "$client_id" && "$client_id" != *[[:space:]]* ]] || die "usage: deploy.sh oauth <client_id>  (client secret on the clipboard)"
   secret=$(pbpaste) || die "cannot read the clipboard (pbpaste)"
-  [[ -n "$secret" ]] || die "the clipboard is empty; copy the OAuth app's client secret first"
-  [[ "$secret" != *[[:space:]]* ]] || die "the clipboard holds more than one word; copy only the OAuth app's client secret"
+  [[ -n "$secret" ]] || die "the clipboard is empty; copy the site's client secret first"
+  [[ "$secret" != *[[:space:]]* ]] || die "the clipboard holds more than one word; copy only the site's client secret"
   link
-  # Only the names are kept: whether SESSION_SECRET and the old Clerk keys exist.
+  # Only the names are kept: whether SESSION_SECRET and the retired settings exist.
   variables=$(railway variable list -s site --json | jq -c 'keys') || die "cannot read the site's variables"
   printf '%s' "$client_id" | railway variable set CITADEL_OAUTH_CLIENT_ID --stdin -s site --skip-deploys >/dev/null \
     || die "could not set CITADEL_OAUTH_CLIENT_ID"
@@ -156,19 +156,19 @@ oauth() {
   else
     log "kept the existing SESSION_SECRET"
   fi
+  printf '%s' "$SITE_URL" | railway variable set SITE_URL --stdin -s site --skip-deploys >/dev/null || die "could not set SITE_URL"
+  # Last, because a delete can't skip its deploy: by now that deploy has everything it needs.
   local old
-  for old in NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY CLERK_SECRET_KEY; do
+  for old in CITADEL_OAUTH_ISSUER NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY CLERK_SECRET_KEY; do
     if [[ "$(jq --arg n "$old" 'index($n) != null' <<<"$variables")" == true ]]; then
       railway variable delete "$old" -s site >/dev/null || die "could not delete $old"
       log "deleted $old"
     fi
   done
-  # The last change deploys, so the site restarts once with everything in place.
-  printf '%s' "$SITE_URL" | railway variable set SITE_URL --stdin -s site --skip-deploys >/dev/null || die "could not set SITE_URL"
-  # One explicit redeploy after every variable is saved: a deploy triggered by a variable set can start
+  # One explicit redeploy after every variable is saved: a deploy triggered by a variable change can start
   # before the earlier --skip-deploys sets land, and boot without sign-in.
   railway redeploy -s site -y >/dev/null || die "could not redeploy site"
-  log "sign-in configured on site; it redeploys now. Redirect URI to register on the Clerk OAuth app: $SITE_URL/auth/callback"
+  log "sign-in configured on site; it redeploys now. Its return address at the game must be $SITE_URL/auth/callback"
 }
 
 case ${1:-} in

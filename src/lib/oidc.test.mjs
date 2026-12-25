@@ -1,14 +1,12 @@
-// "Sign in with Citadel" end to end against a local fake provider: the /auth/* handlers, the cookies
-// they set, and what auth-core reads back from the session.
+// "Sign in with Citadel" end to end against a local fake game: the /auth/* handlers, the cookies they set, and
+// what auth-core reads back from the session.
 import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
 import { createAuth } from "./auth-core.ts";
-import { AuthError } from "./auth-errors.ts";
 import { canonicalRedirect, handleCallback, handleSignIn, handleSignOut, refreshedSessionCookie } from "./auth-routes.ts";
 import { parseConfig } from "./config.ts";
 import { startFakeIdp } from "./fake-idp.mjs";
 import { forgetProviders, safeReturnTo } from "./oidc.ts";
-import { reverifyHref } from "./reverify.ts";
 import { SESSION_COOKIE, SIGN_IN_COOKIE, openSession, readCookie, sealSession } from "./session.ts";
 
 const DAY = 24 * 3600;
@@ -24,18 +22,17 @@ before(async () => {
 after(() => idp.close());
 beforeEach(() => {
   forgetProviders();
+  idp.account = { id: "gameAccount1", callsign: "AHAB" };
   idp.idTokenClaims = {};
   idp.signWithOtherKey = false;
   idp.tokenStatus = null;
-  idp.user = { ...idp.user, sub: "user_2fakePilot", user_id: "user_2fakePilot", preferred_username: "ahab", public_metadata: {}, unsafe_metadata: {} };
-  config = parseConfig({
-    CITADEL_OAUTH_ISSUER: idp.issuer,
-    CITADEL_OAUTH_CLIENT_ID: idp.clientId,
-    CITADEL_OAUTH_CLIENT_SECRET: idp.clientSecret,
-    SESSION_SECRET,
-    SITE_URL: SITE,
-  });
+  idp.tokenBody = null;
+  idp.tokenRequests = 0;
+  config = siteConfig();
 });
+
+const siteConfig = (env = {}) =>
+  parseConfig({ CITADEL_OAUTH_ISSUER: idp.issuer, CITADEL_OAUTH_CLIENT_ID: idp.clientId, CITADEL_OAUTH_CLIENT_SECRET: idp.clientSecret, SESSION_SECRET, SITE_URL: SITE, ...env });
 
 const get = (path, { host = "fits.test", cookie } = {}) =>
   new Request(`${SITE}${path}`, { headers: { host, ...(cookie ? { cookie } : {}) } });
@@ -51,25 +48,43 @@ function setCookies(response) {
   return out;
 }
 
-/** /auth/signin -> the provider -> /auth/callback. Returns the callback's response. */
-async function signIn({ returnTo = "/fits/abc?x=1", tamper, onSignedIn, options } = {}) {
+/** /auth/signin -> the game: where the game sends the browser back to, and the cookie the browser kept. */
+async function visitGame(returnTo = "/fits/abc?x=1", options) {
   const start = await handleSignIn(get(`/auth/signin?returnTo=${encodeURIComponent(returnTo)}`), config);
   assert.equal(start.status, 302);
-  const transaction = setCookies(start)[SIGN_IN_COOKIE];
-  assert.ok(transaction, "the sign-in cookie is set");
-  let back = idp.authorize(start.headers.get("location"));
-  let cookie = `${SIGN_IN_COOKIE}=${transaction.value}`;
-  ({ back, cookie } = tamper?.({ back, cookie }) ?? { back, cookie });
-  return handleCallback(get(`${back.pathname}${back.search}`, { cookie }), config, onSignedIn, options);
+  return { back: idp.authorize(start.headers.get("location"), options), cookie: `${SIGN_IN_COOKIE}=${setCookies(start)[SIGN_IN_COOKIE].value}` };
 }
+
+const callback = ({ back, cookie }, hooks, options) => handleCallback(get(`${back.pathname}${back.search}`, { cookie }), config, hooks, options);
+
+const signIn = async ({ returnTo, hooks, options } = {}) => callback(await visitGame(returnTo), hooks, options);
 
 async function sessionOf(response) {
   const cookie = setCookies(response)[SESSION_COOKIE];
   return cookie?.value ? openSession(config.sessionSecret, cookie.value) : null;
 }
 
-function authFrom(opened, settings = { authEnabled: true, adminUserIds: [] }) {
-  return createAuth(settings, { session: async () => (opened ? { userId: opened.session.userId, name: opened.session.name, adminRole: opened.adminRole } : null) });
+/** What the server logged while the test ran, so a refusal can be checked for what it says and what it leaves out. */
+function captureErrors(t) {
+  const lines = [];
+  t.mock.method(console, "error", (...args) => void lines.push(args.join(" ")));
+  return lines;
+}
+
+/**
+ * A callback that must be refused: no session, the transaction cleared, and a link to start again. `keepsSignIn`: the
+ * callback wasn't for the sign-in this browser has in progress, so that one is left alone.
+ */
+async function assertRefused(response, status = 400, { keepsSignIn = false } = {}) {
+  assert.equal(response.status, status);
+  const cookies = setCookies(response);
+  assert.equal(cookies[SESSION_COOKIE], undefined, "no session is set");
+  if (keepsSignIn) assert.equal(cookies[SIGN_IN_COOKIE], undefined, "the browser's own sign-in stays in progress");
+  else assert.equal(cookies[SIGN_IN_COOKIE].value, "", "the transaction is cleared");
+  const body = await response.text();
+  assert.match(body, status === 503 ? /Sign-in is unavailable right now/ : /Sign-in didn&#39;t complete/);
+  assert.match(body, /href="\/auth\/signin\?returnTo=/);
+  return body;
 }
 
 test("returnTo: same-site relative paths only", () => {
@@ -101,23 +116,26 @@ test("returnTo: same-site relative paths only", () => {
   }
 });
 
-test("sign-in: PKCE S256, state and nonce go to the provider; the transaction is an encrypted host-only cookie", async () => {
+test("sign-in sends the browser to the game with PKCE, a state and a nonce, kept in an encrypted host-only cookie", async () => {
   const response = await handleSignIn(get("/auth/signin?returnTo=%2Ffits%2Fabc"), config);
   assert.equal(response.status, 302);
   const location = new URL(response.headers.get("location"));
-  assert.equal(location.origin, idp.issuer);
-  const p = location.searchParams;
-  assert.equal(p.get("response_type"), "code");
-  assert.equal(p.get("client_id"), idp.clientId);
-  assert.equal(p.get("redirect_uri"), `${SITE}/auth/callback`);
-  assert.equal(p.get("scope"), "openid profile public_metadata");
-  assert.equal(p.get("code_challenge_method"), "S256");
-  assert.match(p.get("code_challenge"), /^[\w-]{43}$/);
-  assert.ok(p.get("state") && p.get("nonce"));
+  assert.equal(`${location.origin}${location.pathname}`, `${idp.issuer}/api/auth/oauth2/authorize`);
+  const { state, nonce, code_challenge, ...asked } = Object.fromEntries(location.searchParams);
+  assert.deepEqual(asked, {
+    response_type: "code",
+    client_id: idp.clientId,
+    redirect_uri: `${SITE}/auth/callback`,
+    scope: "openid profile",
+    code_challenge_method: "S256",
+  });
+  for (const random of [state, nonce, code_challenge]) assert.match(random, /^[\w-]{43}$/);
   const cookie = setCookies(response)[SIGN_IN_COOKIE];
   assert.deepEqual(cookie.attributes, ["Path=/", "Max-Age=600", "HttpOnly", "Secure", "SameSite=Lax"]);
   assert.equal(cookie.value.split(".").length, 5, "a compact JWE");
-  assert.ok(!cookie.value.includes(p.get("state")), "the state is not readable in the cookie");
+  assert.ok(!cookie.value.includes(state), "the state is not readable in the cookie");
+  const again = new URL((await handleSignIn(get("/auth/signin"), config)).headers.get("location")).searchParams;
+  for (const [name, value] of Object.entries({ state, nonce, code_challenge })) assert.notEqual(again.get(name), value, `every sign-in has its own ${name}`);
 });
 
 test("sign-in begun on another host restarts on the canonical one, keeping only a safe returnTo", async () => {
@@ -131,148 +149,237 @@ test("sign-in begun on another host restarts on the canonical one, keeping only 
   assert.equal(evil.headers.get("location"), `${SITE}/auth/signin?returnTo=%2F`);
 });
 
-test("good sign-in: a 30-day session cookie, then currentAuthor is { userId: sub, name }", async () => {
+test("good sign-in: a 30-day session cookie, then currentAuthor is the game account's id and callsign", async () => {
   const response = await signIn();
   assert.equal(response.status, 303);
   assert.equal(response.headers.get("location"), `${SITE}/fits/abc?x=1`);
   const cookies = setCookies(response);
   assert.deepEqual(cookies[SESSION_COOKIE].attributes, ["Path=/", "Max-Age=2592000", "HttpOnly", "Secure", "SameSite=Lax"]);
   assert.equal(cookies[SIGN_IN_COOKIE].value, "", "the sign-in transaction is cleared");
-  const opened = await sessionOf(response);
-  assert.equal(opened.session.userId, "user_2fakePilot");
-  assert.equal(opened.session.wasAdminAtSignIn, false);
-  assert.equal(opened.adminRole, "none");
-  const auth = authFrom(opened);
-  assert.deepEqual(await auth.currentAuthor(), { userId: "user_2fakePilot", name: "ahab" });
-  assert.deepEqual(await auth.requireAuthor(), { userId: "user_2fakePilot", name: "ahab" });
-  assert.equal(await auth.isAdmin("user_2fakePilot"), false);
+  const { session } = await sessionOf(response);
+  const auth = createAuth({ authEnabled: true, adminUserIds: [] }, { session: async () => session });
+  assert.deepEqual(await auth.currentAuthor(), { userId: "gameAccount1", name: "AHAB" });
 });
 
-test("display name: username, else given and family name, else PILOT", async () => {
-  idp.user = { ...idp.user, preferred_username: null, username: null };
-  assert.equal((await sessionOf(await signIn())).session.name, "Ada Lovelace");
-  idp.user = { ...idp.user, given_name: null, family_name: null };
-  assert.equal((await sessionOf(await signIn())).session.name, "PILOT");
+test("only the callsign is shown: without one the pilot is PILOT, whatever else the game sends", async () => {
+  idp.idTokenClaims = { given_name: "Ada", family_name: "Lovelace", email: "ada@example.com", picture: "https://example.com/ada.png" };
+  const recorded = [];
+  const hooks = { onSignedIn: async (pilot) => void recorded.push(pilot) };
+  assert.equal((await sessionOf(await signIn({ hooks }))).session.name, "AHAB");
+  idp.account = { id: "gameAccount1", callsign: null };
+  assert.equal((await sessionOf(await signIn({ hooks }))).session.name, "PILOT");
+  for (const preferred_username of [null, "", "  ", 7]) {
+    idp.idTokenClaims = { ...idp.idTokenClaims, preferred_username };
+    assert.equal((await sessionOf(await signIn({ hooks }))).session.name, "PILOT", JSON.stringify(preferred_username));
+  }
+  assert.deepEqual(recorded, [{ userId: "gameAccount1", name: "AHAB" }, ...Array(5).fill({ userId: "gameAccount1", name: "PILOT" })]);
 });
 
-test("admin comes from public metadata only; an unsafe-metadata role is ignored", async () => {
-  idp.user = { ...idp.user, public_metadata: {}, unsafe_metadata: { role: "admin" } };
-  const forged = await sessionOf(await signIn());
-  assert.equal(forged.adminRole, "none");
-  await assert.rejects(authFrom(forged).requireAdmin(), (e) => e instanceof AuthError && e.status === 403);
-
-  idp.user = { ...idp.user, public_metadata: { role: "admin" }, unsafe_metadata: {} };
-  const admin = await sessionOf(await signIn());
-  assert.equal(admin.adminRole, "active");
-  assert.equal((await authFrom(admin).requireAdmin()).userId, "user_2fakePilot");
-  assert.equal(await authFrom(admin).isAdmin("user_someoneElse"), false, "the session's role is only its own");
-});
-
-test("SITE_ADMIN_USER_IDS still grants admin", async () => {
-  const opened = await sessionOf(await signIn());
-  const auth = authFrom(opened, { authEnabled: true, adminUserIds: ["user_2fakePilot"] });
-  assert.equal((await auth.requireAdmin()).userId, "user_2fakePilot");
-});
-
-/** A callback that must be refused: 400 "Sign-in didn't complete", no session, the transaction cleared. */
-async function assertRefused(response, status = 400) {
-  assert.equal(response.status, status);
-  const cookies = setCookies(response);
-  assert.equal(cookies[SESSION_COOKIE], undefined, "no session is set");
-  assert.equal(cookies[SIGN_IN_COOKIE].value, "", "the transaction is cleared");
-  assert.match(await response.text(), status === 503 ? /Sign-in is unavailable right now/ : /Sign-in didn&#39;t complete/);
-}
-
-test("state mismatch is refused", async (t) => {
-  t.mock.method(console, "error", (...a) => process.env.SHOW_REFUSALS && process.stderr.write(a.join(" ") + "\n"));
-  const response = await signIn({
-    tamper: ({ back, cookie }) => {
-      back.searchParams.set("state", "forged-state");
-      return { back, cookie };
-    },
-  });
-  await assertRefused(response);
-});
-
-test("a callback without the sign-in cookie (another browser, or expired) is refused before any token request", async (t) => {
-  t.mock.method(console, "error", (...a) => process.env.SHOW_REFUSALS && process.stderr.write(a.join(" ") + "\n"));
-  const before = idp.tokenRequests;
-  await assertRefused(await signIn({ tamper: ({ back }) => ({ back, cookie: "" }) }));
-  await assertRefused(await signIn({ tamper: ({ back }) => ({ back, cookie: `${SIGN_IN_COOKIE}=garbage` }) }));
-  assert.equal(idp.tokenRequests, before);
-});
-
-test("a sign-in cookie from another sign-in (PKCE verifier and nonce don't match the code) is refused", async (t) => {
-  t.mock.method(console, "error", (...a) => process.env.SHOW_REFUSALS && process.stderr.write(a.join(" ") + "\n"));
-  const other = setCookies(await handleSignIn(get("/auth/signin"), config))[SIGN_IN_COOKIE].value;
-  // The code was issued against the first transaction; present the second's cookie with its own state.
-  const response = await signIn({
-    tamper: ({ back }) => {
-      return { back, cookie: `${SIGN_IN_COOKIE}=${other}` };
-    },
-  });
-  await assertRefused(response);
-});
-
-test("PKCE: a code redeemed with the wrong verifier is refused by the provider", async (t) => {
-  t.mock.method(console, "error", (...a) => process.env.SHOW_REFUSALS && process.stderr.write(a.join(" ") + "\n"));
-  const start = await handleSignIn(get("/auth/signin"), config);
-  const location = new URL(start.headers.get("location"));
-  // Swap the challenge for one the site's verifier can't match, as an attacker injecting their own code would.
-  location.searchParams.set("code_challenge", "A".repeat(43));
-  const back = idp.authorize(location);
-  const cookie = `${SIGN_IN_COOKIE}=${setCookies(start)[SIGN_IN_COOKIE].value}`;
-  await assertRefused(await handleCallback(get(`${back.pathname}${back.search}`, { cookie }), config));
-});
-
-test("the ID token is refused for a bad signature, wrong iss, wrong aud, expiry or a wrong nonce", async (t) => {
-  t.mock.method(console, "error", (...a) => process.env.SHOW_REFUSALS && process.stderr.write(a.join(" ") + "\n"));
-  const now = Math.floor(Date.now() / 1000);
-  const cases = [
-    ["bad signature", () => (idp.signWithOtherKey = true)],
-    ["wrong iss", () => (idp.idTokenClaims = { iss: "https://clerk.evil.example" })],
-    ["wrong aud", () => (idp.idTokenClaims = { aud: "someone_else" })],
-    ["expired", () => (idp.idTokenClaims = { iat: now - 7200, exp: now - 3600 })],
-    ["wrong nonce", () => (idp.idTokenClaims = { nonce: "replayed-nonce" })],
-    ["no nonce", () => (idp.idTokenClaims = { nonce: undefined })],
-    ["sub is not a Clerk user id", () => (idp.idTokenClaims = { sub: "admin" })],
-  ];
-  for (const [name, bend] of cases) {
-    idp.idTokenClaims = {};
-    idp.signWithOtherKey = false;
-    bend();
-    const response = await signIn();
-    assert.equal(response.status, 400, name);
-    assert.equal(setCookies(response)[SESSION_COOKIE], undefined, `${name}: no session`);
+test("a wrong or missing state, code, issuer or sign-in cookie is refused before the game is asked", async (t) => {
+  captureErrors(t);
+  const bend = {
+    "wrong state": ({ back }) => back.searchParams.set("state", "A".repeat(43)),
+    "no state": ({ back }) => back.searchParams.delete("state"),
+    "no code": ({ back }) => back.searchParams.delete("code"),
+    "empty code": ({ back }) => back.searchParams.set("code", ""),
+    "another issuer": ({ back }) => back.searchParams.set("iss", "https://evil.example"),
+    "no issuer": ({ back }) => back.searchParams.delete("iss"),
+    "no cookie (another browser, or expired)": (visit) => (visit.cookie = ""),
+    "garbage cookie": (visit) => (visit.cookie = `${SIGN_IN_COOKIE}=garbage`),
+  };
+  for (const [name, change] of Object.entries(bend)) {
+    const visit = await visitGame();
+    change(visit);
+    await assertRefused(await callback(visit), 400, { keepsSignIn: name.endsWith(" state") });
+    assert.equal(idp.tokenRequests, 0, name);
   }
 });
 
-test("userinfo for another subject is refused", async (t) => {
-  t.mock.method(console, "error", (...a) => process.env.SHOW_REFUSALS && process.stderr.write(a.join(" ") + "\n"));
-  idp.user = { ...idp.user, sub: "user_2someoneElse", user_id: "user_2someoneElse" };
-  idp.idTokenClaims = { sub: "user_2fakePilot" };
-  await assertRefused(await signIn());
+test("a pilot who doesn't allow it at the game is told so, and can start again", async (t) => {
+  captureErrors(t);
+  assert.match(await assertRefused(await callback(await visitGame("/fits/abc", { deny: true }))), /Access wasn&#39;t granted to hardpoint\.fit/);
+  assert.equal(idp.tokenRequests, 0);
 });
 
-test("the provider refusing consent, or failing, shows a page instead of a session", async (t) => {
-  t.mock.method(console, "error", (...a) => process.env.SHOW_REFUSALS && process.stderr.write(a.join(" ") + "\n"));
-  const start = await handleSignIn(get("/auth/signin"), config);
-  const back = idp.authorize(start.headers.get("location"), { deny: true });
-  const cookie = `${SIGN_IN_COOKIE}=${setCookies(start)[SIGN_IN_COOKIE].value}`;
-  const denied = await handleCallback(get(`${back.pathname}${back.search}`, { cookie }), config);
-  await assertRefused(denied);
+test("a code works once: replaying a finished sign-in is refused", async (t) => {
+  captureErrors(t);
+  const visit = await visitGame();
+  assert.equal((await callback(visit)).status, 303);
+  await assertRefused(await callback(visit));
+  // Reloading the page: the browser has dropped the sign-in cookie by then.
+  await assertRefused(await callback({ ...visit, cookie: "" }));
+});
 
-  idp.tokenStatus = 503;
+test("two sign-ins at once: the older tab is refused and offered a new start, and the newer one still works", async (t) => {
+  captureErrors(t);
+  // One browser, so one cookie: the newer tab's sign-in replaced the older's, and each answer may change it.
+  const older = await visitGame("/fits/older");
+  const newer = await visitGame("/fits/newer");
+  let { cookie } = newer;
+  const visit = async (back) => {
+    const response = await callback({ back, cookie });
+    const set = setCookies(response)[SIGN_IN_COOKIE];
+    if (set) cookie = set.value ? `${SIGN_IN_COOKIE}=${set.value}` : "";
+    return response;
+  };
+  await assertRefused(await visit(older.back), 400, { keepsSignIn: true });
+  assert.equal((await visit(newer.back)).headers.get("location"), `${SITE}/fits/newer`);
+  assert.equal(cookie, "", "and it is used up");
+});
+
+test("PKCE: a code from someone else's sign-in is refused, whatever state it comes with", async (t) => {
+  captureErrors(t);
+  const [mine, theirs] = [await visitGame(), await visitGame()];
+  mine.back.searchParams.set("code", theirs.back.searchParams.get("code"));
+  await assertRefused(await callback(mine));
+  assert.equal(idp.tokenRequests, 1);
+});
+
+test("the site's key differs from the game's: a 503, and a log that names the settings but no key or code", async (t) => {
+  const lines = captureErrors(t);
+  const visit = await visitGame();
+  config = siteConfig({ CITADEL_OAUTH_CLIENT_SECRET: "another-key" });
+  await assertRefused(await callback(visit), 503);
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /401.*CITADEL_OAUTH_CLIENT_ID.*CITADEL_OAUTH_CLIENT_SECRET/);
+  for (const secret of ["another-key", visit.back.searchParams.get("code")]) assert.ok(!lines[0].includes(secret));
+});
+
+test("an ID token that isn't the game's, for this site and this sign-in, gives no session", async (t) => {
+  const lines = captureErrors(t);
+  const now = Math.floor(Date.now() / 1000);
+  const cases = {
+    "bad signature": () => (idp.signWithOtherKey = true),
+    "another issuer": () => (idp.idTokenClaims = { iss: "https://evil.example" }),
+    "another service's": () => (idp.idTokenClaims = { aud: "someone_else" }),
+    expired: () => (idp.idTokenClaims = { iat: now - 7200, exp: now - 3600 }),
+    "another sign-in's": () => (idp.idTokenClaims = { nonce: "replayed-nonce" }),
+    "no nonce": () => (idp.idTokenClaims = { nonce: undefined }),
+    "no account": () => (idp.idTokenClaims = { sub: undefined }),
+    "an id that can't be stored": () => (idp.idTokenClaims = { sub: "a b" }),
+    "an id too long": () => (idp.idTokenClaims = { sub: "a".repeat(101) }),
+  };
+  for (const [name, bend] of Object.entries(cases)) {
+    idp.idTokenClaims = {};
+    idp.signWithOtherKey = false;
+    bend();
+    const refused = await signIn();
+    assert.equal(refused.status, 503, name);
+    await assertRefused(refused, 503);
+  }
+  for (const line of lines) assert.ok(!line.includes("gameAccount1") && !line.includes("AHAB"), line);
+});
+
+test("added at the game as an outside service, the site takes no made-up ids, and the log says what to tick", async (t) => {
+  const lines = captureErrors(t);
+  idp.idTokenClaims = { sub: Buffer.alloc(32, 7).toString("base64") };
   await assertRefused(await signIn(), 503);
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /"Our own site"/);
 });
 
-test("the provider down at sign-in start: 503, no cookie", async (t) => {
-  t.mock.method(console, "error", (...a) => process.env.SHOW_REFUSALS && process.stderr.write(a.join(" ") + "\n"));
-  const down = { ...config, oauthIssuer: "http://127.0.0.1:9" };
-  const response = await handleSignIn(get("/auth/signin"), down);
-  assert.equal(response.status, 503);
-  assert.match(await response.text(), /Sign-in is unavailable right now/);
-  assert.equal(setCookies(response)[SIGN_IN_COOKIE], undefined);
+test("a game that fails, redirects or answers nonsense is an outage, not a sign-in", async (t) => {
+  captureErrors(t);
+  for (const status of [302, 404, 429, 500, 503]) {
+    idp.tokenStatus = status;
+    await assertRefused(await signIn(), 503);
+  }
+  idp.tokenStatus = null;
+  for (const body of ["", "not json", "null", "[]", "{}", '{"access_token":"x","token_type":"Bearer"}', '{"access_token":"x","token_type":"Bearer","id_token":"y"}']) {
+    idp.tokenBody = body;
+    await assertRefused(await signIn(), 503);
+  }
+});
+
+test("a game that is down or never answers is a 503, soon", { timeout: 5_000 }, async (t) => {
+  captureErrors(t);
+  const visit = await visitGame();
+  const up = config;
+  config = { ...up, oauthIssuer: "http://127.0.0.1:9" };
+  await assertRefused(await callback(visit), 503);
+  const start = await handleSignIn(get("/auth/signin?returnTo=%2Ffits%2Fabc"), config);
+  assert.equal(start.status, 503);
+  assert.match(await start.text(), /Sign-in is unavailable right now[^]*href="\/auth\/signin\?returnTo=%2Ffits%2Fabc"/);
+  assert.equal(setCookies(start)[SIGN_IN_COOKIE], undefined);
+
+  config = up;
+  idp.tokenStatus = "hang";
+  const started = Date.now();
+  await assertRefused(await signIn({ options: { gameTimeoutMs: 50 } }), 503);
+  assert.ok(Date.now() - started < 2_000, "it didn't wait on the silent game");
+});
+
+test("the game is reached over https, or on this machine: the key never crosses a network in the clear", async (t) => {
+  captureErrors(t);
+  const fetched = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 500 }));
+  for (const issuer of ["http://game.example", "http://localhost.evil.example"]) {
+    assert.equal((await handleSignIn(get("/auth/signin"), { ...config, oauthIssuer: issuer })).status, 503);
+  }
+  assert.equal(fetched.mock.callCount(), 0);
+  await handleSignIn(get("/auth/signin"), { ...config, oauthIssuer: "https://game.example" });
+  assert.equal(fetched.mock.callCount(), 1);
+});
+
+test("once the game is back, sign-in works again without a restart", async (t) => {
+  captureErrors(t);
+  const { fetch } = globalThis;
+  const broken = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
+  assert.equal((await handleSignIn(get("/auth/signin"), config)).status, 503);
+  broken.mock.restore();
+  assert.equal(globalThis.fetch, fetch);
+  assert.equal((await signIn()).status, 303);
+});
+
+test("the site decides which pilot an account is: an old pilot keeps their id, with today's callsign", async () => {
+  const asked = [];
+  const recorded = [];
+  const hooks = {
+    pilotFor: async (accountId) => (asked.push(accountId), "user_2oldPilot"),
+    onSignedIn: async (pilot) => void recorded.push(pilot),
+  };
+  const { session } = await sessionOf(await signIn({ hooks }));
+  assert.deepEqual(asked, ["gameAccount1"]);
+  assert.equal(session.userId, "user_2oldPilot");
+  assert.equal(session.name, "AHAB");
+  assert.deepEqual(recorded, [{ userId: "user_2oldPilot", name: "AHAB" }]);
+});
+
+test("not knowing which pilot an account is stops the sign-in, so an old pilot never becomes a new one", async (t) => {
+  const lines = captureErrors(t);
+  const recorded = [];
+  const onSignedIn = async (pilot) => void recorded.push(pilot);
+  const failing = async () => {
+    throw Object.assign(new Error("lookup of gameAccount1 AHAB failed"), { code: "57P01" });
+  };
+  await assertRefused(await signIn({ hooks: { pilotFor: failing, onSignedIn } }), 503);
+  await assertRefused(await signIn({ hooks: { pilotFor: () => new Promise(() => {}), onSignedIn }, options: { databaseTimeoutMs: 50 } }), 503);
+  assert.deepEqual(recorded, []);
+  assert.equal(lines.length, 2);
+  assert.match(lines[0], /57P01/);
+  assert.match(lines[1], /timeout/);
+  for (const line of lines) for (const who of ["gameAccount1", "AHAB"]) assert.ok(!line.includes(who), who);
+});
+
+test("recording the pilot fails open: sign-in still completes, and the log names no one", async (t) => {
+  const lines = captureErrors(t);
+  const failing = async () => {
+    throw Object.assign(new Error("insert into pilots failed for gameAccount1 AHAB"), { code: "23514" });
+  };
+  const response = await signIn({ hooks: { onSignedIn: failing } });
+  assert.equal(response.status, 303);
+  assert.ok((await sessionOf(response))?.session.userId, "the session is set");
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /23514/);
+  for (const who of ["gameAccount1", "AHAB"]) assert.ok(!lines[0].includes(who), who);
+});
+
+test("a stalled pilot record times out: sign-in completes instead of hanging", async (t) => {
+  const lines = captureErrors(t);
+  const response = await signIn({ hooks: { onSignedIn: () => new Promise(() => {}) }, options: { databaseTimeoutMs: 50 } });
+  assert.equal(response.status, 303);
+  assert.ok((await sessionOf(response))?.session.userId, "the session is set");
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /timeout/);
 });
 
 test("a session cookie can't be forged or altered, and one sealed with another secret is ignored", async () => {
@@ -303,6 +410,19 @@ test("rolling expiry: a cookie a day old is re-issued, keeping its sign-in time;
   assert.equal(await refreshedSessionCookie(get("/"), config, now), null);
 });
 
+/** A session cookie the site set before it signed in through the game, by a moderator, dated 2100 so it never expires here. */
+const OLD_COOKIE =
+  "eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIiwidHlwIjoic2Vzc2lvbiJ9..AMMG_ayRewwwpnWD.WjNqI7nFZrh31wuQzZl2k6TTRD-PzmDv1Qe_oDqgaCsuFuFxcbclM_ptPU7a6hBG_7_TPyTcwMBq2XuzCtXHTP28DjmryC9SWizaLYQ-tfLEj87kP0ZO9CAre8uhYB1Bke5qHnFzZA.JJlbO62M4mnWzvaz4ucoXQ";
+
+test("a session from before the change still opens as the same pilot, and its old admin mark grants nothing", async () => {
+  const at = 4102444800 + 60;
+  const opened = await openSession(config.sessionSecret, OLD_COOKIE, at);
+  assert.deepEqual(opened.session, { userId: "user_2oldPilot", name: "flobnox", issuedAt: 4102444800 });
+  const auth = createAuth({ authEnabled: true, adminUserIds: [] }, { session: async () => opened.session });
+  assert.equal((await auth.currentAuthor()).userId, "user_2oldPilot");
+  await assert.rejects(auth.requireAdmin(), (e) => e.status === 403);
+});
+
 test("a session ends 30 days after sign-in however often it was renewed, and its cookie is cleared", async () => {
   const opened = await sessionOf(await signIn());
   const now = Math.floor(Date.now() / 1000);
@@ -316,103 +436,6 @@ test("a session ends 30 days after sign-in however often it was renewed, and its
   assert.ok(await openSession(config.sessionSecret, inside, now));
   // A tampered cookie is cleared too.
   assert.match(await refreshedSessionCookie(get("/", { cookie: `${SESSION_COOKIE}=garbage` }), config, now), /Max-Age=0/);
-});
-
-test("the admin role from sign-in counts for 24 hours; then moderation needs a new sign-in (the env list is unaffected)", async () => {
-  idp.user = { ...idp.user, public_metadata: { role: "admin" } };
-  const opened = await sessionOf(await signIn());
-  const now = Math.floor(Date.now() / 1000);
-  const recent = await sealSession(config.sessionSecret, { ...opened.session, issuedAt: now - DAY + 60 }, now - 60);
-  const recentOpened = await openSession(config.sessionSecret, recent, now);
-  assert.equal(recentOpened.adminRole, "active");
-  assert.equal((await authFrom(recentOpened).requireAdmin()).userId, "user_2fakePilot");
-
-  const dayOld = await sealSession(config.sessionSecret, { ...opened.session, issuedAt: now - DAY - 60 }, now - 60);
-  const dayOldOpened = await openSession(config.sessionSecret, dayOld, now);
-  assert.equal(dayOldOpened.adminRole, "expired");
-  assert.equal(dayOldOpened.session.wasAdminAtSignIn, true, "the role read at sign-in is kept");
-  assert.equal(dayOldOpened.session.userId, "user_2fakePilot", "still signed in, just not admin");
-  await assert.rejects(authFrom(dayOldOpened).requireAdmin(), (e) => e instanceof AuthError && e.status === 403);
-  const listed = authFrom(dayOldOpened, { authEnabled: true, adminUserIds: ["user_2fakePilot"] });
-  assert.equal((await listed.requireAdmin()).userId, "user_2fakePilot");
-});
-
-test("moderation state: active within a day of an admin sign-in, reverify after it, none without the role; the env list is always active", async () => {
-  idp.user = { ...idp.user, public_metadata: { role: "admin" } };
-  const admin = await sessionOf(await signIn());
-  const now = Math.floor(Date.now() / 1000);
-  const at = async (session, signedInAgo) =>
-    openSession(config.sessionSecret, await sealSession(config.sessionSecret, { ...session, issuedAt: now - signedInAgo }, now - 60), now);
-  assert.equal(await authFrom(await at(admin.session, DAY - 60)).moderationState(), "active");
-  const expired = await at(admin.session, DAY);
-  assert.equal(expired.adminRole, "expired", "exactly a day old is past the limit");
-  assert.equal(await authFrom(expired).moderationState(), "reverify");
-  assert.equal(await authFrom(expired).isAdmin("user_2fakePilot"), false, "reverify grants nothing");
-  assert.equal(await authFrom(expired, { authEnabled: true, adminUserIds: ["user_2fakePilot"] }).moderationState(), "active");
-  assert.equal(await authFrom(expired, { authEnabled: false, adminUserIds: [] }).moderationState(), "none");
-  assert.equal(await authFrom(null).moderationState(), "none");
-
-  idp.user = { ...idp.user, public_metadata: {} };
-  const plain = await sessionOf(await signIn());
-  assert.equal(await authFrom(await at(plain.session, DAY + 60)).moderationState(), "none");
-  assert.equal(await authFrom(plain, { authEnabled: true, adminUserIds: ["user_2fakePilot"] }).moderationState(), "active");
-});
-
-test("a refresh keeps the role read at sign-in, so a week-old admin session still offers re-verify", async () => {
-  idp.user = { ...idp.user, public_metadata: { role: "admin" } };
-  const opened = await sessionOf(await signIn());
-  const now = Math.floor(Date.now() / 1000);
-  // Signed in a week ago, last re-issued two days ago: the proxy re-issues it now, past the admin limit.
-  const old = await sealSession(config.sessionSecret, { ...opened.session, issuedAt: now - 7 * DAY }, now - 2 * DAY);
-  const refreshed = await refreshedSessionCookie(get("/", { cookie: `${SESSION_COOKIE}=${old}` }), config, now);
-  const reopened = await openSession(config.sessionSecret, readCookie(refreshed.split(";")[0], SESSION_COOKIE), now);
-  assert.equal(reopened.session.wasAdminAtSignIn, true);
-  assert.equal(reopened.adminRole, "expired");
-  // A cookie sealed before this change carries the same `adm` claim and opens the same way.
-  assert.equal((await openSession(config.sessionSecret, old, now)).adminRole, "expired");
-});
-
-/** /auth/signin from `path` (with an optional session cookie) -> the provider -> /auth/callback. */
-async function signInFrom(path, cookie) {
-  const start = await handleSignIn(get(path, { cookie }), config);
-  assert.equal(start.status, 302);
-  const back = idp.authorize(start.headers.get("location"));
-  return handleCallback(get(`${back.pathname}${back.search}`, { cookie: `${SIGN_IN_COOKIE}=${setCookies(start)[SIGN_IN_COOKIE].value}` }), config);
-}
-
-test("re-verify: an expired moderator signs in again from the page and lands back on it with the role read fresh", async () => {
-  idp.user = { ...idp.user, public_metadata: { role: "admin" } };
-  const opened = await sessionOf(await signIn());
-  const now = Math.floor(Date.now() / 1000);
-  const dayOld = await sealSession(config.sessionSecret, { ...opened.session, issuedAt: now - 2 * DAY }, now - 60);
-  const href = reverifyHref("/fits/abc?rev=2#comment-7");
-  assert.equal(href, "/auth/signin?returnTo=%2Ffits%2Fabc%3Frev%3D2%23comment-7&reverify=1");
-
-  // Signed in already does not short-circuit: the sign-in runs and the session is replaced.
-  const back = await signInFrom(href, `${SESSION_COOKIE}=${dayOld}`);
-  assert.equal(back.status, 303);
-  assert.equal(back.headers.get("location"), `${SITE}/fits/abc?rev=2#comment-7`);
-  const fresh = await sessionOf(back);
-  assert.equal(fresh.adminRole, "active");
-  assert.equal(await authFrom(fresh).moderationState(), "active");
-
-  // The role was taken away in Clerk meanwhile: the fresh read says so, and the re-verify offer goes too.
-  idp.user = { ...idp.user, public_metadata: {} };
-  const demoted = await sessionOf(await signInFrom(href, `${SESSION_COOKIE}=${dayOld}`));
-  assert.equal(demoted.adminRole, "none");
-  assert.equal(await authFrom(demoted).moderationState(), "none");
-});
-
-test("re-verify keeps returnTo same-site and survives the canonical-host restart", async () => {
-  const restarted = await handleSignIn(get(reverifyHref("/admin/pilots?q=bob"), { host: "www.fits.test" }), config);
-  assert.equal(restarted.status, 307);
-  assert.equal(restarted.headers.get("location"), `${SITE}/auth/signin?returnTo=%2Fadmin%2Fpilots%3Fq%3Dbob&reverify=1`);
-  for (const evil of ["https://evil.example/x", "//evil.example", "/\\evil.example", "/auth/signout"]) {
-    const back = await signInFrom(reverifyHref(evil));
-    assert.equal(back.headers.get("location"), `${SITE}/`, evil);
-  }
-  const offHost = await handleSignIn(get(reverifyHref("//evil.example"), { host: "www.fits.test" }), config);
-  assert.equal(offHost.headers.get("location"), `${SITE}/auth/signin?returnTo=%2F&reverify=1`);
 });
 
 const post = (headers, body = new URLSearchParams({ returnTo: "/fits/abc" })) =>
@@ -448,7 +471,7 @@ test("auth disabled: the auth routes answer 503 and writes still refuse with 503
     assert.equal(response.status, 503);
     assert.match(await response.text(), /Sign-in isn&#39;t configured on this site yet/);
   }
-  const auth = createAuth(off, { session: async () => ({ userId: "user_a", name: "a", adminRole: "active" }) });
+  const auth = createAuth(off, { session: async () => ({ userId: "user_a", name: "a" }) });
   await assert.rejects(auth.requireAuthor(), (e) => e.status === 503 && e.message === "Sign-in isn't configured on this site yet");
   assert.equal(await auth.currentAuthor(), null);
   assert.equal(await refreshedSessionCookie(get("/"), off), null);
@@ -463,58 +486,4 @@ test("www.<canonical host> redirects to the canonical origin with path and query
   assert.equal(at("hardpoint.fit", "/x"), null);
   assert.equal(at("fits.alpha.thecitadel.com", "/x"), null);
   assert.equal(at("site-production-ed67.up.railway.app", "/x"), null);
-});
-
-test("sign-in hands the pilot's id, name and picture to the site to record", async () => {
-  idp.user = { ...idp.user, picture: "https://img.clerk.com/ahab.png" };
-  const recorded = [];
-  const response = await signIn({ onSignedIn: async (pilot) => void recorded.push(pilot) });
-  assert.equal(response.status, 303);
-  assert.deepEqual(recorded, [{ userId: "user_2fakePilot", name: "ahab", picture: "https://img.clerk.com/ahab.png" }]);
-  const { picture, ...withoutPicture } = idp.user;
-  idp.user = withoutPicture;
-  recorded.length = 0;
-  await signIn({ onSignedIn: async (pilot) => void recorded.push(pilot) });
-  assert.equal(recorded[0].picture, null);
-});
-
-test("recording the pilot fails open: sign-in still completes, and the log names no one", async () => {
-  idp.user = { ...idp.user, picture: "https://img.clerk.com/ahab.png" };
-  const errors = [];
-  const original = console.error;
-  console.error = (...args) => errors.push(args.join(" "));
-  let response;
-  try {
-    response = await signIn({
-      onSignedIn: async () => {
-        throw Object.assign(new Error("insert into pilots failed for user_2fakePilot ahab"), { code: "23514" });
-      },
-    });
-  } finally {
-    console.error = original;
-  }
-  assert.equal(response.status, 303);
-  assert.ok((await sessionOf(response))?.session.userId, "the session is set");
-  assert.equal(errors.length, 1);
-  assert.match(errors[0], /23514/);
-  for (const secret of ["user_2fakePilot", "ahab", "img.clerk.com"]) assert.ok(!errors[0].includes(secret), secret);
-});
-
-test("a stalled pilot record times out: sign-in completes instead of hanging", async () => {
-  const errors = [];
-  const original = console.error;
-  console.error = (...args) => errors.push(args.join(" "));
-  let response;
-  const started = Date.now();
-  try {
-    response = await signIn({ onSignedIn: () => new Promise(() => {}), options: { recordTimeoutMs: 50 } });
-  } finally {
-    console.error = original;
-  }
-  assert.ok(Date.now() - started < 2_000, "it didn't wait on the stalled record");
-  assert.equal(response.status, 303);
-  assert.ok((await sessionOf(response))?.session.userId, "the session is set");
-  assert.equal(errors.length, 1);
-  assert.match(errors[0], /timeout/);
-  for (const secret of ["user_2fakePilot", "ahab"]) assert.ok(!errors[0].includes(secret), secret);
 });

@@ -1,5 +1,6 @@
-// The image copies the job's files by hand (Dockerfile). This walks the job's runtime imports from
-// source and fails if one isn't in those COPY lines, so the cron can't ship with ERR_MODULE_NOT_FOUND.
+// The image copies the files of the cron job and of the link-pilot command by hand (Dockerfile). This walks their
+// runtime imports from source and fails if one isn't in those COPY lines, so neither can ship with
+// ERR_MODULE_NOT_FOUND.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -7,7 +8,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const ENTRY = "src/jobs/reevaluate.ts";
+const ENTRIES = ["src/jobs/reevaluate.ts", "src/lib/fits/link-pilot.mjs"];
 
 /** Relative runtime imports of a file; type-only imports and exports are erased and need no file. */
 export function runtimeImports(source) {
@@ -22,7 +23,7 @@ export function runtimeImports(source) {
   return found;
 }
 
-function closure() {
+function closure(entry) {
   const seen = new Set();
   const visit = (file) => {
     if (seen.has(file)) return;
@@ -33,7 +34,7 @@ function closure() {
       visit(target);
     }
   };
-  visit(ENTRY);
+  visit(entry);
   return [...seen].sort();
 }
 
@@ -47,7 +48,7 @@ function copied() {
     const dest = parts.pop();
     for (const source of parts) {
       const local = source.replace("/build/", "");
-      if (!local.startsWith("src/") || !local.endsWith(".ts")) continue;
+      if (!local.startsWith("src/") || !/\.(ts|mjs)$/.test(local)) continue;
       files.add(join(dest.replace(/^\.\//, ""), local.split("/").pop()));
     }
   }
@@ -59,8 +60,10 @@ test("the import closure walker ignores type-only imports and finds runtime ones
   assert.deepEqual(found, ["./b.ts", "./d.ts", "./f.ts"]);
 });
 
-test("every file the job loads at run time is copied into the image", () => {
+test("every file the job and the link command load at run time is copied into the image", () => {
   const inImage = copied();
-  const missing = closure().filter((file) => !inImage.has(file));
-  assert.deepEqual(missing, [], `add to the job COPY lines in the Dockerfile: ${missing.join(", ")}`);
+  for (const entry of ENTRIES) {
+    const missing = closure(entry).filter((file) => !inImage.has(file));
+    assert.deepEqual(missing, [], `${entry}: add to the COPY lines in the Dockerfile: ${missing.join(", ")}`);
+  }
 });

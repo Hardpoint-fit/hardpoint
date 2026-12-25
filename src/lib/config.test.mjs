@@ -58,7 +58,7 @@ test("the session secret must decode to at least 32 bytes of base64", () => {
 
 test("issuer and site URL: the Citadel defaults, overridable, reduced to an origin", () => {
   const defaults = parseConfig({});
-  assert.equal(defaults.oauthIssuer, "https://clerk.alpha.thecitadel.com");
+  assert.equal(defaults.oauthIssuer, "https://beta.thecitadel.com");
   assert.equal(defaults.siteUrl, "https://hardpoint.fit");
   const set = parseConfig({ CITADEL_OAUTH_ISSUER: "https://idp.example/", SITE_URL: "http://localhost:3000/some/path" });
   assert.equal(set.oauthIssuer, "https://idp.example");

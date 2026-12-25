@@ -11,7 +11,7 @@ import { setBookmark } from "../fits/bookmarks.ts";
 import { toEvaluationInput } from "../fits/service.ts";
 import { FIXTURES } from "../engine/stub-engine.mjs";
 import { createTestDb } from "../fits/test-db.mjs";
-import { brokenOnBuild, loadAuthor, loadBookmarks, loadBrowse, loadBuilder, loadCompare, loadFitPage, loadPilots, loadReports, viewerModeration } from "./loaders.ts";
+import { brokenOnBuild, loadAuthor, loadBookmarks, loadBrowse, loadBuilder, loadCompare, loadFitPage, loadPilots, loadReports, viewerIsAdmin } from "./loaders.ts";
 import { banPilot, unbanPilot } from "../fits/bans.ts";
 import { ALICE, BOB, CURRENT_SHA, seedSite } from "./seed.mjs";
 import { setFollow } from "../fits/pilots.ts";
@@ -514,16 +514,14 @@ test("a pilot's ban is read for admins only; the admin pilot list searches, filt
   }
 });
 
-test("a banned pilot gets no moderation, whatever their session says; others keep theirs, and a failing database changes nothing", async () => {
+test("a banned pilot is no moderator, even when listed; others keep what the list says, and a failing database changes nothing", async () => {
   const deps = depsFor(stub.url);
   await banPilot(db, { userId: BOB.userId, reason: "Spam", bannedBy: ALICE.userId, hideAll: false });
   try {
-    assert.equal(await viewerModeration(deps, BOB.userId, "active"), "none");
-    assert.equal(await viewerModeration(deps, BOB.userId, "reverify"), "none");
-    assert.equal(await viewerModeration(deps, ALICE.userId, "active"), "active");
-    assert.equal(await viewerModeration(deps, ALICE.userId, "reverify"), "reverify");
-    assert.equal(await viewerModeration(deps, ALICE.userId, "none"), "none");
-    assert.equal(await viewerModeration(depsFor(stub.url, () => ({ status: "unavailable" })), BOB.userId, "active"), "active");
+    assert.equal(await viewerIsAdmin(deps, BOB.userId, true), false);
+    assert.equal(await viewerIsAdmin(deps, ALICE.userId, true), true);
+    assert.equal(await viewerIsAdmin(deps, ALICE.userId, false), false);
+    assert.equal(await viewerIsAdmin(depsFor(stub.url, () => ({ status: "unavailable" })), BOB.userId, true), true);
   } finally {
     await unbanPilot(db, BOB.userId);
   }

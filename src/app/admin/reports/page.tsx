@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ModerationButtons } from "#/components/fit/controls";
-import { AdminNav, ReverifyPanel } from "#/components/moderation";
+import { AdminNav } from "#/components/moderation";
 import { Panel, UnavailableState, formatDate } from "#/components/ui";
 import { loadReports } from "#/lib/site/loaders";
 import { pageViewer, siteDeps } from "#/lib/site/server";
@@ -13,19 +13,17 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function ReportsPage({ searchParams }: { searchParams: SearchParams }) {
   const viewer = await pageViewer();
-  // The queue doesn't exist for anyone but a moderator; one whose role expired is offered a fresh sign-in, no data.
-  if (viewer.moderation === "none") notFound();
+  // The queue doesn't exist for anyone but a moderator.
+  if (!viewer.isAdmin) notFound();
   const after = (await searchParams).after;
-  const data = viewer.isAdmin ? await loadReports(siteDeps(), typeof after === "string" ? after : undefined) : null;
+  const data = await loadReports(siteDeps(), typeof after === "string" ? after : undefined);
   return (
     <main className="page">
       <div className="page-title">
         <h1>OPEN REPORTS</h1>
       </div>
       <AdminNav current="reports" />
-      {data === null ? (
-        <ReverifyPanel returnTo="/admin/reports" />
-      ) : data.status === "unavailable" ? (
+      {data.status === "unavailable" ? (
         <UnavailableState what="REPORTS" />
       ) : data.reports.length === 0 ? (
         <Panel title="QUEUE">

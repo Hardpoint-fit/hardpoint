@@ -36,9 +36,12 @@ COPY --from=build --chown=app:app /build/src/lib/fits/migrate.mjs /build/src/lib
 COPY --from=build --chown=app:app /build/src/jobs/reevaluate.ts ./src/jobs/
 COPY --from=build --chown=app:app /build/src/lib/engine/client.ts /build/src/lib/engine/catalog-resources.ts /build/src/lib/engine/types.ts /build/src/lib/engine/legacy-fit.ts /build/src/lib/engine/roll-ranges.ts ./src/lib/engine/
 COPY --from=build --chown=app:app /build/src/lib/fits/pool-db.ts /build/src/lib/fits/queries.ts /build/src/lib/fits/filters.ts /build/src/lib/fits/limits.ts /build/src/lib/fits/service.ts /build/src/lib/fits/notifications.ts ./src/lib/fits/
-# Fails the build if the job's import closure isn't all here (importing runs nothing: main() only runs
-# as the entry point). src/jobs/reevaluate-closure.test.mjs checks the same list from source.
-RUN node -e "import('./src/jobs/reevaluate.ts').then(() => console.log('job imports resolve'), (e) => { console.error(e); process.exit(1); })"
+# The command that ties an old pilot to their game account, run by hand in the container (README, "Old pilots").
+# It shares pool-db.ts and queries.ts with the job.
+COPY --from=build --chown=app:app /build/src/lib/fits/link-pilot.mjs /build/src/lib/fits/accounts.ts ./src/lib/fits/
+# Fails the build if either import closure isn't all here (importing runs nothing: main() only runs as the
+# entry point). src/jobs/reevaluate-closure.test.mjs checks the same lists from source.
+RUN node -e "Promise.all([import('./src/jobs/reevaluate.ts'), import('./src/lib/fits/link-pilot.mjs')]).then(() => console.log('job and command imports resolve'), (e) => { console.error(e); process.exit(1); })"
 USER app
 EXPOSE 3000
 # Apply the schema first (a no-op when current, and without DATABASE_URL); a failed migration stops the start.

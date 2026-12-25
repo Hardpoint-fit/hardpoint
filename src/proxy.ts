@@ -16,7 +16,7 @@ export function pathDecodes(pathname: string): boolean {
 // Reads stay public: this proxy never sends anyone to sign in.
 export default async function proxy(request: NextRequest) {
   const config = parseConfig(process.env);
-  // www.hardpoint.fit is an alias: one canonical host keeps one session cookie and one OAuth redirect URI.
+  // www.hardpoint.fit is an alias: one canonical host keeps one session cookie and one address for the game to send pilots back to.
   const canonical = canonicalRedirect(request, config);
   if (canonical) return NextResponse.redirect(canonical, 308);
   if (STATIC.test(request.nextUrl.pathname)) return NextResponse.next();

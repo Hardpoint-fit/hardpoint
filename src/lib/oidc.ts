@@ -1,5 +1,5 @@
 // "Sign in with Citadel": an OpenID Connect authorization-code flow (PKCE S256, state, nonce) against
-// the game's production Clerk instance, with the confidential client registered there as "Citadel Fits".
+// the game, which knows this site as one of its services (ID and key from the game's console).
 // Pure (no server-only or Next import) so node --test can drive it against a local fake provider.
 //
 // oauth4webapi does the protocol checks (state, RFC 9207 `iss`, token response, ID token iss, aud,
@@ -8,11 +8,20 @@
 
 import * as oauth from "oauth4webapi";
 import { createRemoteJWKSet, jwtVerify } from "jose";
-import { displayName, hasAdminRole } from "./auth-core.ts";
-import type { Session, SignInTransaction } from "./session.ts";
+import { FALLBACK_AUTHOR_NAME } from "./auth-core.ts";
+import type { SignInTransaction } from "./session.ts";
 
-export const SCOPES = "openid profile public_metadata";
+export const SCOPES = "openid profile";
 export const CALLBACK_PATH = "/auth/callback";
+
+/** How long the game may take to answer one request. */
+export const GAME_TIMEOUT_MS = 10_000;
+
+/** What a game account id may look like: it is stored as a pilot id and written into /u/ links. */
+const ACCOUNT_ID = /^[A-Za-z0-9_-]{1,100}$/;
+
+/** `name` is the callsign, or PILOT for an account that hasn't chosen one. */
+export type GameAccount = { id: string; name: string };
 
 export type OidcClientConfig = {
   issuer: string;
@@ -26,9 +35,13 @@ export function redirectUri(siteUrl: string): string {
   return `${siteUrl}${CALLBACK_PATH}`;
 }
 
-/** Why a callback was refused. Every case shows the same "try again" page; the kind is only logged. */
+/**
+ * Why a sign-in was refused. "expired", "mismatch" (not the sign-in this browser has in progress), "denied" and
+ * "invalid" are the pilot's to retry; "outage" (the game, or this site's key for it) and "lookup" (this site's
+ * database) are not their doing. The message is only logged, so it never quotes the code, the key or the account.
+ */
 export class SignInError extends Error {
-  readonly kind: "expired" | "denied" | "invalid" | "outage";
+  readonly kind: "expired" | "mismatch" | "denied" | "invalid" | "outage" | "lookup";
   constructor(kind: SignInError["kind"], message: string) {
     super(message);
     this.name = "SignInError";
@@ -36,25 +49,25 @@ export class SignInError extends Error {
   }
 }
 
-/** Plain http is accepted only for a provider on this machine (the tests' fake); Clerk is always https. */
+/** Plain http is accepted only for a game on this machine (local play, the tests' fake): the key is sent there. */
 function isLoopback(issuer: URL): boolean {
   return issuer.protocol === "http:" && ["127.0.0.1", "localhost", "[::1]"].includes(issuer.hostname);
 }
 
-function requestOptions(issuer: URL) {
-  return isLoopback(issuer) ? { [oauth.allowInsecureRequests]: true } : {};
+function requestOptions(issuer: URL, timeoutMs: number) {
+  return { signal: AbortSignal.timeout(timeoutMs), ...(isLoopback(issuer) ? { [oauth.allowInsecureRequests]: true } : {}) };
 }
 
 type Provider = { as: oauth.AuthorizationServer; jwks: ReturnType<typeof createRemoteJWKSet> };
 const providers = new Map<string, Promise<Provider>>();
 
 /** The provider's metadata, fetched once per process; a failed fetch is forgotten so the next sign-in retries. */
-function provider(issuer: string): Promise<Provider> {
+function provider(issuer: string, timeoutMs: number): Promise<Provider> {
   let pending = providers.get(issuer);
   if (!pending) {
     const url = new URL(issuer);
     pending = (async () => {
-      const as = await oauth.processDiscoveryResponse(url, await oauth.discoveryRequest(url, { algorithm: "oidc", ...requestOptions(url) }));
+      const as = await oauth.processDiscoveryResponse(url, await oauth.discoveryRequest(url, { algorithm: "oidc", ...requestOptions(url, timeoutMs) }));
       if (!as.jwks_uri) throw new Error("the provider publishes no jwks_uri");
       return { as, jwks: createRemoteJWKSet(new URL(as.jwks_uri)) };
     })();
@@ -90,9 +103,9 @@ export function safeReturnTo(value: string | null | undefined): string {
   }
 }
 
-/** Starts a sign-in: the provider URL to send the browser to, and the transaction to keep in a cookie. */
+/** Starts a sign-in: the game's URL to send the browser to, and the transaction to keep in a cookie. */
 export async function beginSignIn(config: OidcClientConfig, returnTo: string): Promise<{ url: URL; transaction: SignInTransaction }> {
-  const { as } = await provider(config.issuer);
+  const { as } = await provider(config.issuer, GAME_TIMEOUT_MS);
   if (!as.authorization_endpoint) throw new Error("the provider publishes no authorization_endpoint");
   const transaction: SignInTransaction = {
     state: oauth.generateRandomState(),
@@ -114,56 +127,46 @@ export async function beginSignIn(config: OidcClientConfig, returnTo: string): P
   return { url, transaction };
 }
 
-/** A provider that can't be reached or answers 5xx is an outage; a refused or malformed answer (bad code, PKCE mismatch, bad claims) is not. */
-function isOutage(error: unknown): boolean {
-  if (error instanceof oauth.ResponseBodyError) return error.status >= 500;
-  if (error instanceof oauth.OperationProcessingError) return error.cause instanceof Response && error.cause.status >= 500;
-  return error instanceof TypeError && error.message === "fetch failed";
+/** What is logged of a refused exchange: a wrong ID or key is this site's to fix, so the settings are named. */
+function describeRefusal(error: unknown): string {
+  const { status, error: code, cause, message } = error as { status?: number; error?: string; cause?: unknown; message?: string };
+  if (status === 401) return "the game answered 401 (are CITADEL_OAUTH_CLIENT_ID and CITADEL_OAUTH_CLIENT_SECRET this site's at the game?)";
+  const answered = status ?? (cause instanceof Response ? cause.status : undefined);
+  return answered === undefined ? String(message) : `the game answered ${answered} ${code ?? ""}`.trim();
 }
 
 /**
- * What sign-in learns about the pilot beyond the session. `picture` is Clerk's image URL (the `profile`
- * scope's standard claim) as sent, unchecked; whoever stores it accepts only https (pilots.ts).
- */
-export type SignInProfile = { picture: string | null };
-
-/** Clerk user ids look like `user_2abc...`; fits, comments and votes are stored under them. */
-const CLERK_USER_ID = /^user_[A-Za-z0-9]+$/;
-
-const record = (value: unknown): Record<string, unknown> =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
-const optionalText = (value: unknown): string | null => (typeof value === "string" ? value : null);
-
-/**
- * Finishes a sign-in from the provider's redirect back to /auth/callback. Returns the session to set,
- * or throws SignInError. `transaction` is what the sign-in cookie held (null when it was missing or
- * expired); it is single-use, and the caller clears the cookie whatever happens.
+ * Finishes a sign-in from the game's redirect back to /auth/callback: which game account it is, or a
+ * SignInError. `transaction` is what the sign-in cookie held (null when it was missing or expired); it is
+ * single-use, and the caller clears the cookie unless the error is a "mismatch".
  */
 export async function completeSignIn(
   config: OidcClientConfig,
   callbackUrl: URL,
   transaction: SignInTransaction | null,
-  at = Math.floor(Date.now() / 1000),
-): Promise<{ session: Session; returnTo: string; profile: SignInProfile }> {
+  timeoutMs = GAME_TIMEOUT_MS,
+): Promise<{ account: GameAccount; returnTo: string }> {
   if (!transaction) throw new SignInError("expired", "no sign-in in progress (cookie missing or expired)");
+  // The state ties the answer to this browser: without it, someone could be signed in to another pilot's account.
+  if (callbackUrl.searchParams.get("state") !== transaction.state) throw new SignInError("mismatch", "the state isn't this browser's sign-in");
   let provided: Provider;
   try {
-    provided = await provider(config.issuer);
+    provided = await provider(config.issuer, timeoutMs);
   } catch (error) {
     throw new SignInError("outage", `discovery failed: ${(error as Error).message}`);
   }
   const { as, jwks } = provided;
   const client: oauth.Client = { client_id: config.clientId, id_token_signed_response_alg: "RS256" };
-  const options = requestOptions(new URL(config.issuer));
 
   let params: URLSearchParams;
   try {
-    // Checks state and, as Clerk advertises RFC 9207, the `iss` parameter; an `error` response throws too.
+    // Checks the `iss` parameter too, as the game advertises RFC 9207; an `error` response throws.
     params = oauth.validateAuthResponse(as, client, callbackUrl, transaction.state);
   } catch (error) {
     const denied = error instanceof oauth.AuthorizationResponseError && error.error === "access_denied";
     throw new SignInError(denied ? "denied" : "invalid", `authorization response refused: ${(error as Error).message}`);
   }
+  if (!params.get("code")) throw new SignInError("invalid", "the game sent no code");
 
   let tokens: oauth.TokenEndpointResponse;
   try {
@@ -174,15 +177,15 @@ export async function completeSignIn(
       params,
       redirectUri(config.siteUrl),
       transaction.codeVerifier,
-      options,
+      requestOptions(new URL(config.issuer), timeoutMs),
     );
     tokens = await oauth.processAuthorizationCodeResponse(as, client, response, { expectedNonce: transaction.nonce, requireIdToken: true });
   } catch (error) {
-    throw new SignInError(isOutage(error) ? "outage" : "invalid", `token exchange refused: ${(error as Error).message}`);
+    // A 400 is about this sign-in (a used or expired code). Anything else isn't the pilot's to fix.
+    const theirs = error instanceof oauth.ResponseBodyError && error.status === 400;
+    throw new SignInError(theirs ? "invalid" : "outage", `token exchange refused: ${describeRefusal(error)}`);
   }
 
-  let sub: string;
-  let idPicture: string | null;
   try {
     const { payload } = await jwtVerify(tokens.id_token!, jwks, {
       issuer: as.issuer,
@@ -193,39 +196,13 @@ export async function completeSignIn(
       requiredClaims: ["sub", "exp", "iat", "nonce"],
     });
     if (payload.nonce !== transaction.nonce) throw new Error("nonce mismatch");
-    sub = payload.sub!;
-    idPicture = optionalText(payload.picture);
+    // Only these two are ever read: whatever else the game may say of a pilot is not for showing.
+    const { sub, preferred_username: callsign } = payload;
+    // To an outside service the game gives an id it makes up, which can't be linked to the pilot's fits here.
+    if (!ACCOUNT_ID.test(sub!)) throw new Error('sub is not a game account id (is this site added at the game as "Our own site"?)');
+    const name = (typeof callsign === "string" && callsign.trim()) || FALLBACK_AUTHOR_NAME;
+    return { account: { id: sub!, name }, returnTo: safeReturnTo(transaction.returnTo) };
   } catch (error) {
-    throw new SignInError("invalid", `ID token refused: ${(error as Error).message}`);
+    throw new SignInError("outage", `ID token refused: ${(error as Error).message}`);
   }
-  if (!CLERK_USER_ID.test(sub)) throw new SignInError("invalid", "the ID token's sub is not a Clerk user id");
-
-  let claims: Record<string, unknown>;
-  try {
-    // Name and metadata come from userinfo, which must describe the same subject as the ID token.
-    const response = await oauth.userInfoRequest(as, client, tokens.access_token, options);
-    claims = { ...(await oauth.processUserInfoResponse(as, client, sub, response)) };
-  } catch (error) {
-    throw new SignInError(isOutage(error) ? "outage" : "invalid", `userinfo refused: ${(error as Error).message}`);
-  }
-  if (claims.user_id !== undefined && claims.user_id !== sub) throw new SignInError("invalid", "userinfo user_id differs from sub");
-
-  return {
-    session: {
-      userId: sub,
-      name: displayName({
-        // Clerk returns both; `username` is the deprecated spelling of `preferred_username`.
-        username: optionalText(claims.preferred_username) ?? optionalText(claims.username),
-        firstName: optionalText(claims.given_name),
-        lastName: optionalText(claims.family_name),
-      }),
-      // The public_metadata scope returns public AND unsafe metadata; only public metadata is
-      // writable by Clerk's backend alone, so only it can grant the admin role.
-      wasAdminAtSignIn: hasAdminRole({ publicMetadata: record(claims.public_metadata) }),
-      issuedAt: at,
-    },
-    returnTo: safeReturnTo(transaction.returnTo),
-    // Userinfo describes the same subject as the ID token (checked above); either may carry the picture.
-    profile: { picture: optionalText(claims.picture) ?? idPicture },
-  };
 }

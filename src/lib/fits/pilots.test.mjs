@@ -46,6 +46,7 @@ async function rewindToCopiedNames(target) {
     ALTER TABLE fit_comments DROP CONSTRAINT fit_comments_author_pilot_fk;
     DROP TABLE pilot_follows;
     DROP TABLE pilot_bans;
+    DROP TABLE pilot_accounts;
     TRUNCATE pilots;
     DELETE FROM schema_version WHERE version >= 4;
     ALTER TABLE fits ADD COLUMN author_name text NOT NULL DEFAULT '';
@@ -122,7 +123,7 @@ test("the schema backfills pilots from the names copied onto fits and comments, 
   await old.close();
 });
 
-test("a schema 9 database (nullable, NULL copies) migrates to 10 and drops them; applying again is a no-op", async () => {
+test("a schema 9 database (nullable, NULL copies) migrates and drops them; applying again is a no-op", async () => {
   const target = await PGlite.create();
   await applySchema(target);
   await rewindToSchema9(target);
@@ -138,7 +139,7 @@ test("a schema 9 database (nullable, NULL copies) migrates to 10 and drops them;
   assert.equal((await target.query("SELECT count(*)::int AS n FROM schema_version WHERE version = 10")).rows[0].n, 1);
   await applySchema(target);
   assert.deepEqual(await copiedNameColumns(target), []);
-  assert.deepEqual((await target.query("SELECT max(version)::int AS v FROM schema_version")).rows, [{ v: 10 }]);
+  assert.deepEqual((await target.query("SELECT max(version)::int AS v FROM schema_version")).rows, [{ v: 11 }]);
   await target.close();
 });
 

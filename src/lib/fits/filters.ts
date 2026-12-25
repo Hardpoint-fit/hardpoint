@@ -19,7 +19,7 @@ export type BrowseQuery = {
   role?: string;
   /** A fit must carry all of these (lowercase). */
   tags: string[];
-  /** Clerk user id. */
+  /** The pilot's user id. */
   author?: string;
   /** Text that the title, description or pilot name must contain (trimmed, at most MAX_SEARCH_LENGTH). */
   q?: string;
