@@ -12,6 +12,10 @@
   --font-size-normal: 14px;
   --font-size-small: 16px;
   --font-size-header: 20px;
+  /* The game's secondary grey (83, 96, 96) is 2.6:1 to 3.2:1 on these backgrounds, under the 4.5:1 small
+     text needs. Same hue, lighter: over 5:1 on the page, headers and panels. */
+  --text-secondary: rgb(130, 147, 147);
+  --text-secondary-muted: rgb(121, 138, 138);
   --page-bg: rgb(12, 14, 15);
   --plate-bg: rgba(10, 12, 14, 0.95);
   --plate-border: rgba(255, 255, 255, 0.06);
@@ -181,6 +185,35 @@
 .link:focus-visible {
   color: var(--accent-orange);
   outline: none;
+}
+
+/* ---- Header links ---------------------------------------------------------------------------- */
+
+.nav-link {
+  border-bottom: 2px solid transparent;
+  padding: 4px 0 2px;
+  color: var(--text-secondary);
+}
+
+.nav-link:hover {
+  color: var(--accent-orange);
+}
+
+.nav-link:focus-visible {
+  outline: 1px solid var(--accent-orange);
+  outline-offset: 3px;
+}
+
+.nav-link[aria-current="page"] {
+  border-bottom-color: var(--accent-orange);
+  color: var(--text-primary);
+}
+
+/* On a phone the links have a row of their own; the action sits at its end. */
+@media (max-width: 639px) {
+  .nav-new {
+    margin-left: auto;
+  }
 }
 
 /* ---- Fields ---------------------------------------------------------------------------------- */
@@ -698,8 +731,26 @@ a.chip:hover {
   display: grid;
   /* The side column gives up to 60px on a laptop-width screen, so the grid keeps the game's 48px cell. */
   grid-template-columns: minmax(0, 1fr) clamp(300px, 28vw, 360px);
+  grid-template-areas:
+    "main pilot"
+    "main side";
+  /* The pilot panel keeps its own height; the row under it takes what the main column needs. */
+  grid-template-rows: auto 1fr;
   align-items: start;
   gap: var(--spacing-xl);
+}
+
+.fit-layout__pilot {
+  grid-area: pilot;
+  min-width: 0;
+}
+
+.fit-layout__main {
+  grid-area: main;
+}
+
+.fit-layout__side {
+  grid-area: side;
 }
 
 .fit-layout__main,
@@ -713,6 +764,8 @@ a.chip:hover {
 @media (max-width: 960px) {
   .fit-layout {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "pilot" "main" "side";
+    grid-template-rows: auto;
   }
 }
 
@@ -1113,6 +1166,50 @@ a.chip:hover {
   gap: var(--spacing-sm);
 }
 
+/* Search and sort always show. The rest are the grid's own cells on a wide screen; on a phone they fold
+   behind the FILTERS button, unless the page has no script to open them with. */
+.filters__more {
+  display: contents;
+}
+
+.filters__toggle {
+  display: none;
+}
+
+@media (scripting: enabled) {
+  /* Filters apply as they change. The button stays in the form: Enter in a text field submits through it. */
+  .filters__apply {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) and (scripting: enabled) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .filters__search,
+  .module-filter,
+  .filters__more > *,
+  .filters__buttons {
+    grid-column: 1 / -1;
+  }
+
+  .filters__toggle {
+    display: inline-flex;
+  }
+
+  .filters .input,
+  .filters .select,
+  .filters .btn {
+    min-height: 40px;
+  }
+
+  .filters[data-open="false"] .filters__more {
+    display: none;
+  }
+}
+
 .fit-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
@@ -1404,9 +1501,17 @@ a.chip:hover {
   text-transform: uppercase;
 }
 
-.module-list__name {
-  flex: 1 1 12rem;
+.module-list__link {
+  display: flex;
   min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 2px 0;
+}
+
+.module-list__link:focus-visible {
+  outline: 1px solid var(--accent-orange);
 }
 
 .sr-only {

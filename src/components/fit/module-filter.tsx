@@ -3,12 +3,20 @@
 // The browse filter's module picker: type a name, pick a suggestion from the server's catalog (/api/modules),
 // and it becomes a chip. Each chip carries a hidden `module` field, so the surrounding GET form holds the
 // whole state and the page's URL stays the one owner of it. Chips from the URL render without JavaScript.
-import { useEffect, useId, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { MAX_MODULES } from "#/lib/fits/filters";
 import type { ModuleInfo } from "#/lib/site/module-search";
 
-export function ModuleFilter({ selected }: { selected: ModuleInfo[] }) {
+/** `onChange` runs once a chip added or removed is in the form. */
+export function ModuleFilter({ selected, onChange }: { selected: ModuleInfo[]; onChange?: () => void }) {
   const [chips, setChips] = useState(selected);
+  const reported = useRef(chips);
+  const changed = useEffectEvent(() => onChange?.());
+  useEffect(() => {
+    if (reported.current === chips) return;
+    reported.current = chips;
+    changed();
+  }, [chips]);
   const [text, setText] = useState("");
   const [options, setOptions] = useState<ModuleInfo[]>([]);
   const [active, setActive] = useState(0);

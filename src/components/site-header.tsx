@@ -6,11 +6,7 @@ import { getConfig } from "#/lib/site-config";
 import { loadUnreadCount, unreadLabel } from "#/lib/site/loaders";
 import { pageViewer, siteDeps } from "#/lib/site/server";
 import { SignInLink, SignedIn } from "./auth-controls";
-
-const NAV = [
-  { href: "/", label: "Browse" },
-  { href: "/fits/new", label: "New fit" },
-] as const;
+import { NavLink, NewFitLink } from "./site-nav";
 
 export async function SiteHeader() {
   const { authEnabled } = getConfig();
@@ -27,39 +23,26 @@ export async function SiteHeader() {
         <img src="/logo.svg" width={24} height={24} alt="" />
         hardpoint.fit
       </Link>
-      <nav className="order-last flex w-full flex-wrap gap-x-4 gap-y-1 text-[length:var(--font-size-small)] tracking-widest sm:order-none sm:w-auto">
-        {NAV.map(({ href, label }) => (
-          <Link key={href} href={href} className="text-secondary hover:text-accent">
-            {label}
-          </Link>
-        ))}
+      <nav className="order-last flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-[length:var(--font-size-small)] tracking-widest sm:order-none sm:w-auto">
+        <NavLink href="/">Browse</NavLink>
         {author && (
           <>
-            <Link href={`/u/${encodeURIComponent(author.userId)}`} className="text-secondary hover:text-accent">
-              My fits
-            </Link>
-            <Link href="/bookmarks" className="text-secondary hover:text-accent">
-              Bookmarks
-            </Link>
-            <Link
-              href="/notifications"
-              className="text-secondary hover:text-accent"
-              aria-label={unread > 0 ? `Notifications, ${unreadLabel(unread)} unread` : "Notifications"}
-            >
+            <NavLink href={`/u/${encodeURIComponent(author.userId)}`}>My fits</NavLink>
+            <NavLink href="/bookmarks">Bookmarks</NavLink>
+            <NavLink href="/notifications" label={unread > 0 ? `Notifications, ${unreadLabel(unread)} unread` : "Notifications"}>
               Notifications{unread > 0 && <span className="bell-count">{unreadLabel(unread)}</span>}
-            </Link>
+            </NavLink>
             {isAdmin && (
-              <Link href="/admin/reports" className="text-secondary hover:text-accent">
-                Admin
-              </Link>
+              <NavLink href="/admin/reports">Admin</NavLink>
             )}
           </>
         )}
+        <NewFitLink />
       </nav>
       <div className="ml-auto flex items-center gap-3">
         {authEnabled ? (
           // useSearchParams needs a boundary; the fallback is the same link without the return path.
-          <Suspense fallback={author ? null : <a className="btn" href="/auth/signin">Sign in</a>}>
+          <Suspense fallback={author ? null : <a className="btn btn--quiet" href="/auth/signin">Sign in</a>}>
             {author ? <SignedIn name={author.name} /> : <SignInLink />}
           </Suspense>
         ) : (

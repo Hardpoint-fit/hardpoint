@@ -265,14 +265,19 @@ test("?rev=N is read-only on that revision: banner, its words and fit string sou
   assert.equal(count(html, 'data-module="'), FIXTURES.fit.modules.length, "the revision's own modules, not the current one's");
 });
 
+test("the pilot panel comes before the grid, so a phone opens on the fit's title", async () => {
+  const html = await renderFit(stub.url, ids.showcase, anonymous(false));
+  assert.ok(html.indexOf("<h1") < html.indexOf('class="fit-layout__main"'));
+  assert.ok(html.indexOf('class="fit-layout__main"') < html.indexOf('class="fit-layout__side"'));
+});
+
 test("each distinct module on a fit page links to the fits that use it", async () => {
   const html = await renderFit(stub.url, ids.showcase, anonymous(false));
   const omni = FIXTURES.fitShowcase.modules[0].item.def;
   assert.match(html, /MODULES/);
   assert.ok(html.includes(`href="/?module=${omni}"`));
-  assert.match(html, /Fits using this module/);
   const defs = new Set(FIXTURES.fitShowcase.modules.map((module) => module.item.def));
-  assert.equal(html.split("Fits using this module").length - 1, defs.size, "one link per distinct module");
+  assert.equal(count(html, 'class="link module-list__link"'), defs.size, "one link per distinct module");
 });
 
 async function copyOf(source, owner) {

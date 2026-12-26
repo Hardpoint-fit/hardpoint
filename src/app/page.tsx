@@ -1,4 +1,5 @@
-import { BrowseFilters, FitCards, MoreLink } from "#/components/fit/browse-view";
+import { BrowseFilters } from "#/components/fit/browse-filters";
+import { FitCards, MoreLink } from "#/components/fit/browse-view";
 import { EngineBanner, UnavailableState } from "#/components/ui";
 import { loadBrowse } from "#/lib/site/loaders";
 import { pageViewer, siteDeps } from "#/lib/site/server";

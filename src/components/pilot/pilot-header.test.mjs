@@ -7,7 +7,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createTestDb } from "../../lib/fits/test-db.mjs";
 import { getPilotProfile, setBio, upsertPilotAtSignIn } from "../../lib/fits/pilots.ts";
 import { ALICE, BOB, seedSite } from "../../lib/site/seed.mjs";
-import { BrowseFilters } from "../fit/browse-view.tsx";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime.js";
+import { BrowseFilters } from "../fit/browse-filters.tsx";
 import { PilotHeader } from "./pilot-header.tsx";
 
 let db;
@@ -59,12 +60,15 @@ test("FOLLOW for another signed-in pilot, EDIT BIO for the owner, a sign-in note
 });
 
 test("browse offers 'from pilots I follow' only to a signed-in reader", () => {
-  const query = { sort: "top-week", tags: [], currentBuild: false, following: true };
-  const signedInForm = renderToStaticMarkup(h(BrowseFilters, { query, hulls: [], signedIn: true }));
+  const form = (props) => renderToStaticMarkup(h(AppRouterContext.Provider, { value: {} }, h(BrowseFilters, { hulls: [], ...props })));
+  const query = { sort: "top-week", tags: [], modules: [], currentBuild: false, following: true };
+  const signedInForm = form({ query, signedIn: true });
   assert.match(signedInForm, /name="following" checked="" value="1"/);
   assert.match(signedInForm, /FROM PILOTS I FOLLOW/);
-  const signedOutForm = renderToStaticMarkup(h(BrowseFilters, { query: { ...query, following: false }, hulls: [] }));
-  assert.doesNotMatch(signedOutForm, /FROM PILOTS I FOLLOW/);
+  assert.match(signedInForm, /FILTERS \(1\)/, "the folded filters in use are counted");
+  assert.match(signedInForm, /RESET/);
+  const signedOutForm = form({ query: { ...query, following: false } });
+  assert.doesNotMatch(signedOutForm, /FROM PILOTS I FOLLOW|RESET/);
 });
 
 test("BANNED shows on a pilot's header to an admin only, with the reason and a way to manage it", async () => {

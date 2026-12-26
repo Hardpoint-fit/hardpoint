@@ -13,7 +13,7 @@ function useReturnTo(): string {
 export function SignInLink() {
   const returnTo = useReturnTo();
   return (
-    <a className="btn" href={`/auth/signin?${new URLSearchParams({ returnTo })}`}>
+    <a className="btn btn--quiet" href={`/auth/signin?${new URLSearchParams({ returnTo })}`}>
       Sign in
     </a>
   );

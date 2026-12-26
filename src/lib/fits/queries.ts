@@ -303,6 +303,16 @@ const EVALUATION_JSON = `jsonb_build_object('buildSha', e.build_sha, 'valid', e.
   'stats', e.stats, 'issues', e.issues, 'evaluatedAt', e.evaluated_at)`;
 
 const VOTES_SQL = `(SELECT count(*)::int FROM fit_votes v WHERE v.fit_id = f.id)`;
+/**
+ * "Top this week" as one whole number, so the cursor's (score, sort_at, id) still orders it: first the fits
+ * the current build hasn't rejected, then this week's votes, then all votes, so a week without votes shows
+ * the best fits and not merely the newest. The parts are capped to keep apart and to fit an int4.
+ */
+const topWeekSql = (shaRef: string, nowRef: string) => `(
+    (CASE WHEN EXISTS (SELECT 1 FROM fit_evaluations e WHERE e.fit_id = f.id AND e.build_sha = ${shaRef}::text AND NOT e.valid) THEN 0 ELSE 1000000000 END)
+    + (SELECT least(count(*) FILTER (WHERE v.created_at > ${nowRef}::timestamptz - interval '7 days'), 999) * 1000000 + least(count(*), 999999)
+       FROM fit_votes v WHERE v.fit_id = f.id))::int`;
+
 // What listComments shows the public: visible comments, less replies under a hidden comment. Tombstones aren't counted.
 const COMMENTS_SQL = `(SELECT count(*)::int FROM fit_comments c WHERE c.fit_id = f.id AND NOT c.hidden AND c.deleted_at IS NULL
   AND NOT EXISTS (SELECT 1 FROM fit_comments p WHERE p.id = c.parent_id AND p.hidden))`;
@@ -486,8 +496,7 @@ export async function browseFits(db: Queryable, options: BrowseOptions): Promise
         ? COMMENTS_SQL
         : query.sort === "new"
           ? `0`
-          : `(SELECT count(*)::int FROM fit_votes v WHERE v.fit_id = f.id
-               AND v.created_at > ${p.add(now)}::timestamptz - interval '7 days')`;
+          : topWeekSql(sha, p.add(now));
 
   const after = cursor
     ? `WHERE (score, sort_at, id) < (${p.add(cursor.score)}::int, ${p.add(cursor.at)}::timestamptz, ${p.add(cursor.id)}::text)`

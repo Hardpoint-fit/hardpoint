@@ -230,15 +230,13 @@ function ModuleList({ modules }: { modules: GridModule[] }) {
   }
   return (
     <Panel title="MODULES">
+      <p className="note">PICK A MODULE TO SEE THE FITS THAT USE IT.</p>
       <ul className="module-list">
         {[...distinct.values()].map(({ module, count: n }) => (
           <li key={`${module.def}:${module.name}`} className="module-list__row">
-            <ItemIcon src={module.icon} size={24} />
-            <span className="module-list__name">
+            <Link className="link module-list__link" href={`/?module=${encodeURIComponent(module.def)}`} title={`Fits using ${module.name}`}>
+              <ItemIcon src={module.icon} size={24} />
               {n > 1 ? `${module.name} ×${n}` : module.name}
-            </span>
-            <Link className="link" href={`/?module=${encodeURIComponent(module.def)}`}>
-              Fits using this module
             </Link>
           </li>
         ))}
@@ -292,58 +290,8 @@ export function FitPageView({ data, viewer }: { data: Ready; viewer: PageViewer 
         </span>
       </div>
       <div className="fit-layout">
-        <div className="fit-layout__main">
-          {data.broken && <BrokenPanel broken={data.broken} />}
-          <Panel
-            title="FIT"
-            aside={
-              <>
-                {statsShown && <StandingBadge standing={shown.standing} />}
-                {fit.status !== "published" && <span className={`badge badge--${fit.status}`}>{fit.status.toUpperCase()}</span>}
-              </>
-            }
-          >
-            {shown.issues.length > 0 && (
-              <ul className="issues" aria-label="Issues on the current build">
-                {shown.issues.map((issue, i) => (
-                  <li key={i} className="tone-negative">
-                    {issue.moduleIndex >= 0 && grid.status === "ready" ? `${grid.model.modules[issue.moduleIndex]?.name ?? "MODULE"}: ` : ""}
-                    {issue.message.toUpperCase()}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {grid.status === "ready" ? (
-              <>
-                <div className="fg-scroll">
-                  <FittingGrid model={grid.model} gridStyle={grid.style} words={statWords(engine.catalog?.stats ?? [])} />
-                </div>
-                <ModifiedCellsLegend cells={grid.model.modified.length} />
-              </>
-            ) : (
-              <div className="empty-state">
-                <span>{GRID_NOTES[grid.status]}</span>
-              </div>
-            )}
-          </Panel>
-          {grid.status === "ready" && grid.model.modules.length > 0 && <ModuleList modules={grid.model.modules} />}
-          <Panel title="DESCRIPTION">
-            {fit.description.trim() ? <Markdown source={fit.description} /> : <p className="note">NO DESCRIPTION.</p>}
-            {fit.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2" aria-label="Tags">
-                {fit.tags.map((tag) => (
-                  <Link key={tag} className="chip" href={`/?tag=${encodeURIComponent(tag)}`}>
-                    {tag.toUpperCase()}
-                  </Link>
-                ))}
-              </div>
-            )}
-          </Panel>
-          <FitAtlas progression={data.progression} catalog={engine.catalog} />
-          {data.revisions.length > 0 && <History fitId={fit.id} revisions={data.revisions} viewing={revision?.number ?? null} />}
-          <Comments threads={data.comments} fitId={fit.id} viewer={viewer} open={published} />
-        </div>
-        <aside className="fit-layout__side">
+        {/* First in the page, so a phone opens on what the fit is; a wide screen sets it beside the grid. */}
+        <div className="fit-layout__pilot">
           <Panel title="PILOT FIT" aside={statsShown && rating !== null ? <span className="rating">RATING {rating}</span> : undefined}>
             <h1 className="fit-title">{fit.title}</h1>
             <div className="note">
@@ -403,6 +351,59 @@ export function FitPageView({ data, viewer }: { data: Ready; viewer: PageViewer 
             )}
             {viewer.isAdmin && fit.status !== "draft" && <HideToggle targetKind="fit" targetId={fit.id} hidden={fit.status === "hidden"} />}
           </Panel>
+        </div>
+        <div className="fit-layout__main">
+          {data.broken && <BrokenPanel broken={data.broken} />}
+          <Panel
+            title="FIT"
+            aside={
+              <>
+                {statsShown && <StandingBadge standing={shown.standing} />}
+                {fit.status !== "published" && <span className={`badge badge--${fit.status}`}>{fit.status.toUpperCase()}</span>}
+              </>
+            }
+          >
+            {shown.issues.length > 0 && (
+              <ul className="issues" aria-label="Issues on the current build">
+                {shown.issues.map((issue, i) => (
+                  <li key={i} className="tone-negative">
+                    {issue.moduleIndex >= 0 && grid.status === "ready" ? `${grid.model.modules[issue.moduleIndex]?.name ?? "MODULE"}: ` : ""}
+                    {issue.message.toUpperCase()}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {grid.status === "ready" ? (
+              <>
+                <div className="fg-scroll">
+                  <FittingGrid model={grid.model} gridStyle={grid.style} words={statWords(engine.catalog?.stats ?? [])} />
+                </div>
+                <ModifiedCellsLegend cells={grid.model.modified.length} />
+              </>
+            ) : (
+              <div className="empty-state">
+                <span>{GRID_NOTES[grid.status]}</span>
+              </div>
+            )}
+          </Panel>
+          {grid.status === "ready" && grid.model.modules.length > 0 && <ModuleList modules={grid.model.modules} />}
+          <Panel title="DESCRIPTION">
+            {fit.description.trim() ? <Markdown source={fit.description} /> : <p className="note">NO DESCRIPTION.</p>}
+            {fit.tags.length > 0 && (
+              <div className="flex flex-wrap gap-2" aria-label="Tags">
+                {fit.tags.map((tag) => (
+                  <Link key={tag} className="chip" href={`/?tag=${encodeURIComponent(tag)}`}>
+                    {tag.toUpperCase()}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </Panel>
+          <FitAtlas progression={data.progression} catalog={engine.catalog} />
+          {data.revisions.length > 0 && <History fitId={fit.id} revisions={data.revisions} viewing={revision?.number ?? null} />}
+          <Comments threads={data.comments} fitId={fit.id} viewer={viewer} open={published} />
+        </div>
+        <aside className="fit-layout__side">
           {!statsShown && (
             <Panel title="STATS">
               <p className="note">STATS ARE SHOWN FOR THE LATEST REVISION.</p>
