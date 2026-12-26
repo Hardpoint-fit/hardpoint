@@ -72,6 +72,7 @@
 
   .builder-layout__side {
     display: flex;
+    align-items: stretch;
   }
 }
 
@@ -361,7 +362,8 @@
 
 .palette__list {
   display: flex;
-  max-height: calc(100vh - 330px);
+  /* Clear of the filters above it and the bar below. */
+  max-height: calc(100vh - 390px);
   min-height: 200px;
   flex-direction: column;
   gap: 2px;
@@ -391,7 +393,10 @@
   font: inherit;
   text-align: left;
   cursor: grab;
-  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  /* A finger scrolls the list up and down; moved sideways it drags the item. */
+  touch-action: pan-y;
 }
 
 .palette-item:hover,
@@ -481,7 +486,17 @@
 
 /* ---- Grid ------------------------------------------------------------------------------------ */
 
+/* A finger on the grid scrolls the page. Only the selected module is dragged by touch. */
 .builder-grid {
+  touch-action: manipulation;
+}
+
+.builder-grid .fg-module {
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.builder-grid .fg-module--selected .fg-module__tile {
   touch-action: none;
 }
 
@@ -494,8 +509,24 @@
   cursor: grab;
 }
 
-.builder__keys {
+.builder__keys,
+.builder__touch {
   text-align: center;
+}
+
+.builder__touch {
+  display: none;
+}
+
+/* Touch screens have no R or ESC; the bar has their buttons, and the reason a spot is refused. */
+@media (hover: none) and (pointer: coarse) {
+  .builder__touch {
+    display: block;
+  }
+
+  .builder__keys--keyboard {
+    display: none;
+  }
 }
 
 .issue-link {
@@ -807,4 +838,111 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);
+}
+
+/* ---- The bar at the foot of the window ----------------------------------------------------------- */
+
+.builder-section {
+  min-width: 0;
+}
+
+.builder-layout__palette,
+.builder-section,
+.builder-grid {
+  scroll-margin-top: var(--spacing-lg);
+}
+
+.builder-bar {
+  position: sticky;
+  z-index: 40;
+  bottom: 0;
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md) var(--spacing-xl);
+  border-top: 1px solid var(--accent-muted);
+  background: #0a0c0e;
+  padding: var(--spacing-md) var(--spacing-lg);
+  padding-bottom: max(var(--spacing-md), env(safe-area-inset-bottom));
+}
+
+.builder-bar__text {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--spacing-lg);
+}
+
+.builder-bar__status,
+.builder-bar__group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.builder-bar__group {
+  flex-shrink: 0;
+  gap: var(--spacing-sm);
+}
+
+.builder-bar__name {
+  color: var(--accent-orange);
+  letter-spacing: 0.12em;
+}
+
+.builder-bar__hint {
+  font-size: var(--font-size-small);
+  letter-spacing: 0.12em;
+  overflow-wrap: anywhere;
+}
+
+.builder-bar__jumps {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .builder-bar {
+    flex-wrap: wrap;
+    margin: 0 calc(-1 * var(--spacing-lg));
+  }
+
+  .builder-bar__jumps {
+    display: flex;
+    width: 100%;
+    gap: 3px;
+  }
+
+  .builder-bar__jump {
+    min-height: 32px;
+    flex: 1;
+    border: 0;
+    background: var(--input-bg);
+    color: var(--text-primary-muted);
+    font: inherit;
+    font-size: var(--font-size-tiny);
+    letter-spacing: 0.12em;
+    cursor: pointer;
+  }
+
+  /* The grid's own header has the verdict; here every row costs a strip of a small screen. */
+  .builder-bar__status {
+    display: none;
+  }
+
+  .builder-bar__group {
+    flex: 1 1 auto;
+  }
+
+  .builder-bar__group .btn {
+    min-height: 40px;
+    flex: 1;
+    padding: 0 var(--spacing-md);
+    white-space: nowrap;
+  }
+
+  .builder-bar .btn--quiet:disabled {
+    opacity: 0.35;
+  }
 }

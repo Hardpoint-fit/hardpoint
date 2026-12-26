@@ -2,7 +2,7 @@
 
 // The fit's title, description and tags (the form a saved fit is edited with), saving and publishing
 // through the server actions, and the fit string in and out through the engine.
-import { useState, useTransition, type Dispatch } from "react";
+import { useEffect, useState, useTransition, type Dispatch } from "react";
 import { publishFitAction, saveFitAction } from "#/app/actions";
 import { DeleteFitButton } from "#/components/fit/controls";
 import type { EngineClient } from "#/lib/engine/client";
@@ -13,6 +13,7 @@ import { DESCRIPTION_MAX, REVISION_NOTE_MAX, TITLE_MAX } from "#/lib/fits/limits
 import { MarkdownEditor } from "#/components/markdown-editor";
 import { NotConfigured, Panel } from "#/components/ui";
 import { fitStringProblem } from "#/components/fit/copy-fit-string";
+import { saveHandover } from "./save-handover";
 import { normalizeFitString } from "./fit-string";
 import { publishFlow, saveFlow, type FlowResult, type Navigate, type Problem, type SavedState } from "./save-flow";
 import type { BuilderAction, FitMeta } from "./state";
@@ -90,65 +91,113 @@ export function ImportFit({ engine, onImported, onCancel }: { engine: EngineClie
   );
 }
 
-export function FitDetails({
+/** Saving and publishing, shared by the builder's bar (the buttons) and FIT DETAILS (the issues, in full). */
+export function useSaving({
   fit,
   meta,
-  dispatch,
-  auth,
   forkedFrom,
   saved,
   dirty,
-  moduleName,
   onSaved,
   navigate,
+  onUntitled,
 }: {
-  fit: OpenFit;
+  fit: OpenFit | null;
   meta: FitMeta;
-  dispatch: Dispatch<BuilderAction>;
-  auth: BuilderAuth;
   /** The fit this one was copied from; credited by the first save only (saveFitAction ignores it for an edit). */
   forkedFrom: string | null;
   saved: SavedState;
   dirty: boolean;
-  moduleName: (index: number) => string | null;
   /** After a save: the new saved state (and the snapshot that is now clean). */
   onSaved: (saved: SavedState) => void;
   navigate: Navigate;
+  /** Every save needs a title: asked for here, before the server refuses, so the field can be shown. */
+  onUntitled: () => void;
 }) {
-  const [tagText, setTagText] = useState(meta.tags.join(", "));
-  const [problem, setProblem] = useState<Problem>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  // Put in place by a save of this fit, possibly with its publish still under way (save-handover.ts).
+  const [handed] = useState(() => saveHandover.read(saved.fitId));
+  // The last outcome and the fit it was about: once the fit is edited it no longer says anything true.
+  const [outcome, setOutcome] = useState<{ fit: OpenFit | null; result: FlowResult } | null>(handed?.result ? { fit, result: handed.result } : null);
+  const current = outcome && outcome.fit === fit ? outcome.result : null;
+  const [untitled, setUntitled] = useState(false);
+  const titled = meta.title.trim() !== "";
+  const problem: Problem = untitled && !titled ? { message: "Give the fit a title." } : (current?.problem ?? null);
+  const notice = current?.notice ?? null;
+  const [finishing, setFinishing] = useState(handed !== null && handed.result === null);
+  useEffect(() => {
+    if (!finishing || !handed) return;
+    const take = () => {
+      const result = saveHandover.read(handed.fitId)?.result;
+      if (!result) return;
+      setOutcome({ fit, result });
+      setFinishing(false);
+    };
+    take();
+    const stop = saveHandover.subscribe(take);
+    // Never left waiting on a flow that was lost.
+    const timer = setTimeout(() => setFinishing(false), 15_000);
+    return () => {
+      stop();
+      clearTimeout(timer);
+    };
+  }, [finishing, handed, fit]);
   // "What changed?" belongs to one save of a published fit (its history entry), so it is not part of the
   // fit's meta or its autosaved draft.
   const [note, setNote] = useState("");
-  const [pending, start] = useTransition();
+  const [running, start] = useTransition();
+  const pending = running || finishing;
   const published = saved.status === "published";
 
-  const steps = {
-    saved,
-    dirty,
-    save: (fitId: string | null) => saveFitAction(fitId, published ? { ...meta, note } : meta, fit, fitId === null ? forkedFrom : null),
-    publish: (fitId: string) => publishFitAction(fitId),
-    onSaved,
-    navigate,
-  };
-  const run = (flow: () => Promise<FlowResult>) =>
+  const run = (flow: (steps: Parameters<typeof publishFlow>[0]) => Promise<FlowResult>) => {
+    if (!fit) return;
+    setUntitled(!titled);
+    if (!titled) return onUntitled();
+    const steps = {
+      saved,
+      dirty,
+      save: (fitId: string | null) => saveFitAction(fitId, published ? { ...meta, note } : meta, fit, fitId === null ? forkedFrom : null),
+      publish: (fitId: string) => publishFitAction(fitId),
+      onSaved,
+      navigate,
+    };
     start(async () => {
-      setProblem(null);
-      setNotice(null);
-      const result = await flow();
-      setProblem(result.problem);
-      setNotice(result.notice);
+      setOutcome(null);
+      const result = await flow(steps);
+      saveHandover.finish(result);
+      setOutcome({ fit, result });
       if (result.problem === null) setNote("");
     });
-  const onSave = () => run(() => saveFlow(steps));
-  const onPublish = () => run(() => publishFlow(steps));
+  };
+  return { problem, notice, note, setNote, pending, published, save: () => run(saveFlow), publish: () => run(publishFlow) };
+}
+
+export type Saving = ReturnType<typeof useSaving>;
+
+export function FitDetails({
+  meta,
+  dispatch,
+  auth,
+  saved,
+  saving,
+  moduleName,
+  navigate,
+}: {
+  meta: FitMeta;
+  dispatch: Dispatch<BuilderAction>;
+  auth: BuilderAuth;
+  saved: SavedState;
+  saving: Saving;
+  moduleName: (index: number) => string | null;
+  navigate: Navigate;
+}) {
+  const [tagText, setTagText] = useState(meta.tags.join(", "));
+  const { problem, notice, note, setNote, published } = saving;
 
   return (
     <Panel title="FIT DETAILS" aside={saved.status ? <span className={`badge badge--${saved.status}`}>{saved.status.toUpperCase()}</span> : undefined}>
       <label className="field">
         TITLE
-        <input className="input" value={meta.title} maxLength={TITLE_MAX} onChange={(event) => dispatch({ type: "meta", patch: { title: event.target.value } })} placeholder="NAME THIS FIT" />
+        <input className="input" data-fit-title="" value={meta.title} maxLength={TITLE_MAX} onChange={(event) => dispatch({ type: "meta", patch: { title: event.target.value } })} placeholder="NAME THIS FIT" />
       </label>
       <div className="field">
         DESCRIPTION
@@ -202,20 +251,7 @@ export function FitDetails({
           <NotConfigured />
         ) : !auth.signedIn ? (
           <span className="note">SIGN IN TO SAVE AND PUBLISH. YOUR FIT IS KEPT IN THIS BROWSER MEANWHILE.</span>
-        ) : (
-          <span className="flex flex-wrap items-center gap-2">
-            <button type="button" className="btn btn--quiet" onClick={onSave} disabled={pending || (!dirty && saved.fitId !== null)}>
-              {published ? "SAVE CHANGES" : "SAVE DRAFT"}
-            </button>
-            {!published && (
-              <button type="button" className="btn" onClick={onPublish} disabled={pending}>
-                PUBLISH
-              </button>
-            )}
-            {pending && <span className="note">WORKING</span>}
-            {!pending && dirty && saved.fitId !== null && <span className="note">UNSAVED CHANGES</span>}
-          </span>
-        )}
+        ) : null}
         {auth.enabled && auth.signedIn && auth.userId && saved.fitId !== null && (
           <DeleteFitButton fitId={saved.fitId} then={`/u/${encodeURIComponent(auth.userId)}`} go={(url) => navigate.push(url)} />
         )}

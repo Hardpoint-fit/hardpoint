@@ -6,7 +6,7 @@ import { cellKey, type Cell } from "#/components/grid/geometry";
 import type { OpenFit, OpenItem, OpenModule, OpenRoll } from "#/lib/engine/types";
 import { choose, giveBack, indexAtlas, loadExample, setLevel, settle, take, type Picks } from "#/components/atlas/atlas";
 import { FIT_VERSION } from "#/lib/engine/legacy-fit";
-import { dropPreview, firstOpenCell, gridOf, type Held } from "./placement";
+import { dropPreview, firstOpenCell, gridOf, holdOver, suggestSpot, type Held } from "./placement";
 import { withCellSlot } from "./grid-mods";
 import * as edits from "./roll-edits";
 import { ammoOptions, hullSubject, moduleSubject, patinaMax, type BuilderCatalog, type RollSubject, type Slot } from "./rules";
@@ -71,6 +71,8 @@ export type BuilderAction =
   | { type: "select"; target: Target | null }
   /** Takes a palette item in hand; `cursor` starts a keyboard placement there. */
   | { type: "pickUp"; def: string; cursor?: Cell | null }
+  /** Takes a palette item in hand over the first good spot for it, if there is one: a click or a tap. */
+  | { type: "offer"; def: string }
   /** Takes a fitted module in hand, grabbed at `cell` (its anchor if absent). */
   | { type: "pickUpModule"; index: number; cell?: Cell }
   | { type: "hover"; cell: Cell | null }
@@ -80,6 +82,8 @@ export type BuilderAction =
   | { type: "rotate" }
   /** Puts the held item down where the preview fits; refused (nothing changes) where it doesn't. */
   | { type: "drop" }
+  /** A tap on a cell: puts the held item down over it, or holds it there, refused, so its reason shows. */
+  | { type: "dropOver"; cell: Cell }
   /** The pointer let go: put the item down where it fits, otherwise back where it came from. */
   | { type: "release" }
   | { type: "cancel" }
@@ -253,6 +257,11 @@ export function reduce(cat: BuilderCatalog, state: BuilderState, action: Builder
       if (!cat.items.has(action.def)) return state;
       return { ...state, selected: null, held: { source: { kind: "palette", def: action.def }, rotation: 0, cursor: action.cursor ?? null, grab: { row: 0, col: 0 } } };
     }
+    case "offer": {
+      if (!cat.items.has(action.def)) return state;
+      const spot = suggestSpot(cat, fit, action.def);
+      return { ...state, selected: null, held: { source: { kind: "palette", def: action.def }, rotation: spot?.rotation ?? 0, cursor: spot?.anchor ?? null, grab: { row: 0, col: 0 } } };
+    }
     case "pickUpModule": {
       const module = fit.modules[action.index];
       if (!module) return state;
@@ -290,6 +299,11 @@ export function reduce(cat: BuilderCatalog, state: BuilderState, action: Builder
     }
     case "drop":
       return state.held ? place(cat, state, fit, state.held) : state;
+    case "dropOver": {
+      if (!state.held) return state;
+      const held = holdOver(cat, fit, state.held, action.cell);
+      return place(cat, { ...state, held }, fit, held);
+    }
     case "release": {
       if (!state.held) return state;
       const placed = place(cat, state, fit, state.held);

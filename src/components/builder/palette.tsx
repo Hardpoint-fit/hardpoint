@@ -1,8 +1,8 @@
 // Every item in the build that can go on the grid, searchable and filtered by slot, module type and
 // category, each with its game icon and the hardpoint it needs. An item that fits nowhere on the fit as
 // it stands is dimmed, and its tooltip says why. Hovering or focusing one shows its tooltip: description
-// and the stat lines of its plainest roll. Pressing an item takes it in hand: drag it onto the grid, or
-// (keyboard) press Enter to place it with the arrow keys.
+// and the stat lines of its plainest roll. Clicking or tapping an item takes it in hand over a spot where
+// it fits; dragging takes it straight onto the grid; Enter (keyboard) places it with the arrow keys.
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import type { CatalogItem, OpenFit } from "#/lib/engine/types";
@@ -170,7 +170,7 @@ export function Palette({
           {filter("CATEGORY", category, setCategory, categories)}
         </div>
       </div>
-      <p className="note">DRAG ONTO THE GRID, OR PRESS ENTER AND PLACE WITH THE ARROW KEYS.</p>
+      <p className="note">CLICK OR TAP AN ITEM, THEN THE GRID. DRAGGING WORKS TOO.</p>
       <ul className="palette__list" aria-label="Items">
         {shown.map((item) => {
           const needs = needsOf(cat, item.def);
@@ -187,9 +187,15 @@ export function Palette({
               }}
               onPointerEnter={show(item.def)}
               onPointerLeave={hide}
-              onFocus={show(item.def)}
+              onFocus={(event) => {
+                if (event.currentTarget.matches(":focus-visible")) show(item.def)(event);
+              }}
               onBlur={hide}
               onKeyDown={onKey(item.def)}
+              onClick={(event) => {
+                // A click with no pointer behind it is a screen reader's or a voice command's.
+                if (event.detail === 0 && !holding) onKeyboardPick(item.def);
+              }}
               aria-label={`${item.name}, ${enumWords(item.slotType)} ${enumWords(item.moduleType)}${needs ? `, needs a ${needs.toLowerCase()}` : ""}${blocked ? `. Can't be fitted now: ${blocked.toLowerCase()}` : ""}`}
             >
               <span className="palette-item__icon">

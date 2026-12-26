@@ -110,6 +110,19 @@ test("the workspace opens on the hull picker, and on a fit draws the grid, palet
   assert.doesNotMatch(editing, />PUBLISH</);
 });
 
+test("the bar carries undo, redo and saving once, and a way to sign in when signed out", () => {
+  const bar = (auth) => {
+    const html = render({ ...NEW, fit: FIXTURES.fit }, auth);
+    assert.equal(html.split("SAVE DRAFT").length - 1, auth.signedIn ? 1 : 0);
+    return html.slice(html.indexOf('class="builder-bar"'));
+  };
+  const signedIn = bar({ enabled: true, signedIn: true });
+  for (const text of [">UNDO<", ">REDO<", ">SAVE DRAFT<", ">PUBLISH<"]) assert.ok(signedIn.includes(text), text);
+  assert.match(signedIn, /disabled=""[^>]*>UNDO</, "nothing to undo yet");
+  assert.match(bar({ enabled: true, signedIn: false }), /href="\/auth\/signin/);
+  assert.doesNotMatch(bar({ enabled: false, signedIn: false }), /signin/);
+});
+
 test("a fit from before the Atlas opens converted, says so, and can be saved at once", async () => {
   const html = render({ ...NEW, fitId: ids.showcase, status: "draft", fit: FIXTURES.fitLegacy }, { enabled: true, signedIn: true });
   assert.match(html, /MADE BEFORE THE ATLAS\. ITS AFFINITY POINTS ARE GONE AND 1 ROLL WAS ADJUSTED TO THE CURRENT GAME\./);

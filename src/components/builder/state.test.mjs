@@ -5,6 +5,7 @@ import { FIXTURES } from "../../lib/engine/stub-engine.mjs";
 import { addableModifiers, indexCatalog, moduleSubject } from "./rules.ts";
 import { EMPTY_META, initialState, newFit, reduce } from "./state.ts";
 
+import { moduleCellsOf } from "./placement.ts";
 import { SCARAB, SERAPH, itemNamed, richCatalog } from "./test-catalog.mjs";
 
 const catalog = richCatalog();
@@ -372,4 +373,44 @@ test("a rolled edit for a roll that has changed since, another item, or a rarity
   assert.equal(run(state, onNormal).fit, state.fit);
   const sameLines = run(state, rolledEdit(state, state.fit.modules[0].item.roll));
   assert.equal(sameLines, state, "the same lines are no change");
+});
+
+test("a clicked item is offered where it fits, so one more press places it", () => {
+  for (const def of [TURRET, HEATSINK, COOLANT, CONDUIT]) {
+    const offered = run(started(), { type: "offer", def });
+    assert.ok(offered.held.cursor, "held over a spot");
+    const placed = run(offered, { type: "drop" });
+    assert.equal(placed.fit.modules.length, 1);
+    assert.equal(placed.held, null);
+  }
+});
+
+test("an item with nowhere to go is still held, over nothing", () => {
+  const bare = started();
+  const slotOverrides = cat.hulls.get(SCARAB).slots.flatMap((slot, cell) => (slot === "None" ? [] : [{ cell, slotType: "None" }]));
+  const offered = run({ ...bare, fit: { ...bare.fit, slotOverrides } }, { type: "offer", def: TURRET });
+  assert.equal(offered.held.source.def, TURRET);
+  assert.equal(offered.held.cursor, null);
+});
+
+test("an item that goes anywhere is offered a spot that leaves the hardpoints free", () => {
+  const state = run(started(), { type: "offer", def: TRACER }, { type: "drop" });
+  const { slots, cols } = cat.hulls.get(SCARAB);
+  const slotsUnder = moduleCellsOf(cat, state.fit.modules[0]).map((cell) => slots[cell.row * cols + cell.col]);
+  assert.deepEqual([...new Set(slotsUnder)], ["Core"]);
+});
+
+test("a tap places the item over the cell by whichever of its cells fits, and a refused tap keeps it in hand", () => {
+  const offered = run(started(), { type: "offer", def: HEATSINK });
+  const spot = run(offered, { type: "drop" }).fit.modules[0];
+  const cells = moduleCellsOf(cat, spot);
+  assert.ok(cells.length > 1, "a module of more than one cell");
+  for (const cell of cells) {
+    const tapped = run(offered, { type: "dropOver", cell });
+    assert.equal(tapped.fit.modules.length, 1);
+    assert.ok(moduleCellsOf(cat, tapped.fit.modules[0]).some((each) => each.row === cell.row && each.col === cell.col));
+  }
+  const refused = run(offered, { type: "dropOver", cell: { row: 0, col: 0 } });
+  assert.equal(refused.fit.modules.length, 0);
+  assert.deepEqual(refused.held.cursor, { row: 0, col: 0 });
 });
