@@ -306,6 +306,27 @@ test("sorts: top all time, top this week, new, most discussed", async () => {
   assert.equal((await browse("sort=discussed")).fits.find((f) => f.title === "fresh").comments, 0);
 });
 
+test("top this week puts fits the current build rejects last, and falls back to all votes", async () => {
+  const broken = await published(ALICE, { title: "broken" });
+  const loved = await published(ALICE, { title: "loved" });
+  const recent = await published(ALICE, { title: "recent" });
+  await published(ALICE, { title: "newest" });
+  for (const u of ["u1", "u2", "u3"]) await setVote(db, { fitId: broken.id, userId: u, voted: true });
+  for (const u of ["u1", "u2"]) await setVote(db, { fitId: loved.id, userId: u, voted: true });
+  await db.query("UPDATE fit_votes SET created_at = now() - interval '30 days' WHERE fit_id = $1", [loved.id]);
+  await setVote(db, { fitId: recent.id, userId: "u1", voted: true });
+  await db.query("UPDATE fit_evaluations SET valid = false WHERE fit_id = $1 AND build_sha = $2", [broken.id, SHA]);
+
+  const titles = [];
+  let cursor;
+  do {
+    const page = await browse("sort=top-week", { limit: 1, cursor });
+    titles.push(...page.fits.map((f) => f.title));
+    cursor = page.nextCursor ?? undefined;
+  } while (cursor && titles.length < 10);
+  assert.deepEqual(titles, ["recent", "loved", "newest", "broken"]);
+});
+
 for (const sort of ["new", "top-all", "top-week", "discussed"]) {
   test(`paging by cursor is stable and complete (${sort}), including ties`, async () => {
     const ids = [];

@@ -1,20 +1,10 @@
-// Fit cards and the browse filters. The filters are a plain GET form, so the URL holds the whole
-// browse state and the page works without JavaScript.
+// Fit cards and their paging links. The browse filters are browse-filters.tsx.
 import Link from "next/link";
-import { MAX_SEARCH_LENGTH, toBrowseSearch, type BrowseQuery, type SortKey } from "#/lib/fits/filters";
-import type { FitCard, HullInfo } from "#/lib/site/loaders";
+import { toBrowseSearch, type BrowseQuery } from "#/lib/fits/filters";
+import type { FitCard } from "#/lib/site/loaders";
 import { StandingBadge, count } from "#/components/ui";
 import { ItemIcon } from "#/components/item-text";
 import { BookmarkButton } from "#/components/fit/controls";
-import { ModuleFilter } from "#/components/fit/module-filter";
-import type { ModuleInfo } from "#/lib/site/module-search";
-
-const SORTS: { key: SortKey; label: string }[] = [
-  { key: "top-week", label: "TOP THIS WEEK" },
-  { key: "top-all", label: "TOP ALL TIME" },
-  { key: "new", label: "NEW" },
-  { key: "discussed", label: "MOST DISCUSSED" },
-];
 
 /** How many module kinds a card shows before it sums up the rest. */
 const CARD_MODULES = 10;
@@ -94,105 +84,6 @@ export function FitCards({ cards, empty, canBookmark = false }: { cards: FitCard
         <FitCardView key={card.id} card={card} canBookmark={canBookmark} />
       ))}
     </ul>
-  );
-}
-
-const unique = (values: string[]) => [...new Set(values)].sort();
-const words = (value: string) => value.replace(/([a-z])([A-Z])/g, "$1 $2").toUpperCase();
-
-/** `signedIn` shows "From pilots I follow", which means nothing to a signed-out reader. */
-export function BrowseFilters({
-  query,
-  hulls,
-  selectedModules = [],
-  action = "/",
-  signedIn = false,
-}: {
-  query: BrowseQuery;
-  hulls: HullInfo[];
-  /** The names of `query.modules`, for their chips. */
-  selectedModules?: ModuleInfo[];
-  action?: string;
-  signedIn?: boolean;
-}) {
-  const classes = unique(hulls.map((hull) => hull.hullClass));
-  const roles = unique(hulls.map((hull) => hull.role).filter((role) => role !== "None"));
-  return (
-    <form className="filters" method="get" action={action} aria-label="Filters">
-      <label className="field filters__search">
-        SEARCH
-        <input className="input" type="search" name="q" defaultValue={query.q ?? ""} placeholder="TITLE, DESCRIPTION OR PILOT" maxLength={MAX_SEARCH_LENGTH} />
-      </label>
-      <ModuleFilter selected={selectedModules} />
-      <label className="field">
-        HULL
-        <select className="select" name="hull" defaultValue={query.hull ?? ""}>
-          <option value="">ANY</option>
-          {[...hulls]
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .map((hull) => (
-              <option key={hull.def} value={hull.def}>
-                {hull.name}
-              </option>
-            ))}
-        </select>
-      </label>
-      <label className="field">
-        CLASS
-        <select className="select" name="class" defaultValue={query.hullClass ?? ""}>
-          <option value="">ANY</option>
-          {classes.map((value) => (
-            <option key={value} value={value}>
-              {words(value)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="field">
-        ROLE
-        <select className="select" name="role" defaultValue={query.role ?? ""}>
-          <option value="">ANY</option>
-          {roles.map((value) => (
-            <option key={value} value={value}>
-              {words(value)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="field">
-        TAG
-        <input className="input" name="tag" defaultValue={query.tags.join(",")} placeholder="BRAWL, TURRET" maxLength={200} />
-      </label>
-      <label className="field">
-        SORT
-        <select className="select" name="sort" defaultValue={query.sort}>
-          {SORTS.map((sort) => (
-            <option key={sort.key} value={sort.key}>
-              {sort.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      {query.author && <input type="hidden" name="author" value={query.author} />}
-      <label className="check filters__check">
-        <input type="checkbox" name="current" value="1" defaultChecked={query.currentBuild} />
-        WORKS ON CURRENT BUILD
-      </label>
-      {signedIn && (
-        <label className="check filters__check">
-          <input type="checkbox" name="following" value="1" defaultChecked={query.following} />
-          FROM PILOTS I FOLLOW
-        </label>
-      )}
-      <span className="filters__buttons">
-        <button type="submit" className="btn">
-          APPLY
-        </button>
-        <Link className="btn btn--quiet" href={action}>
-          RESET
-        </Link>
-      </span>
-    </form>
   );
 }
 
