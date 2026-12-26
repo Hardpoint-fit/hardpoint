@@ -1,11 +1,15 @@
 "use client";
 
-// The builder: the reducer's state drawn as the game's fitting panel. The palette feeds the grid by
-// drag (pointer) or by Enter and the arrow keys; while an item is held the grid lights the empty
+// The builder: the reducer's state drawn as the game's fitting panel. The palette feeds the grid by a click
+// or tap on an item and then on the grid, by drag, or by Enter and the arrow keys; while an item is held the grid lights the empty
 // hardpoints it needs and shows where it would land, green where the game would take it and red, with the
 // reason, where it wouldn't (placement.ts); a refused drop changes nothing. Every change is evaluated live
 // by the engine, and the result draws issues, conduit links, regalia groups, stats and rating. The fit
-// autosaves to this browser; saving to the site needs sign-in.
+// autosaves to this browser; saving to the site needs sign-in. A bar at the foot of the window keeps undo,
+// saving and what to do with the item in hand in reach wherever the page is scrolled.
+//
+// Touch: a finger down may be the start of a scroll, so nothing acts until it lifts in place (a "tap" drag),
+// and a module is dragged only once it is selected (builder.css gives just that one touch-action: none).
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { FittingGrid, ModifiedCellsLegend, gridBounds } from "#/components/grid/fitting-grid";
@@ -13,7 +17,7 @@ import { buildGridModel, type GridModule } from "#/components/grid/model";
 import { Panel, buildLabel } from "#/components/ui";
 import { Modifiers } from "#/components/fit/stats-table";
 import { HullSpecs } from "#/components/fit/hull-specs";
-import type { EvaluationResponse, GridModResult } from "#/lib/engine/types";
+import type { EvaluationResponse, GridModResult, OpenFit } from "#/lib/engine/types";
 import { useEngine } from "#/lib/engine/use-engine";
 import { CopyFitString } from "#/components/fit/copy-fit-string";
 import type { BuilderStart } from "#/lib/site/loaders";
@@ -24,15 +28,18 @@ import { SetBonusList } from "#/components/grid/module-special";
 import { setSummaries, type SetSummary } from "#/components/grid/specials";
 import { GridModPanel, REVERT, type GridModChoice, type GridTool } from "./grid-mod-panel";
 import { createGridModsFetcher, currentAnswer, targetsOf, type GridModsFetcher, type GridModsState } from "./grid-mods";
-import { FitDetails, ImportFit, type BuilderAuth, type Navigate, type SavedState } from "./fit-details";
+import { BuilderBar } from "./builder-bar";
+import { saveHandover } from "./save-handover";
+import { FitDetails, ImportFit, useSaving, type BuilderAuth, type Navigate, type SavedState } from "./fit-details";
+import { reduceHistory, startHistory, type History as FitHistory, type HistoryAction } from "./history";
 import { HullPicker } from "./hull-picker";
 import { Inspector } from "./inspector";
 import { enumWords, roleName } from "./labels";
 import { IDLE, createLiveEvaluator, fitKey, type LiveEvaluation, type LiveEvaluator } from "./live-evaluation";
 import { Palette } from "./palette";
-import { dropPreview, hardpointTargets, heldDef, heldModule } from "./placement";
+import { dropPreview, hardpointTargets, heldDef, heldModule, fitsAnywhere, nowhereReason } from "./placement";
 import type { BuilderCatalog } from "./rules";
-import { initialState, reduce, type BuilderAction, type BuilderState } from "./state";
+import { initialState, type BuilderState } from "./state";
 
 
 type Boot = { state: BuilderState; notice: string | null; conversion: Conversion | null; restored: boolean };
@@ -57,12 +64,40 @@ const onControl = (target: EventTarget | null) =>
   target instanceof HTMLElement && target.closest("button, a, input, select, textarea, [contenteditable]") !== null;
 const isPaletteItem = (target: EventTarget | null) => target instanceof HTMLElement && target.closest("[data-palette-item]") !== null;
 
-type Drag = { mode: "palette" | "module"; index?: number } | { mode: "pending"; index: number; x: number; y: number; cell: { row: number; col: number } | null };
+type Drag =
+  /** An item on the move with the pointer. */
+  | { mode: "palette" | "module" }
+  /** Pressed, and not moved yet: a click so far. */
+  | { mode: "pressedItem"; def: string; touch: boolean; x: number; y: number }
+  | { mode: "pressedModule"; index: number; x: number; y: number; cell: { row: number; col: number } | null }
+  /** A finger down on the grid: `act` runs if it lifts where it went down. */
+  | { mode: "tap"; act: () => void; x: number; y: number };
+const moving = (drag: Drag) => drag.mode === "palette" || drag.mode === "module";
+const TAP_SLOP = 10;
+
+/** Brings a part of the builder into view, unless enough of it already is. */
+function bringIntoView(element: HTMLElement | null, always = false) {
+  if (!element) return;
+  const rect = element.getBoundingClientRect();
+  // What the bar at the foot covers isn't in view. In one column nearly all of the grid must be: the spot
+  // an item is offered may be anywhere on it. Beside the list, most of it is there already.
+  const bottom = window.innerHeight - (document.querySelector<HTMLElement>(".builder-bar")?.offsetHeight ?? 0);
+  const visible = Math.min(rect.bottom, bottom) - Math.max(rect.top, 0);
+  if (!always && visible >= Math.min(rect.height, bottom) * (window.innerWidth <= 900 ? 0.95 : 0.6)) return;
+  element.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
 
 export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog; start: BuilderStart; auth: BuilderAuth; navigate: Navigate }) {
   const engine = useEngine();
   const [{ state: bootState, notice: bootNotice, conversion: bootConversion, restored }] = useState(() => boot(cat, start));
-  const [state, dispatch] = useReducer((current: BuilderState, action: BuilderAction) => reduce(cat, current, action), bootState);
+  // The credit is the fit this one was copied from, named on its first save. Importing a fit string or
+  // starting over replaces what was copied, so either one drops it (history.ts), and undo brings it back.
+  const [history, dispatch] = useReducer(
+    (current: FitHistory, action: HistoryAction) => reduceHistory(cat, current, action),
+    null,
+    () => ({ ...startHistory(bootState, start.copiedFrom), ...saveHandover.read(start.fitId)?.steps }),
+  );
+  const { state, credit: copiedFrom } = history;
   const [saved, setSaved] = useState<SavedState>({ fitId: start.fitId, status: start.status, updatedAt: start.updatedAt });
   const [clean, setClean] = useState(() => snapshot(start));
   // A fit from before the Atlas is converted as it opens, so it can be saved at once; until something is
@@ -73,9 +108,6 @@ export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog;
   const [picking, setPicking] = useState(false);
   const [importing, setImporting] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
-  // The fit this one was copied from, credited on its first save. Importing a fit string or starting over
-  // replaces what was copied, so either one drops the credit.
-  const [copiedFrom, setCopiedFrom] = useState(start.copiedFrom);
   const [ghost, setGhost] = useState<{ x: number; y: number; name: string } | null>(null);
   // MODIFY GRID: the mode, its tool and a SKULD use waiting for its outcome. Presentation only: what a
   // tool may do comes from the engine (gridMods), what it did goes into the fit through the reducer.
@@ -173,6 +205,16 @@ export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog;
   const moduleName = useCallback((index: number) => (model?.modules[index]?.name ?? null), [model]);
 
   const gridRef = useRef<HTMLDivElement>(null);
+  const itemsRef = useRef<HTMLDivElement>(null);
+  const inspectorRef = useRef<HTMLDivElement>(null);
+  const detailsRef = useRef<HTMLDivElement>(null);
+  // An item taken by a click follows the mouse without a button down, until it is put down or cancelled.
+  const carried = useRef(false);
+  useEffect(() => {
+    if (held) return;
+    carried.current = false;
+    setGhost(null);
+  }, [held]);
   const live = useRef({ model, held: state.held, selected: state.selected, drag: null as Drag | null, modifying, choice: choice !== null });
   live.current.model = model;
   live.current.modifying = modifying;
@@ -196,24 +238,53 @@ export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog;
   useEffect(() => {
     const move = (event: PointerEvent) => {
       const drag = live.current.drag;
-      if (!drag) return;
-      if (drag.mode === "pending") {
+      if (!drag) {
+        if (!carried.current || !live.current.held || event.pointerType === "touch") return;
+        // Off the grid it stays where it was last shown, which the bar's PLACE then uses.
+        const cell = cellAt(event.clientX, event.clientY);
+        if (cell) dispatch({ type: "hover", cell });
+        setGhost((ghost) => (ghost ? { ...ghost, x: event.clientX, y: event.clientY } : ghost));
+        return;
+      }
+      if (drag.mode === "tap") return;
+      if (drag.mode === "pressedItem") {
+        const across = Math.abs(event.clientX - drag.x);
+        const down = Math.abs(event.clientY - drag.y);
+        // A finger moving up or down is scrolling the list; the browser takes that over.
+        if (Math.hypot(across, down) < (drag.touch ? TAP_SLOP : 4) || (drag.touch && down >= across)) return;
+        live.current.drag = { mode: "palette" };
+        dispatch({ type: "pickUp", def: drag.def });
+        setGhost({ x: event.clientX, y: event.clientY, name: cat.items.get(drag.def)?.name ?? "" });
+      }
+      if (drag.mode === "pressedModule") {
         if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 4) return;
-        live.current.drag = { mode: "module", index: drag.index };
+        live.current.drag = { mode: "module" };
         dispatch({ type: "pickUpModule", index: drag.index, cell: drag.cell ?? undefined });
         setGhost({ x: event.clientX, y: event.clientY, name: live.current.model?.modules[drag.index]?.name ?? "" });
       }
       dispatch({ type: "hover", cell: cellAt(event.clientX, event.clientY) });
       setGhost((ghost) => (ghost ? { ...ghost, x: event.clientX, y: event.clientY } : ghost));
     };
-    const up = () => {
+    const up = (event: PointerEvent) => {
       const drag = live.current.drag;
       live.current.drag = null;
+      if (!drag) return;
+      if (drag.mode === "tap" || drag.mode === "pressedItem") {
+        if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= TAP_SLOP) return;
+        if (drag.mode === "tap") return drag.act();
+        const inHand = live.current.held?.source;
+        if (inHand?.kind === "palette" && inHand.def === drag.def) return dispatch({ type: "cancel" });
+        carried.current = true;
+        dispatch({ type: "offer", def: drag.def });
+        setGhost(drag.touch ? null : { x: event.clientX, y: event.clientY, name: cat.items.get(drag.def)?.name ?? "" });
+        bringIntoView(gridRef.current);
+        return;
+      }
       setGhost(null);
-      if (drag && drag.mode !== "pending") dispatch({ type: "release" });
+      if (moving(drag)) dispatch({ type: "release" });
     };
     const cancel = () => {
-      if (live.current.drag && live.current.drag.mode !== "pending") dispatch({ type: "cancel" });
+      if (live.current.drag && moving(live.current.drag)) dispatch({ type: "cancel" });
       live.current.drag = null;
       setGhost(null);
     };
@@ -225,10 +296,16 @@ export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog;
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", cancel);
     };
-  }, [cellAt]);
+  }, [cellAt, cat]);
 
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
+      const letter = event.key.toLowerCase();
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && !isTyping(event.target) && (letter === "z" || (letter === "y" && !event.shiftKey))) {
+        dispatch({ type: letter === "y" || event.shiftKey ? "redo" : "undo" });
+        event.preventDefault();
+        return;
+      }
       if (isTyping(event.target) || event.metaKey || event.ctrlKey || event.altKey) return;
       // On a control, these keys are the control's own (press, delete text): never remove or drop.
       // A palette item is the exception for Enter and Space, which place what it put in hand.
@@ -270,20 +347,34 @@ export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog;
     // the other keys meant for the module in hand.
     if (isTyping(document.activeElement)) (document.activeElement as HTMLElement).blur();
     setModifying(false);
-    live.current.drag = { mode: "palette" };
-    dispatch({ type: "pickUp", def });
-    setGhost({ x: event.clientX, y: event.clientY, name: cat.items.get(def)?.name ?? "" });
+    live.current.drag = { mode: "pressedItem", def, touch: event.pointerType === "touch", x: event.clientX, y: event.clientY };
+  };
+  /** Runs `act` now for a mouse or pen, and for a finger when it lifts in place. */
+  const press = (event: ReactPointerEvent<HTMLElement>, act: () => void) => {
+    if (event.pointerType === "touch") live.current.drag = { mode: "tap", act, x: event.clientX, y: event.clientY };
+    else act();
+  };
+  /** The held item, by click exactly where it is drawn, by tap over the cell touched. */
+  const placeAt = (cell: { row: number; col: number }, event: ReactPointerEvent<HTMLElement>) => {
+    if (event.pointerType === "touch") return press(event, () => dispatch({ type: "dropOver", cell }));
+    dispatch({ type: "hover", cell });
+    dispatch({ type: "drop" });
   };
   const onModulePointerDown = (module: GridModule, event: ReactPointerEvent<HTMLElement>) => {
-    if (event.button !== 0 || state.held) return;
-    if (modifying) {
-      // A module lies over its cells: in MODIFY GRID a click on it is a click on the cell beneath.
-      const cell = cellAt(event.clientX, event.clientY);
-      if (cell) modifyAt(cell);
+    if (event.button !== 0 || live.current.drag) return;
+    const cell = cellAt(event.clientX, event.clientY);
+    if (state.held) {
+      if (cell) placeAt(cell, event);
       return;
     }
+    if (modifying) {
+      // A module lies over its cells: in MODIFY GRID a click on it is a click on the cell beneath.
+      if (cell) press(event, () => modifyAt(cell));
+      return;
+    }
+    if (event.pointerType === "touch" && state.selected !== module.index) return press(event, () => dispatch({ type: "select", target: module.index }));
     dispatch({ type: "select", target: module.index });
-    live.current.drag = { mode: "pending", index: module.index, x: event.clientX, y: event.clientY, cell: cellAt(event.clientX, event.clientY) };
+    live.current.drag = { mode: "pressedModule", index: module.index, x: event.clientX, y: event.clientY, cell };
   };
 
   // ---- Starting points --------------------------------------------------------------------------
@@ -291,23 +382,52 @@ export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog;
     if (!confirmReset) return setConfirmReset(true);
     setConfirmReset(false);
     clearDraft(browserStorage(), slot);
-    setCopiedFrom(null);
     setConversion(null);
     dispatch({ type: "reset" });
   };
   const onImported = (imported: typeof fit) => {
     if (!imported) return;
     dispatch({ type: "load", fit: imported });
-    setCopiedFrom(null);
     setConversion(null);
     setImporting(false);
     setNotice("FIT STRING IMPORTED.");
   };
 
+  const saving = useSaving({
+    fit,
+    meta: state.meta,
+    forkedFrom: copiedFrom?.id ?? null,
+    saved,
+    dirty,
+    onSaved: (next) => {
+      if (saved.fitId === null) clearDraft(browserStorage(), unsavedSlot);
+      saveHandover.begin(next.fitId!, { past: history.past, future: history.future });
+      setSaved(next);
+      setClean(current);
+      setUntouched(null);
+      setConversion(null);
+    },
+    navigate,
+    onUntitled: () => {
+      bringIntoView(detailsRef.current, true);
+      detailsRef.current?.querySelector<HTMLElement>("[data-fit-title]")?.focus({ preventScroll: true });
+    },
+  });
+
   if (!fit || picking || !hull) {
     return (
       <main className="page builder">
-        <BuilderTitle title={fit ? state.meta.title || "NEW FIT" : "NEW FIT"} eyebrow="FIT BUILDER" />
+        <BuilderTitle
+          title={fit ? state.meta.title || "NEW FIT" : "NEW FIT"}
+          eyebrow="FIT BUILDER"
+          actions={
+            !fit && history.past.length > 0 ? (
+              <button type="button" className="btn btn--quiet" onClick={() => dispatch({ type: "undo" })}>
+                BRING BACK THE LAST FIT
+              </button>
+            ) : undefined
+          }
+        />
         {notice && <p className="banner banner--quiet">{notice}</p>}
         {fit && !hull && <p className="banner">THIS FIT&apos;S HULL ISN&apos;T IN THE CURRENT BUILD. PICK ANOTHER; THE MODULES STAY.</p>}
         <div className="builder-start">
@@ -332,6 +452,7 @@ export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog;
   }
 
   const status = statusOf(evaluation, result);
+  const lonely = held?.source.kind === "palette" && !held.cursor && heldItem && !preview ? noSpot(cat, fit, heldItem) : null;
   return (
     <main className={`page builder ${state.held ? "builder--holding" : ""}`}>
       <BuilderTitle
@@ -357,7 +478,7 @@ export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog;
           {notice}
         </p>
       )}
-      {copiedFrom && (
+      {copiedFrom && saved.fitId === null && (
         <p className="note">
           COPIED FROM{" "}
           <Link className="link" href={`/fits/${copiedFrom.id}`}>
@@ -374,7 +495,7 @@ export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog;
       )}
 
       <div className="builder-layout">
-        <div className="builder-layout__palette">
+        <div className="builder-layout__palette" ref={itemsRef}>
           <Palette
             cat={cat}
             fit={fit}
@@ -499,23 +620,22 @@ export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog;
                   onModulePointerDown={onModulePointerDown}
                   onModuleContextMenu={(module, event) => {
                     event.preventDefault();
-                    if (modifying) return;
+                    // A long press on a touch screen also asks for a context menu: it must not delete.
+                    if (modifying || (event.nativeEvent as PointerEvent).pointerType === "touch") return;
                     dispatch({ type: "remove", index: module.index });
                   }}
                   onCellPointerDown={(cell, event) => {
-                    if (event.button !== 0) return;
-                    if (modifying) modifyAt(cell);
-                    else if (state.held && !live.current.drag) {
-                      dispatch({ type: "hover", cell });
-                      dispatch({ type: "drop" });
-                    } else if (!state.held) dispatch({ type: "select", target: null });
+                    if (event.button !== 0 || live.current.drag) return;
+                    if (state.held) placeAt(cell, event);
+                    else press(event, () => (modifying ? modifyAt(cell) : dispatch({ type: "select", target: null })));
                   }}
                   label={`${hull.name} fitting grid`}
                 />
               )}
             </div>
             {model && <ModifiedCellsLegend cells={model.modified.length} />}
-            <p className="builder__keys note" aria-live="polite">
+            {!modifying && !state.held && <p className="builder__touch note">TAP A MODULE TO EDIT IT. ONCE TAPPED, DRAG IT TO MOVE IT.</p>}
+            <p className={`builder__keys note ${modifying ? "" : "builder__keys--keyboard"}`} aria-live="polite">
               {modifying
                 ? choice
                   ? "PICK THE OUTCOME ABOVE · ESC CANCELS"
@@ -523,50 +643,63 @@ export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog;
                 : state.held
                 ? preview
                   ? preview.verdict.ok
-                    ? "RELEASE OR ENTER PLACES IT · R ROTATES · ESC CANCELS"
+                    ? "CLICK, RELEASE OR ENTER PLACES IT · R ROTATES · ESC CANCELS"
                     : `${preview.verdict.reason} · R ROTATES · ESC CANCELS`
                   : targets.length > 0
                     ? "MOVE ONTO A LIT HARDPOINT, OR USE THE ARROW KEYS · ESC CANCELS"
                     : "MOVE ONTO THE GRID, OR USE THE ARROW KEYS · ESC CANCELS"
-                : "DRAG TO PLACE OR MOVE · R ROTATES · DELETE OR RIGHT-CLICK REMOVES · ENTER ON A MODULE PICKS IT UP"}
+                : "CLICK A MODULE TO EDIT IT, DRAG TO MOVE · R ROTATES · DELETE OR RIGHT-CLICK REMOVES · CTRL OR CMD + Z UNDOES"}
             </p>
           </Panel>
           <AtlasEditor atlas={cat.catalog.atlas} progression={fit.progression} dispatch={dispatch} />
         </div>
 
         <div className="builder-layout__side">
-          <Inspector
-            cat={cat}
-            fit={fit}
-            target={state.selected}
-            dispatch={dispatch}
-            roller={engine}
-            special={typeof state.selected === "number" ? (model?.modules[state.selected]?.special ?? null) : null}
-          />
+          <div className="builder-section" ref={inspectorRef}>
+            <Inspector
+              cat={cat}
+              fit={fit}
+              target={state.selected}
+              dispatch={dispatch}
+              roller={engine}
+              special={typeof state.selected === "number" ? (model?.modules[state.selected]?.special ?? null) : null}
+            />
+          </div>
           <StatsPanel cat={cat} evaluation={evaluation} result={result} moduleName={moduleName} sets={setSummaries(model?.modules.map((module) => module.special) ?? [])} />
-          <FitDetails
-            fit={fit}
-            meta={state.meta}
-            dispatch={dispatch}
-            auth={auth}
-            forkedFrom={copiedFrom?.id ?? null}
-            saved={saved}
-            dirty={dirty}
-            moduleName={moduleName}
-            onSaved={(next) => {
-              if (saved.fitId === null) clearDraft(browserStorage(), unsavedSlot);
-              setSaved(next);
-              setClean(current);
-              setUntouched(null);
-              setConversion(null);
-            }}
-            navigate={navigate}
-          />
+          <div className="builder-section" ref={detailsRef}>
+            <FitDetails meta={state.meta} dispatch={dispatch} auth={auth} saved={saved} saving={saving} moduleName={moduleName} navigate={navigate} />
+          </div>
           <Panel title="FIT STRING">
             <CopyFitString fit={fit} label="EXPORT FIT STRING" quiet />
           </Panel>
         </div>
       </div>
+      <BuilderBar
+        holding={
+          held && heldItem
+            ? {
+                name: cat.items.get(heldItem)?.name ?? "MODULE",
+                hint: preview ? (preview.verdict.ok ? "FITS HERE" : preview.verdict.reason) : lonely ?? "PICK A SPOT ON THE GRID",
+                fits: preview?.verdict.ok ?? false,
+              }
+            : null
+        }
+        status={status}
+        rating={result?.valid ? result.rating : null}
+        canUndo={history.past.length > 0}
+        canRedo={history.future.length > 0}
+        dispatch={dispatch}
+        auth={auth}
+        saved={saved}
+        dirty={dirty}
+        saving={saving}
+        jumps={[
+          { label: "ITEMS", go: () => bringIntoView(itemsRef.current, true) },
+          { label: "GRID", go: () => bringIntoView(gridRef.current, true) },
+          { label: "MODULE", go: () => bringIntoView(inspectorRef.current, true) },
+          { label: "DETAILS", go: () => bringIntoView(detailsRef.current, true) },
+        ]}
+      />
       {ghost && (
         <div className="drag-ghost" style={{ left: ghost.x + 14, top: ghost.y + 10 }} aria-hidden="true">
           {ghost.name}
@@ -574,6 +707,11 @@ export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog;
       )}
     </main>
   );
+}
+
+/** Why a held item was offered no spot, or null when it has one somewhere. */
+function noSpot(cat: BuilderCatalog, fit: OpenFit, def: string): string | null {
+  return fitsAnywhere(cat, fit, def) ? null : nowhereReason(cat, fit, def);
 }
 
 function BuilderTitle({ title, eyebrow, actions }: { title: string; eyebrow: string; actions?: ReactNode }) {

@@ -133,17 +133,50 @@ export function hardpointTargets(cat: BuilderCatalog, fit: OpenFit, def: string,
   return cells;
 }
 
+export type Spot = { anchor: Cell; rotation: number };
+
+/** Every placement the game would take, unturned ones first, row by row. */
+function* spotsFor(cat: BuilderCatalog, fit: OpenFit, def: string, ctx: PlacementContext): Generator<Spot & { cells: Cell[] }> {
+  const hardpoint = requiredHardpoint(cat, def);
+  if (hardpoint !== null && !ctx.grid.slots.some((slot, index) => slot === hardpoint && !ctx.owners.has(cellKey({ row: Math.floor(index / ctx.grid.cols), col: index % ctx.grid.cols })))) return;
+  for (let rotation = 0; rotation < 4; rotation++)
+    for (let row = 0; row < ctx.grid.rows; row++)
+      for (let col = 0; col < ctx.grid.cols; col++) {
+        const verdict = placementVerdict(cat, fit, { def, anchor: { row, col }, rotation }, ctx);
+        if (verdict.ok) yield { anchor: { row, col }, rotation, cells: verdict.cells };
+      }
+}
+
 /** Whether the item fits anywhere on the fit as it stands, at any rotation (the palette's check). */
 export function fitsAnywhere(cat: BuilderCatalog, fit: OpenFit, def: string, context?: PlacementContext | null): boolean {
   const ctx = context ?? placementContext(cat, fit);
-  if (!ctx) return false;
-  const hardpoint = requiredHardpoint(cat, def);
-  if (hardpoint !== null && !ctx.grid.slots.some((slot, index) => slot === hardpoint && !ctx.owners.has(cellKey({ row: Math.floor(index / ctx.grid.cols), col: index % ctx.grid.cols }))))
-    return false;
-  for (let rotation = 0; rotation < 4; rotation++)
-    for (let row = 0; row < ctx.grid.rows; row++)
-      for (let col = 0; col < ctx.grid.cols; col++) if (placementVerdict(cat, fit, { def, anchor: { row, col }, rotation }, ctx).ok) return true;
-  return false;
+  return ctx !== null && !spotsFor(cat, fit, def, ctx).next().done;
+}
+
+/**
+ * Where a picked item is offered first: the first spot that covers the fewest hardpoints it has no use
+ * for, so a module that goes anywhere doesn't take the place of one that doesn't. Null when none fits.
+ */
+export function suggestSpot(cat: BuilderCatalog, fit: OpenFit, def: string): Spot | null {
+  const ctx = placementContext(cat, fit);
+  if (!ctx) return null;
+  const needed = requiredHardpoint(cat, def);
+  const hardpoints = new Set([...(cat.placement?.values() ?? [])].map((rule) => rule.hardpoint).filter((slot) => slot !== null));
+  let best: { spot: Spot; wasted: number } | null = null;
+  for (const { anchor, rotation, cells } of spotsFor(cat, fit, def, ctx)) {
+    let own = 0;
+    let wasted = 0;
+    for (const cell of cells) {
+      const slot = ctx.grid.slots[cell.row * ctx.grid.cols + cell.col]!;
+      if (slot === needed) own += 1;
+      else if (hardpoints.has(slot)) wasted += 1;
+    }
+    // A second hardpoint of its own type is one the next such module could have used.
+    wasted += Math.max(0, own - 1);
+    if (!best || wasted < best.wasted) best = { spot: { anchor, rotation }, wasted };
+    if (wasted === 0) break;
+  }
+  return best?.spot ?? null;
 }
 
 /**
@@ -190,6 +223,18 @@ export function dropPreview(cat: BuilderCatalog, fit: OpenFit, held: Held): Drop
   if (!held.cursor || def === null || !gridOf(cat, fit)) return null;
   const anchor = { row: held.cursor.row - held.grab.row, col: held.cursor.col - held.grab.col };
   return { anchor, verdict: placementVerdict(cat, fit, { def, anchor, rotation: held.rotation, ports: heldPorts(fit, held), moving: heldModule(held) }) };
+}
+
+/**
+ * Where to hold an item so that it lands on a tapped cell: by its anchor if that fits, otherwise by any
+ * other of its cells that does. A finger can't aim at the one cell that is the anchor.
+ */
+export function holdOver(cat: BuilderCatalog, fit: OpenFit, held: Held, cell: Cell): Held {
+  const def = heldDef(fit, held);
+  const at = { ...held, cursor: cell };
+  if (def === null) return at;
+  const grabs = [held.grab, ...cellsAt(cat, def, { row: 0, col: 0, rotation: held.rotation }, heldPorts(fit, held))];
+  return grabs.map((grab) => ({ ...at, grab })).find((each) => dropPreview(cat, fit, each)?.verdict.ok) ?? at;
 }
 
 /** The first enabled cell, row by row: where a keyboard placement starts. */
