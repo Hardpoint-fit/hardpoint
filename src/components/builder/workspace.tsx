@@ -433,7 +433,7 @@ export function Workspace({ cat, start, auth, navigate }: { cat: BuilderCatalog;
         <div className="builder-start">
           <HullPicker
             cat={cat}
-            current={fit?.hull.def ?? null}
+            fit={fit}
             onPick={(def) => {
               setPicking(false);
               setNotice(null);

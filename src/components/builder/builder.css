@@ -83,6 +83,11 @@
   gap: var(--spacing-xl);
 }
 
+/* Changing a hull shows the picker alone: it takes the whole width. */
+.builder-start > :only-child {
+  grid-column: 1 / -1;
+}
+
 @media (max-width: 900px) {
   .builder-start {
     grid-template-columns: minmax(0, 1fr);
@@ -275,48 +280,76 @@
   color: var(--text-secondary);
 }
 
+.hull-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 180px);
+  gap: var(--spacing-md);
+}
+
+.hull-filters__roles {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+}
+
 .hull-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: var(--spacing-sm);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 215px), 1fr));
+  gap: var(--spacing-md);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.hull-list > li {
+  display: flex;
 }
 
 .hull-card {
   --cut: 7px;
   display: flex;
   width: 100%;
-  align-items: center;
+  flex-direction: column;
   gap: var(--spacing-md);
   border: 0;
   background: var(--strip-card-bg);
-  padding: var(--spacing-md) var(--spacing-lg);
+  padding: var(--spacing-lg);
   clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
   color: var(--text-primary);
   font: inherit;
+  font-size: var(--font-size-tiny);
   text-align: left;
   cursor: pointer;
 }
 
 .hull-card:hover,
-.hull-card:focus-visible {
+.hull-card:focus-visible,
+.hull-card--current {
   background: var(--surface-hover);
   outline: none;
 }
 
-.hull-card:hover .hull-card__name,
-.hull-card:focus-visible .hull-card__name,
-.hull-card--current .hull-card__text {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 4px;
+/* The card's clip would cut an outline off, so the focus ring is drawn inside it. */
+.hull-card:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--accent-orange);
 }
 
-.hull-card__name {
+.hull-card:hover .hull-card__name,
+.hull-card:focus-visible .hull-card__name,
+.hull-card--current .hull-card__name {
   color: var(--accent-orange);
+}
+
+.hull-card__head {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.hull-card__head .item-icon {
+  aspect-ratio: 1;
 }
 
 .hull-card__text {
@@ -332,8 +365,87 @@
 }
 
 .hull-card__meta {
-  font-size: var(--font-size-tiny);
   letter-spacing: 0.15em;
+  color: var(--text-secondary);
+}
+
+.hull-card__current,
+.hull-card__lost {
+  letter-spacing: 0.1em;
+  color: var(--accent-orange);
+}
+
+.hull-card__layout {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+/* One box for every hull's grid, so the counts beside them line up from card to card. */
+.hull-glyph {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+}
+
+.hull-glyph rect {
+  fill: var(--slot-colour);
+}
+
+[data-slot="Core"] {
+  --slot-colour: var(--accent-muted);
+}
+
+[data-slot="Battery"] {
+  --slot-colour: var(--state-negative);
+}
+
+[data-slot="Subsystem"] {
+  --slot-colour: var(--state-modified);
+}
+
+[data-slot="Propulsion"] {
+  --slot-colour: var(--state-quantity);
+}
+
+.hull-card__slots {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  letter-spacing: 0.1em;
+}
+
+.hull-card__slot {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.hull-card__swatch {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  background: var(--slot-colour);
+}
+
+.hull-card__stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-xs);
+  border-top: 1px solid var(--rule);
+  padding-top: var(--spacing-md);
+}
+
+.hull-card__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  letter-spacing: 0.1em;
+}
+
+.hull-card__stat-label {
   color: var(--text-secondary);
 }
 
