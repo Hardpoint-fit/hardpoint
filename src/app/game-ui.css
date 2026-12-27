@@ -1219,7 +1219,8 @@ a.chip:hover {
   list-style: none;
 }
 
-/* A card's four parts (link, author, counts, tags) sit on rows shared with its neighbours, so each lines up across. */
+/* A card's five parts (link, stats, author, counts, tags) sit on rows shared with its neighbours, so each lines up
+   across. Stats and tags can be missing, so each part names its row. */
 .fit-card {
   --cut: 8px;
   --card-edge: var(--panel-border);
@@ -1227,7 +1228,7 @@ a.chip:hover {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-row: span 4;
+  grid-row: span 5;
   grid-template-rows: subgrid;
   align-items: start;
   gap: var(--spacing-sm);
@@ -1341,17 +1342,49 @@ a.chip:hover {
   letter-spacing: var(--track);
 }
 
+.fit-card__stats {
+  display: grid;
+  grid-row: 2;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-xs);
+  margin: 0;
+}
+
+.fit-card__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--font-size-tiny);
+}
+
+.fit-card__stat dt {
+  color: var(--text-secondary);
+  letter-spacing: 0.12em;
+}
+
+.fit-card__stat dd {
+  margin: 0;
+  letter-spacing: 0.1em;
+  color: var(--text-primary);
+}
+
 .fit-card__meta {
+  grid-row: 3;
   font-size: var(--font-size-tiny);
   letter-spacing: 0.15em;
 }
 
 .fit-card__foot {
+  grid-row: 4;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-sm);
+}
+
+.fit-card__tags {
+  grid-row: 5;
 }
 
 .fit-card__counts {

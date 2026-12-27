@@ -186,6 +186,13 @@ test("browse cards show hull, title, author, counts and the outdated badge", asy
   assert.match(html, /1 UPVOTE</);
   assert.equal(html.match(/class="item-icon fit-card__hull-icon" src="https?:\/\/[^"\/]+\/v1\/art\/[0-9a-f]{32}\.[0-9a-f]{16}\.webp"/g)?.length, 3, "each card shows its hull's art");
   assert.equal(count(html, "badge--outdated"), 1);
+  // The headline hull specs, but not on the outdated fit: its numbers are an old build's.
+  const outdated = data.cards.filter((card) => card.standing === "outdated");
+  assert.deepEqual(outdated.map((card) => card.stats), [[]]);
+  const withStats = data.cards.filter((card) => card.stats.length > 0);
+  assert.ok(withStats.length > 0);
+  assert.deepEqual(withStats[0].stats.map((stat) => stat.short), ["EHP", "DPS", "SCRAM", "SPEED"]);
+  assert.equal(count(html, 'class="fit-card__stats"'), withStats.length);
   // Each card's modules: one icon per item kind (def), in mount order, by the grid's icon rule.
   const showcase = data.cards.find((card) => card.title === "Scarab cipher brawler");
   assert.equal(showcase.modules.reduce((sum, module) => sum + module.count, 0), 13);
