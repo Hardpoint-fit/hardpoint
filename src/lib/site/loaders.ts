@@ -29,6 +29,7 @@ import { shownEvaluation, standingOf, type Shown, type Standing } from "../fits/
 import { buildGridModel, catalogLookups, type GridModel } from "#/components/grid/model";
 import { moduleInfos, type ModuleInfo } from "./module-search";
 import { alignSections, countModules, diffModules, type CompareSection, type ModuleDiff } from "../fits/compare";
+import { keyStats, type KeyStat } from "../fits/key-stats";
 import { UNKNOWN_ITEM_NAME } from "#/components/grid/model";
 import { currentFit, type Conversion, type StoredFit } from "../engine/legacy-fit";
 import { isEditableStoredFit, isOpenFit } from "../engine/open-fit";
@@ -106,6 +107,8 @@ export type FitCard = {
   standing: Standing;
   /** The engine's rating on the current build, or the last valid one for an outdated fit. */
   rating: number | null;
+  /** The headline hull specs, from the same verdict as the rating; none for an outdated fit, whose numbers no longer hold. */
+  stats: KeyStat[];
   /** The fit's modules, one per item kind in mount order, with how many it fits and the icon its roll shows. */
   modules: CardModule[];
   /** The small Atlas tag, "<REGION> <LEVEL>": the region holding most nodes, and the level from the catalog's XP table; null with no nodes. */
@@ -166,6 +169,7 @@ export function toCard(fit: FitSummary, catalog: Catalog | null, currentSha: str
     status: fit.status,
     standing,
     rating,
+    stats: standing === "outdated" ? [] : keyStats(shownEvaluation(fit, currentSha).result.sections),
     modules: cardModules(fit, catalog),
     atlas: atlasTag(catalog?.atlas ?? null, fit.atlasNodes, fit.xp),
   };

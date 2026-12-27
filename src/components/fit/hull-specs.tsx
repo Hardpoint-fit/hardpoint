@@ -3,24 +3,9 @@
 // game's hint bubble on hover or focus. The site formats nothing: every word, number and unit is the
 // engine's (HullSpecsPanel.uss .fitting-stat-category, .fitting-stat-row, .stat-hint-bubble).
 import type { SpecRow, SpecSection, SpecValue } from "#/lib/engine/types";
-
-/** The row a section's header repeats, as the streamlined panel's hero and pillars pick them. */
-const HEADLINES: Record<string, string> = {
-  defense: "effective-health",
-  offense: "damage-per-second",
-  reactor: "time-to-scram",
-  agility: "max-speed",
-  targeting: "sensor-range",
-};
+import { headline } from "#/lib/fits/key-stats";
 
 const TONES: Record<string, string> = { Positive: "positive", Negative: "negative" };
-
-function headline(section: SpecSection): SpecRow | null {
-  const id = HEADLINES[section.id];
-  if (id) return section.rows.find((row) => row.id === id) ?? null;
-  // A guided weapon's section is named for it; its first row is its damage.
-  return section.id.startsWith("guided-weapon") ? (section.rows[0] ?? null) : null;
-}
 
 function Value({ value, tone, unit = true }: { value: SpecValue; tone: string; unit?: boolean }) {
   return (

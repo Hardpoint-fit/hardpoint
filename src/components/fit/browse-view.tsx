@@ -27,6 +27,27 @@ function CardModules({ modules }: { modules: FitCard["modules"] }) {
   );
 }
 
+/** The fit's headline hull specs. The card shows short labels and bare numbers; the full label and unit are in the tooltip and for screen readers. */
+function CardStats({ stats }: { stats: FitCard["stats"] }) {
+  if (stats.length === 0) return null;
+  return (
+    <dl className="fit-card__stats">
+      {stats.map((stat) => (
+        <div key={stat.id} className="fit-card__stat" title={`${stat.label}: ${stat.text}${stat.unit ? ` ${stat.unit}` : ""}`}>
+          <dt>
+            <span aria-hidden="true">{stat.short}</span>
+            <span className="sr-only">{stat.label}</span>
+          </dt>
+          <dd>
+            {stat.text}
+            {stat.unit && <span className="sr-only"> {stat.unit}</span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** `canBookmark`: the viewer is signed in, so a published card carries the bookmark toggle. */
 export function FitCardView({ card, canBookmark = false }: { card: FitCard; canBookmark?: boolean }) {
   return (
@@ -41,6 +62,7 @@ export function FitCardView({ card, canBookmark = false }: { card: FitCard; canB
         </span>
         <CardModules modules={card.modules} />
       </Link>
+      <CardStats stats={card.stats} />
       <span className="fit-card__meta">
         <Link className="link" href={`/u/${encodeURIComponent(card.authorUserId)}`}>
           {card.authorName}
@@ -64,7 +86,7 @@ export function FitCardView({ card, canBookmark = false }: { card: FitCard; canB
         </span>
       </span>
       {card.tags.length > 0 && (
-        <span className="flex flex-wrap gap-1">
+        <span className="fit-card__tags flex flex-wrap gap-1">
           {card.tags.map((tag) => (
             <Link key={tag} className="chip" href={`/?tag=${encodeURIComponent(tag)}`}>
               {tag.toUpperCase()}
