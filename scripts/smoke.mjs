@@ -184,6 +184,7 @@ try {
   await check(up, "/fits/new", { has: ["LOADING THE CATALOG"] });
   await check(up, `/fits/new?from=${ids.showcase}`, { has: ["LOADING THE CATALOG"] });
   await check(up, "/api/catalog", { has: ["SCARAB", "REPAIR BEAM", "startNode"] });
+  await check(up, "/api/hull-stats", { has: ["effective-health", "max-speed"] });
   await check(up, "/api/atlas", { has: ["startNode", "Keystone"] });
   await check(up, "/api/catalog", { encoding: "br", has: ["SCARAB"] });
   await check(up, "/api/catalog", { encoding: "gzip", has: ["SCARAB"] });

@@ -88,6 +88,9 @@ test("the workspace opens on the hull picker, and on a fit draws the grid, palet
   assert.equal(picker.split('class="hull-card ').length - 1, FIXTURES.catalog.hulls.length);
   assert.equal(picker.match(/class="item-icon" src="https?:\/\/[^"\/]+\/v1\/art\/[0-9a-f]{32}\.[0-9a-f]{16}\.webp"/g)?.length, FIXTURES.catalog.hulls.length, "every hull card shows its art");
 
+  for (const text of ["ARTILLERY 1", "TALON", "BATTERY", "PROPULSION"]) assert.ok(picker.includes(text), text);
+  assert.doesNotMatch(picker, /OUT OF PLACE|CURRENT HULL/, "a new fit has no modules to lose");
+
   const html = render({ ...NEW, fit: FIXTURES.fit }, { enabled: false, signedIn: false });
   for (const text of ["ITEMS", "SCARAB fitting grid", "ATLAS", "INSPECTOR", "HULL SPECS", "FIT DETAILS", "EXPORT FIT STRING", "CHECKING"]) assert.ok(html.includes(text), text);
   assert.equal(html.split('data-module="').length - 1, FIXTURES.fit.modules.length);
