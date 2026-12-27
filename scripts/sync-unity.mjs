@@ -15,15 +15,15 @@ const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 /** The Unity files the outputs come from, in a monorepo checkout at `repo`. */
 export function sources(repo) {
   const unityRoot = join(resolve(repo), "src/Citadel.Unity");
-  // The same five sheets the UI prototype imports in ui-prototype/src/main.tsx.
+  // The five sheets the game's interface reads its colours, type and sizes from.
   const sheets = ["color", "typography", "spacing", "sizing", "components"].map((name) =>
-    join(unityRoot, `Assets/Scripts/Runtime/ArenaUI/DesignSystem/tokens/tokens.${name}.uss`),
+    join(unityRoot, `Assets/Scripts/Runtime/UI/Core/DesignSystem/tokens/tokens.${name}.uss`),
   );
   return {
     sheets,
-    font: join(unityRoot, "ui-prototype/public/fonts/VCROSDNEUE.ttf"),
-    // The rotation tables ModuleShapeMask exports for the UI prototype.
-    fitting: join(unityRoot, "Assets/Scripts/Runtime/ArenaUI/Panels/Fitting/UI/FittingPanel.fixture.json"),
+    font: join(unityRoot, "Tools/fonts/VCROSDNEUE.ttf"),
+    // The rotation tables ModuleShapeMask exports with the fitting panel's sample data.
+    fitting: join(unityRoot, "Assets/Scripts/Runtime/UI/Screens/Fitting/UI/FittingPanel.fixture.json"),
   };
 }
 
@@ -56,7 +56,7 @@ export function buildTokensCss(sheets, at = "") {
 
 // Token values the share card (next/og, which can't read CSS variables) draws with.
 const CARD_TOKENS = ["panel-bg", "header-bg", "text-primary", "text-primary-muted", "text-secondary", "accent-orange", "accent-muted", "state-positive", "state-negative", "state-quantity"];
-const TIERS = ["standard", "augmented", "prototype", "artifact", "regalia", "harmonic", "heretical"];
+const TIERS = ["standard", "augmented", "prototype", "artifact", "regalia", "harmonic", "heretical", "visage"];
 
 /** Resolved values of colour tokens from the token sheet, for renderers without CSS variables. */
 export function tokenValues(css, names) {

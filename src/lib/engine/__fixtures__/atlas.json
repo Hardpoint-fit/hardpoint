@@ -1,5 +1,5 @@
 {
- "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
+ "build": "a74e309b61a1cbd27b4dcf4ccf959f24a96f4eed",
  "atlas": {
   "revision": 1,
   "maxLevel": 60,
@@ -341,9 +341,9 @@
    },
    {
     "id": 53525171,
-    "name": "BARRIER REGEN",
+    "name": "SHIELD REGEN",
     "amount": 1,
-    "text": "+1% BARRIER REGEN RATE"
+    "text": "+1% SHIELD REGEN RATE"
    },
    {
     "id": 78340013,
@@ -361,7 +361,7 @@
     "id": 99417339,
     "name": "LINGERING WRECKS",
     "amount": 4,
-    "text": "EMPTIED WRECKS NEAR YOUR DRONES LINGER 4s LONGER"
+    "text": "EMPTIED WRECKS WITHIN 1 KM OF YOUR SHIP OR DRONES LINGER 4s LONGER"
    },
    {
     "id": 109841361,
@@ -383,9 +383,9 @@
    },
    {
     "id": 147226931,
-    "name": "BARRIER AND COOLING",
+    "name": "SHIELD AND COOLING",
     "amount": 0.4,
-    "text": "+0.4% BARRIER MAX HP AND HEAT DISSIPATION"
+    "text": "+0.4% SHIELD MAX HP AND HEAT DISSIPATION"
    },
    {
     "id": 149601891,
@@ -571,7 +571,7 @@
     "id": 444905489,
     "name": "LAUNCH WARD",
     "amount": 0.25,
-    "text": "EACH MISSILE YOU LAUNCH RESTORES 0.25% OF YOUR BARRIER'S MAX HP"
+    "text": "EACH MISSILE YOU LAUNCH RESTORES 0.25% OF YOUR SHIELD'S MAX HP"
    },
    {
     "id": 456294495,
@@ -611,9 +611,9 @@
    },
    {
     "id": 533286371,
-    "name": "BOOSTING BARRIER",
+    "name": "BOOSTING SHIELD",
     "amount": 1.2,
-    "text": "-1.2% BARRIER DAMAGE TAKEN WHILE BOOSTING"
+    "text": "-1.2% SHIELD DAMAGE TAKEN WHILE BOOSTING"
    },
    {
     "id": 539496473,
@@ -637,7 +637,7 @@
     "id": 572222829,
     "name": "REGEN AND HEAT",
     "amount": 0.45,
-    "text": "+0.45% BARRIER REGEN RATE AND MAX HEAT"
+    "text": "+0.45% SHIELD REGEN RATE AND MAX HEAT"
    },
    {
     "id": 573591645,
@@ -683,9 +683,9 @@
    },
    {
     "id": 648752119,
-    "name": "BARRIER HP AND REGEN",
+    "name": "SHIELD HP AND REGEN",
     "amount": 0.5,
-    "text": "+0.5% BARRIER MAX HP AND REGEN RATE"
+    "text": "+0.5% SHIELD MAX HP AND REGEN RATE"
    },
    {
     "id": 650397320,
@@ -701,9 +701,9 @@
    },
    {
     "id": 653668179,
-    "name": "BARRIER HP",
+    "name": "SHIELD HP",
     "amount": 0.4,
-    "text": "+0.4% BARRIER MAX HP"
+    "text": "+0.4% SHIELD MAX HP"
    },
    {
     "id": 660152748,
@@ -733,7 +733,7 @@
     "id": 685691807,
     "name": "REGEN AND BLAST GUARD",
     "amount": 0.65,
-    "text": "+0.65% BARRIER REGEN RATE AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
+    "text": "+0.65% SHIELD REGEN RATE AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
    },
    {
     "id": 704926670,
@@ -829,7 +829,7 @@
     "id": 841689090,
     "name": "FORGE REGEN",
     "amount": 1.65,
-    "text": "+1.65% BARRIER REGEN RATE ABOVE 50% HEAT"
+    "text": "+1.65% SHIELD REGEN RATE ABOVE 50% HEAT"
    },
    {
     "id": 853364522,
@@ -845,15 +845,15 @@
    },
    {
     "id": 875337296,
-    "name": "BARRIER REGENERATION",
+    "name": "SHIELD REGENERATION",
     "amount": 0.4,
-    "text": "+0.4% BARRIER REGEN RATE"
+    "text": "+0.4% SHIELD REGEN RATE"
    },
    {
     "id": 875846125,
     "name": "TOPPED-UP REGEN",
     "amount": 2.2,
-    "text": "+2.2% BARRIER REGEN RATE ABOVE 75% SHIELD HP"
+    "text": "+2.2% SHIELD REGEN RATE ABOVE 75% SHIELD HP"
    },
    {
     "id": 900999244,
@@ -1045,7 +1045,7 @@
     "id": 1196071626,
     "name": "REGEN AND COOLING",
     "amount": 0.4,
-    "text": "+0.4% BARRIER REGEN RATE AND HEAT DISSIPATION"
+    "text": "+0.4% SHIELD REGEN RATE AND HEAT DISSIPATION"
    },
    {
     "id": 1196684817,
@@ -1231,7 +1231,7 @@
     "id": 1419732055,
     "name": "DIVE REGEN",
     "amount": 2.2,
-    "text": "+2.2% BARRIER REGEN RATE WHILE DRIFTING"
+    "text": "+2.2% SHIELD REGEN RATE WHILE DRIFTING"
    },
    {
     "id": 1453823285,
@@ -1255,7 +1255,7 @@
     "id": 1457575632,
     "name": "REGEN AND HULL",
     "amount": 0.65,
-    "text": "+0.65% BARRIER REGEN RATE AND MAX HULL"
+    "text": "+0.65% SHIELD REGEN RATE AND MAX HULL"
    },
    {
     "id": 1463328212,
@@ -1397,9 +1397,9 @@
    },
    {
     "id": 1606014812,
-    "name": "BARRIER AND BLAST GUARD",
+    "name": "SHIELD AND BLAST GUARD",
     "amount": 0.6,
-    "text": "+0.6% BARRIER MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
+    "text": "+0.6% SHIELD MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
    },
    {
     "id": 1618379223,
@@ -1439,9 +1439,9 @@
    },
    {
     "id": 1650412585,
-    "name": "BARRIER CAPACITY",
+    "name": "SHIELD CAPACITY",
     "amount": 0.95,
-    "text": "+0.95% BARRIER MAX HP"
+    "text": "+0.95% SHIELD MAX HP"
    },
    {
     "id": 1658014653,
@@ -1657,7 +1657,7 @@
     "id": 1946539534,
     "name": "SHIELDED RECHARGE",
     "amount": 1.15,
-    "text": "+1.15% MISSILE MAGAZINE RECHARGE RATE WHILE YOUR BARRIER IS UP"
+    "text": "+1.15% MISSILE MAGAZINE RECHARGE RATE WHILE YOUR SHIELD IS UP"
    },
    {
     "id": 1952126381,
@@ -1787,9 +1787,9 @@
    },
    {
     "id": 2088437517,
-    "name": "BARRIER AND HULL",
+    "name": "SHIELD AND HULL",
     "amount": 0.65,
-    "text": "+0.65% BARRIER MAX HP AND MAX HULL"
+    "text": "+0.65% SHIELD MAX HP AND MAX HULL"
    },
    {
     "id": 2088556028,
@@ -1807,7 +1807,7 @@
     "id": 2105647501,
     "name": "DRIFT REGEN",
     "amount": 2.2,
-    "text": "+2.2% BARRIER REGEN RATE WHILE DRIFTING"
+    "text": "+2.2% SHIELD REGEN RATE WHILE DRIFTING"
    },
    {
     "id": 2107621721,
@@ -11577,14 +11577,14 @@
     "id": 436,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND HULL",
+    "name": "SHIELD AND HULL",
     "x": 2713.2,
     "y": 2948.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 2088437517,
     "effects": [
-     "+0.65% BARRIER MAX HP AND MAX HULL"
+     "+0.65% SHIELD MAX HP AND MAX HULL"
     ],
     "drawbacks": [],
     "choices": [],
@@ -11598,14 +11598,14 @@
     "id": 437,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND HULL",
+    "name": "SHIELD AND HULL",
     "x": 2628.4,
     "y": 2948.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 2088437517,
     "effects": [
-     "+0.65% BARRIER MAX HP AND MAX HULL"
+     "+0.65% SHIELD MAX HP AND MAX HULL"
     ],
     "drawbacks": [],
     "choices": [],
@@ -11619,14 +11619,14 @@
     "id": 438,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND HULL",
+    "name": "SHIELD AND HULL",
     "x": 2543.5,
     "y": 2948.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 2088437517,
     "effects": [
-     "+0.65% BARRIER MAX HP AND MAX HULL"
+     "+0.65% SHIELD MAX HP AND MAX HULL"
     ],
     "drawbacks": [],
     "choices": [],
@@ -11757,14 +11757,14 @@
     "id": 444,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND COOLING",
+    "name": "SHIELD AND COOLING",
     "x": 1980.6,
     "y": 2948.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 147226931,
     "effects": [
-     "+0.4% BARRIER MAX HP AND HEAT DISSIPATION"
+     "+0.4% SHIELD MAX HP AND HEAT DISSIPATION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -11778,14 +11778,14 @@
     "id": 445,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND COOLING",
+    "name": "SHIELD AND COOLING",
     "x": 1889,
     "y": 2948.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 147226931,
     "effects": [
-     "+0.4% BARRIER MAX HP AND HEAT DISSIPATION"
+     "+0.4% SHIELD MAX HP AND HEAT DISSIPATION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -11800,14 +11800,14 @@
     "id": 446,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND COOLING",
+    "name": "SHIELD AND COOLING",
     "x": 1797.4,
     "y": 2948.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 147226931,
     "effects": [
-     "+0.4% BARRIER MAX HP AND HEAT DISSIPATION"
+     "+0.4% SHIELD MAX HP AND HEAT DISSIPATION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -11977,14 +11977,14 @@
     "id": 454,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND BLAST GUARD",
+    "name": "SHIELD AND BLAST GUARD",
     "x": 1378.7,
     "y": 2544.5,
     "enabled": true,
     "pointRating": 12,
     "stat": 1606014812,
     "effects": [
-     "+0.6% BARRIER MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
+     "+0.6% SHIELD MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -11998,14 +11998,14 @@
     "id": 455,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND BLAST GUARD",
+    "name": "SHIELD AND BLAST GUARD",
     "x": 1378.7,
     "y": 2460.1,
     "enabled": true,
     "pointRating": 12,
     "stat": 1606014812,
     "effects": [
-     "+0.6% BARRIER MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
+     "+0.6% SHIELD MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -12040,14 +12040,14 @@
     "id": 457,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND BLAST GUARD",
+    "name": "SHIELD AND BLAST GUARD",
     "x": 1378.7,
     "y": 2291.3,
     "enabled": true,
     "pointRating": 12,
     "stat": 1606014812,
     "effects": [
-     "+0.6% BARRIER MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
+     "+0.6% SHIELD MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -12224,14 +12224,14 @@
     "id": 465,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER HP AND REGEN",
+    "name": "SHIELD HP AND REGEN",
     "x": 1378.7,
     "y": 1614.2,
     "enabled": true,
     "pointRating": 12,
     "stat": 648752119,
     "effects": [
-     "+0.5% BARRIER MAX HP AND REGEN RATE"
+     "+0.5% SHIELD MAX HP AND REGEN RATE"
     ],
     "drawbacks": [],
     "choices": [],
@@ -12246,14 +12246,14 @@
     "id": 466,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER HP AND REGEN",
+    "name": "SHIELD HP AND REGEN",
     "x": 1437.6,
     "y": 1555.4,
     "enabled": true,
     "pointRating": 12,
     "stat": 648752119,
     "effects": [
-     "+0.5% BARRIER MAX HP AND REGEN RATE"
+     "+0.5% SHIELD MAX HP AND REGEN RATE"
     ],
     "drawbacks": [],
     "choices": [],
@@ -12291,14 +12291,14 @@
     "id": 468,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER HP AND REGEN",
+    "name": "SHIELD HP AND REGEN",
     "x": 1555.4,
     "y": 1437.6,
     "enabled": true,
     "pointRating": 12,
     "stat": 648752119,
     "effects": [
-     "+0.5% BARRIER MAX HP AND REGEN RATE"
+     "+0.5% SHIELD MAX HP AND REGEN RATE"
     ],
     "drawbacks": [],
     "choices": [],
@@ -12312,14 +12312,14 @@
     "id": 469,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER HP AND REGEN",
+    "name": "SHIELD HP AND REGEN",
     "x": 1614.2,
     "y": 1378.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 648752119,
     "effects": [
-     "+0.5% BARRIER MAX HP AND REGEN RATE"
+     "+0.5% SHIELD MAX HP AND REGEN RATE"
     ],
     "drawbacks": [],
     "choices": [],
@@ -12497,14 +12497,14 @@
     "id": 477,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER CAPACITY",
+    "name": "SHIELD CAPACITY",
     "x": 2291.3,
     "y": 1378.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 1650412585,
     "effects": [
-     "+0.95% BARRIER MAX HP"
+     "+0.95% SHIELD MAX HP"
     ],
     "drawbacks": [],
     "choices": [],
@@ -12539,14 +12539,14 @@
     "id": 479,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER CAPACITY",
+    "name": "SHIELD CAPACITY",
     "x": 2460.1,
     "y": 1378.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 1650412585,
     "effects": [
-     "+0.95% BARRIER MAX HP"
+     "+0.95% SHIELD MAX HP"
     ],
     "drawbacks": [],
     "choices": [],
@@ -12560,14 +12560,14 @@
     "id": 480,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER CAPACITY",
+    "name": "SHIELD CAPACITY",
     "x": 2544.5,
     "y": 1378.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 1650412585,
     "effects": [
-     "+0.95% BARRIER MAX HP"
+     "+0.95% SHIELD MAX HP"
     ],
     "drawbacks": [],
     "choices": [],
@@ -12635,7 +12635,7 @@
     "pointRating": 12,
     "stat": 572222829,
     "effects": [
-     "+0.45% BARRIER REGEN RATE AND MAX HEAT"
+     "+0.45% SHIELD REGEN RATE AND MAX HEAT"
     ],
     "drawbacks": [],
     "choices": [],
@@ -12677,7 +12677,7 @@
     "pointRating": 12,
     "stat": 572222829,
     "effects": [
-     "+0.45% BARRIER REGEN RATE AND MAX HEAT"
+     "+0.45% SHIELD REGEN RATE AND MAX HEAT"
     ],
     "drawbacks": [],
     "choices": [],
@@ -12737,14 +12737,14 @@
     "id": 488,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND COOLING",
+    "name": "SHIELD AND COOLING",
     "x": 2948.7,
     "y": 1797.4,
     "enabled": true,
     "pointRating": 12,
     "stat": 147226931,
     "effects": [
-     "+0.4% BARRIER MAX HP AND HEAT DISSIPATION"
+     "+0.4% SHIELD MAX HP AND HEAT DISSIPATION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -12758,14 +12758,14 @@
     "id": 489,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND COOLING",
+    "name": "SHIELD AND COOLING",
     "x": 2948.7,
     "y": 1889,
     "enabled": true,
     "pointRating": 12,
     "stat": 147226931,
     "effects": [
-     "+0.4% BARRIER MAX HP AND HEAT DISSIPATION"
+     "+0.4% SHIELD MAX HP AND HEAT DISSIPATION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -12780,14 +12780,14 @@
     "id": 490,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND COOLING",
+    "name": "SHIELD AND COOLING",
     "x": 2948.7,
     "y": 1980.6,
     "enabled": true,
     "pointRating": 12,
     "stat": 147226931,
     "effects": [
-     "+0.4% BARRIER MAX HP AND HEAT DISSIPATION"
+     "+0.4% SHIELD MAX HP AND HEAT DISSIPATION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -12967,7 +12967,7 @@
     "pointRating": 12,
     "stat": 1196071626,
     "effects": [
-     "+0.4% BARRIER REGEN RATE AND HEAT DISSIPATION"
+     "+0.4% SHIELD REGEN RATE AND HEAT DISSIPATION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13004,14 +13004,14 @@
     "id": 500,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER CAPACITY",
+    "name": "SHIELD CAPACITY",
     "x": 2534.7,
     "y": 2693.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 1650412585,
     "effects": [
-     "+0.95% BARRIER MAX HP"
+     "+0.95% SHIELD MAX HP"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13025,14 +13025,14 @@
     "id": 501,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER CAPACITY",
+    "name": "SHIELD CAPACITY",
     "x": 2454.2,
     "y": 2693.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 1650412585,
     "effects": [
-     "+0.95% BARRIER MAX HP"
+     "+0.95% SHIELD MAX HP"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13101,7 +13101,7 @@
     "pointRating": 12,
     "stat": 875846125,
     "effects": [
-     "+2.2% BARRIER REGEN RATE ABOVE 75% SHIELD HP"
+     "+2.2% SHIELD REGEN RATE ABOVE 75% SHIELD HP"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13247,14 +13247,14 @@
     "id": 511,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER CAPACITY",
+    "name": "SHIELD CAPACITY",
     "x": 1633.7,
     "y": 2534.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 1650412585,
     "effects": [
-     "+0.95% BARRIER MAX HP"
+     "+0.95% SHIELD MAX HP"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13292,14 +13292,14 @@
     "id": 513,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND HULL",
+    "name": "SHIELD AND HULL",
     "x": 1633.7,
     "y": 2368.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 2088437517,
     "effects": [
-     "+0.65% BARRIER MAX HP AND MAX HULL"
+     "+0.65% SHIELD MAX HP AND MAX HULL"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13334,14 +13334,14 @@
     "id": 515,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND HULL",
+    "name": "SHIELD AND HULL",
     "x": 1633.7,
     "y": 2202.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 2088437517,
     "effects": [
-     "+0.65% BARRIER MAX HP AND MAX HULL"
+     "+0.65% SHIELD MAX HP AND MAX HULL"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13432,7 +13432,7 @@
     "pointRating": 12,
     "stat": 685691807,
     "effects": [
-     "+0.65% BARRIER REGEN RATE AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
+     "+0.65% SHIELD REGEN RATE AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13453,7 +13453,7 @@
     "pointRating": 12,
     "stat": 685691807,
     "effects": [
-     "+0.65% BARRIER REGEN RATE AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
+     "+0.65% SHIELD REGEN RATE AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13498,7 +13498,7 @@
     "pointRating": 12,
     "stat": 1196071626,
     "effects": [
-     "+0.4% BARRIER REGEN RATE AND HEAT DISSIPATION"
+     "+0.4% SHIELD REGEN RATE AND HEAT DISSIPATION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13520,7 +13520,7 @@
     "pointRating": 12,
     "stat": 1196071626,
     "effects": [
-     "+0.4% BARRIER REGEN RATE AND HEAT DISSIPATION"
+     "+0.4% SHIELD REGEN RATE AND HEAT DISSIPATION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13604,14 +13604,14 @@
     "id": 527,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND COOLING",
+    "name": "SHIELD AND COOLING",
     "x": 2202.7,
     "y": 1633.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 147226931,
     "effects": [
-     "+0.4% BARRIER MAX HP AND HEAT DISSIPATION"
+     "+0.4% SHIELD MAX HP AND HEAT DISSIPATION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13625,14 +13625,14 @@
     "id": 528,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND COOLING",
+    "name": "SHIELD AND COOLING",
     "x": 2285.7,
     "y": 1633.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 147226931,
     "effects": [
-     "+0.4% BARRIER MAX HP AND HEAT DISSIPATION"
+     "+0.4% SHIELD MAX HP AND HEAT DISSIPATION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13646,14 +13646,14 @@
     "id": 529,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND COOLING",
+    "name": "SHIELD AND COOLING",
     "x": 2368.7,
     "y": 1633.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 147226931,
     "effects": [
-     "+0.4% BARRIER MAX HP AND HEAT DISSIPATION"
+     "+0.4% SHIELD MAX HP AND HEAT DISSIPATION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13690,14 +13690,14 @@
     "id": 531,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER REGEN",
+    "name": "SHIELD REGEN",
     "x": 2534.7,
     "y": 1633.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 53525171,
     "effects": [
-     "+1% BARRIER REGEN RATE"
+     "+1% SHIELD REGEN RATE"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13736,14 +13736,14 @@
     "id": 533,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER HP AND REGEN",
+    "name": "SHIELD HP AND REGEN",
     "x": 2693.7,
     "y": 1792.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 648752119,
     "effects": [
-     "+0.5% BARRIER MAX HP AND REGEN RATE"
+     "+0.5% SHIELD MAX HP AND REGEN RATE"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13757,14 +13757,14 @@
     "id": 534,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER HP AND REGEN",
+    "name": "SHIELD HP AND REGEN",
     "x": 2693.7,
     "y": 1875.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 648752119,
     "effects": [
-     "+0.5% BARRIER MAX HP AND REGEN RATE"
+     "+0.5% SHIELD MAX HP AND REGEN RATE"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13778,14 +13778,14 @@
     "id": 535,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER HP AND REGEN",
+    "name": "SHIELD HP AND REGEN",
     "x": 2693.7,
     "y": 1958.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 648752119,
     "effects": [
-     "+0.5% BARRIER MAX HP AND REGEN RATE"
+     "+0.5% SHIELD MAX HP AND REGEN RATE"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13829,7 +13829,7 @@
     "pointRating": 12,
     "stat": 572222829,
     "effects": [
-     "+0.45% BARRIER REGEN RATE AND MAX HEAT"
+     "+0.45% SHIELD REGEN RATE AND MAX HEAT"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13851,7 +13851,7 @@
     "pointRating": 12,
     "stat": 572222829,
     "effects": [
-     "+0.45% BARRIER REGEN RATE AND MAX HEAT"
+     "+0.45% SHIELD REGEN RATE AND MAX HEAT"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13919,7 +13919,7 @@
     "pointRating": 12,
     "stat": 1196071626,
     "effects": [
-     "+0.4% BARRIER REGEN RATE AND HEAT DISSIPATION"
+     "+0.4% SHIELD REGEN RATE AND HEAT DISSIPATION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -13941,7 +13941,7 @@
     "pointRating": 12,
     "stat": 685691807,
     "effects": [
-     "+0.65% BARRIER REGEN RATE AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
+     "+0.65% SHIELD REGEN RATE AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -14134,14 +14134,14 @@
     "id": 551,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND BLAST GUARD",
+    "name": "SHIELD AND BLAST GUARD",
     "x": 1878.7,
     "y": 2363.2,
     "enabled": true,
     "pointRating": 12,
     "stat": 1606014812,
     "effects": [
-     "+0.6% BARRIER MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
+     "+0.6% SHIELD MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -14156,14 +14156,14 @@
     "id": 552,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND BLAST GUARD",
+    "name": "SHIELD AND BLAST GUARD",
     "x": 1878.7,
     "y": 2283.4,
     "enabled": true,
     "pointRating": 12,
     "stat": 1606014812,
     "effects": [
-     "+0.6% BARRIER MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
+     "+0.6% SHIELD MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -14207,7 +14207,7 @@
     "pointRating": 12,
     "stat": 1196071626,
     "effects": [
-     "+0.4% BARRIER REGEN RATE AND HEAT DISSIPATION"
+     "+0.4% SHIELD REGEN RATE AND HEAT DISSIPATION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -14288,14 +14288,14 @@
     "id": 558,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND BLAST GUARD",
+    "name": "SHIELD AND BLAST GUARD",
     "x": 1964.2,
     "y": 1878.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 1606014812,
     "effects": [
-     "+0.6% BARRIER MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
+     "+0.6% SHIELD MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -14310,14 +14310,14 @@
     "id": 559,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND BLAST GUARD",
+    "name": "SHIELD AND BLAST GUARD",
     "x": 2044,
     "y": 1878.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 1606014812,
     "effects": [
-     "+0.6% BARRIER MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
+     "+0.6% SHIELD MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -14331,14 +14331,14 @@
     "id": 560,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND BLAST GUARD",
+    "name": "SHIELD AND BLAST GUARD",
     "x": 2123.8,
     "y": 1878.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 1606014812,
     "effects": [
-     "+0.6% BARRIER MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
+     "+0.6% SHIELD MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -14375,14 +14375,14 @@
     "id": 562,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND HULL",
+    "name": "SHIELD AND HULL",
     "x": 2283.4,
     "y": 1878.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 2088437517,
     "effects": [
-     "+0.65% BARRIER MAX HP AND MAX HULL"
+     "+0.65% SHIELD MAX HP AND MAX HULL"
     ],
     "drawbacks": [],
     "choices": [],
@@ -14396,14 +14396,14 @@
     "id": 563,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND HULL",
+    "name": "SHIELD AND HULL",
     "x": 2363.2,
     "y": 1878.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 2088437517,
     "effects": [
-     "+0.65% BARRIER MAX HP AND MAX HULL"
+     "+0.65% SHIELD MAX HP AND MAX HULL"
     ],
     "drawbacks": [],
     "choices": [],
@@ -14516,7 +14516,7 @@
     "pointRating": 12,
     "stat": 685691807,
     "effects": [
-     "+0.65% BARRIER REGEN RATE AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
+     "+0.65% SHIELD REGEN RATE AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -14537,7 +14537,7 @@
     "pointRating": 12,
     "stat": 685691807,
     "effects": [
-     "+0.65% BARRIER REGEN RATE AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
+     "+0.65% SHIELD REGEN RATE AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -14559,7 +14559,7 @@
     "pointRating": 12,
     "stat": 1457575632,
     "effects": [
-     "+0.65% BARRIER REGEN RATE AND MAX HULL"
+     "+0.65% SHIELD REGEN RATE AND MAX HULL"
     ],
     "drawbacks": [],
     "choices": [],
@@ -14580,7 +14580,7 @@
     "pointRating": 12,
     "stat": 1457575632,
     "effects": [
-     "+0.65% BARRIER REGEN RATE AND MAX HULL"
+     "+0.65% SHIELD REGEN RATE AND MAX HULL"
     ],
     "drawbacks": [],
     "choices": [],
@@ -14617,14 +14617,14 @@
     "id": 573,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER REGEN",
+    "name": "SHIELD REGEN",
     "x": 1548.7,
     "y": 1953.7,
     "enabled": true,
     "pointRating": 12,
     "stat": 53525171,
     "effects": [
-     "+1% BARRIER REGEN RATE"
+     "+1% SHIELD REGEN RATE"
     ],
     "drawbacks": [],
     "choices": [],
@@ -14645,7 +14645,7 @@
     "pointRating": 12,
     "stat": 1196071626,
     "effects": [
-     "+0.4% BARRIER REGEN RATE AND HEAT DISSIPATION"
+     "+0.4% SHIELD REGEN RATE AND HEAT DISSIPATION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -14667,7 +14667,7 @@
     "pointRating": 12,
     "stat": 1196071626,
     "effects": [
-     "+0.4% BARRIER REGEN RATE AND HEAT DISSIPATION"
+     "+0.4% SHIELD REGEN RATE AND HEAT DISSIPATION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -15080,7 +15080,7 @@
      "+15% SHIELD HP PER TAUNTED SHIP, UP TO +75%. EXTRA HP DRAINS OVER 30s"
     ],
     "drawbacks": [
-     "-30% BARRIER REGEN RATE"
+     "-30% SHIELD REGEN RATE"
     ],
     "choices": [],
     "neighbours": [
@@ -15125,7 +15125,7 @@
     "pointRating": 400,
     "stat": null,
     "effects": [
-     "+20% BARRIER REGEN RATE",
+     "+20% SHIELD REGEN RATE",
      "HITS FROM THE SHIP YOU HAVE LOCKED DON'T PAUSE YOUR PANELS' REGEN"
     ],
     "drawbacks": [
@@ -15177,7 +15177,7 @@
      "BROKEN PANELS FLY OUTWARD 1 KM, DEALING 50% OF THEIR MAX HP AS EXPLOSIVE DAMAGE TO ENEMIES IN THEIR PATH"
     ],
     "drawbacks": [
-     "-35% BARRIER REGEN RATE"
+     "-35% SHIELD REGEN RATE"
     ],
     "choices": [],
     "neighbours": [
@@ -18682,7 +18682,7 @@
     "name": "MERCHANT PRICES",
     "x": -2899.1,
     "y": 1546.7,
-    "enabled": false,
+    "enabled": true,
     "pointRating": 12,
     "stat": 1964208563,
     "effects": [
@@ -25104,7 +25104,7 @@
     "stat": null,
     "effects": [
      "+30% BLAST AND FIELD WIDTH",
-     "IN YOUR FIELDS, SMOKE OR MIST, +7% MAX SPEED, THRUST, TORQUE, HEAT DISSIPATION, ARMOR REPAIR AND BARRIER REGEN"
+     "IN YOUR FIELDS, SMOKE OR MIST, +7% MAX SPEED, THRUST, TORQUE, HEAT DISSIPATION, ARMOR REPAIR AND SHIELD REGEN"
     ],
     "drawbacks": [
      "OUTSIDE THEM, -20% MAX SPEED"
@@ -25348,7 +25348,7 @@
     "pointRating": 12,
     "stat": 685691807,
     "effects": [
-     "+0.65% BARRIER REGEN RATE AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
+     "+0.65% SHIELD REGEN RATE AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -25370,7 +25370,7 @@
     "pointRating": 12,
     "stat": 685691807,
     "effects": [
-     "+0.65% BARRIER REGEN RATE AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
+     "+0.65% SHIELD REGEN RATE AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -25414,7 +25414,7 @@
     "pointRating": 12,
     "stat": 685691807,
     "effects": [
-     "+0.65% BARRIER REGEN RATE AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
+     "+0.65% SHIELD REGEN RATE AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -36371,7 +36371,7 @@
     "pointRating": 12,
     "stat": 1419732055,
     "effects": [
-     "+2.2% BARRIER REGEN RATE WHILE DRIFTING"
+     "+2.2% SHIELD REGEN RATE WHILE DRIFTING"
     ],
     "drawbacks": [],
     "choices": [],
@@ -36393,7 +36393,7 @@
     "pointRating": 12,
     "stat": 1419732055,
     "effects": [
-     "+2.2% BARRIER REGEN RATE WHILE DRIFTING"
+     "+2.2% SHIELD REGEN RATE WHILE DRIFTING"
     ],
     "drawbacks": [],
     "choices": [],
@@ -36414,7 +36414,7 @@
     "pointRating": 135,
     "stat": null,
     "effects": [
-     "+2% BARRIER REGEN RATE PER SECOND DRIFTING, UP TO +16%. RESETS WHEN THE DRIFT ENDS",
+     "+2% SHIELD REGEN RATE PER SECOND DRIFTING, UP TO +16%. RESETS WHEN THE DRIFT ENDS",
      "+2% TO THE CAP PER 10 SHIELD PTS"
     ],
     "drawbacks": [],
@@ -36436,7 +36436,7 @@
     "pointRating": 12,
     "stat": 1419732055,
     "effects": [
-     "+2.2% BARRIER REGEN RATE WHILE DRIFTING"
+     "+2.2% SHIELD REGEN RATE WHILE DRIFTING"
     ],
     "drawbacks": [],
     "choices": [],
@@ -36536,14 +36536,14 @@
     "id": 1545,
     "kind": "Small",
     "region": "Propulsion",
-    "name": "BOOSTING BARRIER",
+    "name": "BOOSTING SHIELD",
     "x": 3630.6,
     "y": 1133,
     "enabled": true,
     "pointRating": 12,
     "stat": 533286371,
     "effects": [
-     "-1.2% BARRIER DAMAGE TAKEN WHILE BOOSTING"
+     "-1.2% SHIELD DAMAGE TAKEN WHILE BOOSTING"
     ],
     "drawbacks": [],
     "choices": [],
@@ -36558,14 +36558,14 @@
     "id": 1546,
     "kind": "Small",
     "region": "Propulsion",
-    "name": "BOOSTING BARRIER",
+    "name": "BOOSTING SHIELD",
     "x": 3546.5,
     "y": 1159,
     "enabled": true,
     "pointRating": 12,
     "stat": 533286371,
     "effects": [
-     "-1.2% BARRIER DAMAGE TAKEN WHILE BOOSTING"
+     "-1.2% SHIELD DAMAGE TAKEN WHILE BOOSTING"
     ],
     "drawbacks": [],
     "choices": [],
@@ -36601,14 +36601,14 @@
     "id": 1548,
     "kind": "Small",
     "region": "Propulsion",
-    "name": "BOOSTING BARRIER",
+    "name": "BOOSTING SHIELD",
     "x": 3576.2,
     "y": 1063.8,
     "enabled": true,
     "pointRating": 12,
     "stat": 533286371,
     "effects": [
-     "-1.2% BARRIER DAMAGE TAKEN WHILE BOOSTING"
+     "-1.2% SHIELD DAMAGE TAKEN WHILE BOOSTING"
     ],
     "drawbacks": [],
     "choices": [],
@@ -36629,7 +36629,7 @@
     "pointRating": 12,
     "stat": 2105647501,
     "effects": [
-     "+2.2% BARRIER REGEN RATE WHILE DRIFTING"
+     "+2.2% SHIELD REGEN RATE WHILE DRIFTING"
     ],
     "drawbacks": [],
     "choices": [],
@@ -36651,7 +36651,7 @@
     "pointRating": 12,
     "stat": 2105647501,
     "effects": [
-     "+2.2% BARRIER REGEN RATE WHILE DRIFTING"
+     "+2.2% SHIELD REGEN RATE WHILE DRIFTING"
     ],
     "drawbacks": [],
     "choices": [],
@@ -36694,7 +36694,7 @@
     "pointRating": 12,
     "stat": 2105647501,
     "effects": [
-     "+2.2% BARRIER REGEN RATE WHILE DRIFTING"
+     "+2.2% SHIELD REGEN RATE WHILE DRIFTING"
     ],
     "drawbacks": [],
     "choices": [],
@@ -36801,7 +36801,7 @@
     "pointRating": 12,
     "stat": 444905489,
     "effects": [
-     "EACH MISSILE YOU LAUNCH RESTORES 0.25% OF YOUR BARRIER'S MAX HP"
+     "EACH MISSILE YOU LAUNCH RESTORES 0.25% OF YOUR SHIELD'S MAX HP"
     ],
     "drawbacks": [],
     "choices": [],
@@ -36823,7 +36823,7 @@
     "pointRating": 12,
     "stat": 444905489,
     "effects": [
-     "EACH MISSILE YOU LAUNCH RESTORES 0.25% OF YOUR BARRIER'S MAX HP"
+     "EACH MISSILE YOU LAUNCH RESTORES 0.25% OF YOUR SHIELD'S MAX HP"
     ],
     "drawbacks": [],
     "choices": [],
@@ -36866,7 +36866,7 @@
     "pointRating": 12,
     "stat": 444905489,
     "effects": [
-     "EACH MISSILE YOU LAUNCH RESTORES 0.25% OF YOUR BARRIER'S MAX HP"
+     "EACH MISSILE YOU LAUNCH RESTORES 0.25% OF YOUR SHIELD'S MAX HP"
     ],
     "drawbacks": [],
     "choices": [],
@@ -36973,7 +36973,7 @@
     "pointRating": 12,
     "stat": 1946539534,
     "effects": [
-     "+1.15% MISSILE MAGAZINE RECHARGE RATE WHILE YOUR BARRIER IS UP"
+     "+1.15% MISSILE MAGAZINE RECHARGE RATE WHILE YOUR SHIELD IS UP"
     ],
     "drawbacks": [],
     "choices": [],
@@ -36995,7 +36995,7 @@
     "pointRating": 12,
     "stat": 1946539534,
     "effects": [
-     "+1.15% MISSILE MAGAZINE RECHARGE RATE WHILE YOUR BARRIER IS UP"
+     "+1.15% MISSILE MAGAZINE RECHARGE RATE WHILE YOUR SHIELD IS UP"
     ],
     "drawbacks": [],
     "choices": [],
@@ -37038,7 +37038,7 @@
     "pointRating": 12,
     "stat": 1946539534,
     "effects": [
-     "+1.15% MISSILE MAGAZINE RECHARGE RATE WHILE YOUR BARRIER IS UP"
+     "+1.15% MISSILE MAGAZINE RECHARGE RATE WHILE YOUR SHIELD IS UP"
     ],
     "drawbacks": [],
     "choices": [],
@@ -38774,7 +38774,7 @@
     "pointRating": 12,
     "stat": 841689090,
     "effects": [
-     "+1.65% BARRIER REGEN RATE ABOVE 50% HEAT"
+     "+1.65% SHIELD REGEN RATE ABOVE 50% HEAT"
     ],
     "drawbacks": [],
     "choices": [],
@@ -38796,7 +38796,7 @@
     "pointRating": 12,
     "stat": 841689090,
     "effects": [
-     "+1.65% BARRIER REGEN RATE ABOVE 50% HEAT"
+     "+1.65% SHIELD REGEN RATE ABOVE 50% HEAT"
     ],
     "drawbacks": [],
     "choices": [],
@@ -38838,7 +38838,7 @@
     "pointRating": 12,
     "stat": 841689090,
     "effects": [
-     "+1.65% BARRIER REGEN RATE ABOVE 50% HEAT"
+     "+1.65% SHIELD REGEN RATE ABOVE 50% HEAT"
     ],
     "drawbacks": [],
     "choices": [],
@@ -43481,14 +43481,14 @@
     "id": 1874,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND HULL",
+    "name": "SHIELD AND HULL",
     "x": 1476.7,
     "y": 2512.1,
     "enabled": true,
     "pointRating": 12,
     "stat": 2088437517,
     "effects": [
-     "+0.65% BARRIER MAX HP AND MAX HULL"
+     "+0.65% SHIELD MAX HP AND MAX HULL"
     ],
     "drawbacks": [],
     "choices": [],
@@ -43502,14 +43502,14 @@
     "id": 1875,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND HULL",
+    "name": "SHIELD AND HULL",
     "x": 1492,
     "y": 2425.5,
     "enabled": true,
     "pointRating": 12,
     "stat": 2088437517,
     "effects": [
-     "+0.65% BARRIER MAX HP AND MAX HULL"
+     "+0.65% SHIELD MAX HP AND MAX HULL"
     ],
     "drawbacks": [],
     "choices": [],
@@ -43523,14 +43523,14 @@
     "id": 1876,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND HULL",
+    "name": "SHIELD AND HULL",
     "x": 1507.2,
     "y": 2338.8,
     "enabled": true,
     "pointRating": 12,
     "stat": 2088437517,
     "effects": [
-     "+0.65% BARRIER MAX HP AND MAX HULL"
+     "+0.65% SHIELD MAX HP AND MAX HULL"
     ],
     "drawbacks": [],
     "choices": [],
@@ -43684,7 +43684,7 @@
     "pointRating": 12,
     "stat": 572222829,
     "effects": [
-     "+0.45% BARRIER REGEN RATE AND MAX HEAT"
+     "+0.45% SHIELD REGEN RATE AND MAX HEAT"
     ],
     "drawbacks": [],
     "choices": [],
@@ -43705,7 +43705,7 @@
     "pointRating": 12,
     "stat": 572222829,
     "effects": [
-     "+0.45% BARRIER REGEN RATE AND MAX HEAT"
+     "+0.45% SHIELD REGEN RATE AND MAX HEAT"
     ],
     "drawbacks": [],
     "choices": [],
@@ -43726,7 +43726,7 @@
     "pointRating": 12,
     "stat": 572222829,
     "effects": [
-     "+0.45% BARRIER REGEN RATE AND MAX HEAT"
+     "+0.45% SHIELD REGEN RATE AND MAX HEAT"
     ],
     "drawbacks": [],
     "choices": [],
@@ -43802,14 +43802,14 @@
     "id": 1895,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER HP AND REGEN",
+    "name": "SHIELD HP AND REGEN",
     "x": 1461.3,
     "y": 1644.5,
     "enabled": true,
     "pointRating": 12,
     "stat": 648752119,
     "effects": [
-     "+0.5% BARRIER MAX HP AND REGEN RATE"
+     "+0.5% SHIELD MAX HP AND REGEN RATE"
     ],
     "drawbacks": [],
     "choices": [],
@@ -43822,14 +43822,14 @@
     "id": 1897,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER HP AND REGEN",
+    "name": "SHIELD HP AND REGEN",
     "x": 1644.5,
     "y": 1461.3,
     "enabled": true,
     "pointRating": 12,
     "stat": 648752119,
     "effects": [
-     "+0.5% BARRIER MAX HP AND REGEN RATE"
+     "+0.5% SHIELD MAX HP AND REGEN RATE"
     ],
     "drawbacks": [],
     "choices": [],
@@ -43922,14 +43922,14 @@
     "id": 1903,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND BLAST GUARD",
+    "name": "SHIELD AND BLAST GUARD",
     "x": 1795.6,
     "y": 2392.2,
     "enabled": true,
     "pointRating": 12,
     "stat": 1606014812,
     "effects": [
-     "+0.6% BARRIER MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
+     "+0.6% SHIELD MAX HP AND SHIELD EXPLOSIVE DAMAGE REDUCTION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -43965,14 +43965,14 @@
     "id": 1905,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER AND HULL",
+    "name": "SHIELD AND HULL",
     "x": 2392.2,
     "y": 1795.6,
     "enabled": true,
     "pointRating": 12,
     "stat": 2088437517,
     "effects": [
-     "+0.65% BARRIER MAX HP AND MAX HULL"
+     "+0.65% SHIELD MAX HP AND MAX HULL"
     ],
     "drawbacks": [],
     "choices": [],
@@ -44036,7 +44036,7 @@
      "YOUR PANELS' REGEN DELAYS ARE HALVED"
     ],
     "drawbacks": [
-     "-15% BARRIER MAX HP"
+     "-15% SHIELD MAX HP"
     ],
     "choices": [],
     "neighbours": [
@@ -44055,7 +44055,7 @@
     "pointRating": 12,
     "stat": 875846125,
     "effects": [
-     "+2.2% BARRIER REGEN RATE ABOVE 75% SHIELD HP"
+     "+2.2% SHIELD REGEN RATE ABOVE 75% SHIELD HP"
     ],
     "drawbacks": [],
     "choices": [],
@@ -44076,7 +44076,7 @@
     "pointRating": 135,
     "stat": null,
     "effects": [
-     "+25% BARRIER MAX HP"
+     "+25% SHIELD MAX HP"
     ],
     "drawbacks": [
      "YOUR SHIELDS DON'T REGENERATE WHILE RAISED"
@@ -44098,7 +44098,7 @@
     "pointRating": 12,
     "stat": 572222829,
     "effects": [
-     "+0.45% BARRIER REGEN RATE AND MAX HEAT"
+     "+0.45% SHIELD REGEN RATE AND MAX HEAT"
     ],
     "drawbacks": [],
     "choices": [],
@@ -44300,7 +44300,7 @@
     "pointRating": 12,
     "stat": 1196071626,
     "effects": [
-     "+0.4% BARRIER REGEN RATE AND HEAT DISSIPATION"
+     "+0.4% SHIELD REGEN RATE AND HEAT DISSIPATION"
     ],
     "drawbacks": [],
     "choices": [],
@@ -44341,7 +44341,7 @@
     "pointRating": 12,
     "stat": 1457575632,
     "effects": [
-     "+0.65% BARRIER REGEN RATE AND MAX HULL"
+     "+0.65% SHIELD REGEN RATE AND MAX HULL"
     ],
     "drawbacks": [],
     "choices": [],
@@ -44416,14 +44416,14 @@
     "id": 1927,
     "kind": "Small",
     "region": "Shield",
-    "name": "BARRIER CAPACITY",
+    "name": "SHIELD CAPACITY",
     "x": 2768.8,
     "y": 2768.8,
     "enabled": true,
     "pointRating": 12,
     "stat": 1650412585,
     "effects": [
-     "+0.95% BARRIER MAX HP"
+     "+0.95% SHIELD MAX HP"
     ],
     "drawbacks": [],
     "choices": [],
@@ -46244,7 +46244,7 @@
     "name": "HAGGLER",
     "x": -2804.8,
     "y": 1564.4,
-    "enabled": false,
+    "enabled": true,
     "pointRating": 135,
     "stat": null,
     "effects": [
@@ -46704,7 +46704,7 @@
     "name": "BLACK MARKET",
     "x": -2263.8,
     "y": 1616,
-    "enabled": false,
+    "enabled": true,
     "pointRating": 135,
     "stat": null,
     "effects": [
@@ -49859,7 +49859,7 @@
     "pointRating": 12,
     "stat": 99417339,
     "effects": [
-     "EMPTIED WRECKS NEAR YOUR DRONES LINGER 4s LONGER"
+     "EMPTIED WRECKS WITHIN 1 KM OF YOUR SHIP OR DRONES LINGER 4s LONGER"
     ],
     "drawbacks": [],
     "choices": [],
@@ -51571,7 +51571,7 @@
      "SEND 1 BANDWIDTH OF DRONES PER 1000 BR TO RAISE A WRECK FOR 120s",
      "FULL ARMOR AND HULL, BOTH REPAIRABLE. IT FIGHTS ON COMMAND AND BOOSTS TO FOLLOW WHEN RECALLED",
      "IT STOPS DURING A REACTOR SCRAM",
-     "CLICK THE WRECK IN THE DRONE PANEL TO SCUTTLE IT AND RECOVER YOUR DRONES. IF DESTROYED, IT DROPS THEM AS HUSKS"
+     "SELECT THE WRECK IN THE DRONE PANEL TO COMMAND IT. CLICK IT AGAIN TO SCUTTLE IT AND RECOVER YOUR DRONES. IF DESTROYED, IT DROPS THEM AS HUSKS"
     ],
     "drawbacks": [
      "-30% DRONE FUEL"
@@ -52388,7 +52388,7 @@
     "pointRating": 135,
     "stat": null,
     "effects": [
-     "EMPTIED WRECKS NEAR YOUR DRONES LINGER FOR 60s INSTEAD OF 8s"
+     "EMPTIED WRECKS WITHIN 1 KM OF YOUR SHIP OR DRONES LINGER FOR 60s INSTEAD OF 8s"
     ],
     "drawbacks": [],
     "choices": [],
@@ -54632,44 +54632,24 @@
       "choice": 1534989999
      },
      {
+      "id": 754,
+      "choice": 1534989999
+     },
+     {
+      "id": 755,
+      "choice": 0
+     },
+     {
+      "id": 756,
+      "choice": 1534989999
+     },
+     {
+      "id": 757,
+      "choice": 0
+     },
+     {
       "id": 758,
       "choice": 0
-     },
-     {
-      "id": 759,
-      "choice": 0
-     },
-     {
-      "id": 760,
-      "choice": 1534989999
-     },
-     {
-      "id": 761,
-      "choice": 1534989999
-     },
-     {
-      "id": 762,
-      "choice": 0
-     },
-     {
-      "id": 763,
-      "choice": 0
-     },
-     {
-      "id": 764,
-      "choice": 0
-     },
-     {
-      "id": 765,
-      "choice": 1534989999
-     },
-     {
-      "id": 766,
-      "choice": 1534989999
-     },
-     {
-      "id": 767,
-      "choice": 1534989999
      },
      {
       "id": 768,

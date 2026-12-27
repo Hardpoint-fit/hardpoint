@@ -90,6 +90,16 @@ test("template lines and scaled strengths move into the template's ranges", () =
   assert.equal(conversion.adjustedRolls, 2);
 });
 
+test("a Visage hull's lines are its artifact's too", () => {
+  const talon = catalog.hulls.find((hull) => hull.name === "TALON");
+  const artifact = catalog.artifacts.find((each) => each.item === talon.def);
+  const modifiers = artifact.modifiers.map((each) => ({ ...line(only, each.tier, Number(each.max) + 500), stat: each.stat, operation: each.operation, slot: 0 }));
+  const hull = { def: talon.def, patina: 0, roll: { ...fitLegacy.hull.roll, rarity: "Visage", artifact: artifact.def, modifiers } };
+  const { fit, conversion } = currentFit({ ...structuredClone(fitLegacy), modules: [], ammo: [], hull }, catalog);
+  assert.deepEqual(fit.hull.roll.modifiers.map((each) => each.value), artifact.modifiers.map((each) => each.max));
+  assert.equal(conversion.adjustedRolls, 4);
+});
+
 test("without a catalog only the progression converts", () => {
   const { fit, conversion } = currentFit(fitLegacy, null);
   assert.equal(fit.version, 2);

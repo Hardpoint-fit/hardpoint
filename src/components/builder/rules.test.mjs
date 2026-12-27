@@ -27,7 +27,7 @@ import {
   typeOverrideOptions,
   valueRange,
 } from "./rules.ts";
-import { SCARAB, itemNamed, richCatalog } from "./test-catalog.mjs";
+import { SCARAB, TALON, itemNamed, richCatalog } from "./test-catalog.mjs";
 
 const catalog = richCatalog();
 const cat = indexCatalog(catalog);
@@ -38,14 +38,14 @@ test("qualities are the item's, plus any an authored grant gives", () => {
   assert.deepEqual(qualityOptions(armor), armor.roll.qualities);
   const synthetic = { ...armor, roll: { ...armor.roll, qualities: ["Standard"], authored: [{ source: "x", quality: "Faction", rarity: "Augmented", isIdentified: true, pointRating: 1 }] } };
   assert.deepEqual(qualityOptions(synthetic), ["Standard", "Faction"]);
-  assert.deepEqual(rarityOptions(cat, synthetic, { ...defaultRoll(synthetic), quality: "Faction" }), ["Augmented"], "a grant-only quality offers only its granted rarity");
+  assert.deepEqual(rarityOptions(cat, synthetic, { ...defaultRoll(cat, synthetic), quality: "Faction" }), ["Augmented"], "a grant-only quality offers only its granted rarity");
   assert.equal(isGrantOnly(synthetic, { quality: "Faction", rarity: "Augmented" }), true);
-  assert.deepEqual(modifierCount(cat, synthetic, { ...defaultRoll(synthetic), quality: "Faction", rarity: "Augmented" }), { min: 0, max: 0 }, "a granted roll is bare");
+  assert.deepEqual(modifierCount(cat, synthetic, { ...defaultRoll(cat, synthetic), quality: "Faction", rarity: "Augmented" }), { min: 0, max: 0 }, "a granted roll is bare");
 });
 
 test("Faction-issue gear stays Normal with no ports, THOTH type or copy", () => {
   const tracer = subject("TRACER ROUNDS");
-  const faction = { ...defaultRoll(tracer), quality: "Faction" };
+  const faction = { ...defaultRoll(cat, tracer), quality: "Faction" };
   assert.deepEqual(rarityOptions(cat, tracer, faction), ["Normal"]);
   assert.equal(portOptions(tracer, faction).editable, false);
   assert.deepEqual(typeOverrideOptions(tracer, faction), []);
@@ -55,7 +55,7 @@ test("Faction-issue gear stays Normal with no ports, THOTH type or copy", () => 
 
 test("a rarity that needs a reference is offered only when the catalog has one for the item", () => {
   const tracer = subject("TRACER ROUNDS");
-  const roll = defaultRoll(tracer);
+  const roll = defaultRoll(cat, tracer);
   const offered = rarityOptions(cat, tracer, roll);
   assert.ok(offered.includes("Artifact") && offered.includes("Regalia"), "the linked artifact and regalia piece");
   assert.ok(!offered.includes("Harmonic"), "the recorded harmonic sets want Utility, TRACER ROUNDS is a Turret");
@@ -63,13 +63,13 @@ test("a rarity that needs a reference is offered only when the catalog has one f
   assert.ok(rarityOptions(cat, tracer, { ...roll, moduleTypeOverride: "Drone" }).includes("Heretical"), "a THOTH Drone type opens the drone specials");
   assert.ok(rarityOptions(cat, tracer, { ...roll, moduleTypeOverride: "Utility" }).includes("Harmonic"), "and a THOTH Utility type the Utility sets");
   const hull = hullSubject(cat, SCARAB);
-  assert.ok(!rarityOptions(cat, hull, defaultRoll(hull)).includes("Artifact"), "no artifact of this hull in the catalog");
-  assert.deepEqual(hereticalOptions(cat, hull, defaultRoll(hull)), []);
+  assert.ok(!rarityOptions(cat, hull, defaultRoll(cat, hull)).includes("Artifact"), "no artifact of this hull in the catalog");
+  assert.deepEqual(hereticalOptions(cat, hull, defaultRoll(cat, hull)), []);
 });
 
 test("harmonic sets match the effective pool type and fit the item's port count", () => {
   const coolant = subject("COOLANT RESERVOIR");
-  const sets = harmonicOptions(cat, coolant, defaultRoll(coolant));
+  const sets = harmonicOptions(cat, coolant, defaultRoll(cat, coolant));
   assert.ok(sets.length > 0);
   for (const set of sets) {
     assert.ok(set.moduleTypes.length === 0 || set.moduleTypes.includes("Utility"));
@@ -77,12 +77,12 @@ test("harmonic sets match the effective pool type and fit the item's port count"
   }
   // A harmonic set lists the module types it takes; an item of another type matches none of them.
   const tracer = subject("TRACER ROUNDS");
-  assert.deepEqual(harmonicOptions(cat, tracer, defaultRoll(tracer)), []);
+  assert.deepEqual(harmonicOptions(cat, tracer, defaultRoll(cat, tracer)), []);
 });
 
 test("modifier counts follow the rarity; templates hold their line count", () => {
   const tracer = subject("TRACER ROUNDS");
-  const roll = defaultRoll(tracer);
+  const roll = defaultRoll(cat, tracer);
   assert.deepEqual(modifierCount(cat, tracer, roll), { min: 0, max: 0 });
   assert.deepEqual(modifierCount(cat, tracer, { ...roll, rarity: "Augmented" }), { min: 1, max: 2 });
   assert.deepEqual(modifierCount(cat, tracer, { ...roll, rarity: "Prototype" }), { min: 2, max: 4 });
@@ -92,9 +92,37 @@ test("modifier counts follow the rarity; templates hold their line count", () =>
   assert.deepEqual(addableModifiers(cat, tracer, artifact), [], "template lines can't be added to");
 });
 
+test("a Visage hull is a template too: one rarity, its artifact's lines in their ranges, no line to add, no copy", () => {
+  const talon = hullSubject(cat, TALON);
+  const artifact = catalog.artifacts.find((each) => each.item === TALON);
+  const modifiers = artifact.modifiers.map((line) => ({ stat: line.stat, operation: line.operation, tier: line.tier, value: line.min, slot: 0, isInverted: false, isFractured: false }));
+  const roll = { ...defaultRoll(cat, hullSubject(cat, SCARAB)), rarity: "Visage", artifact: artifact.def, modifiers };
+  assert.deepEqual(rarityOptions(cat, talon, roll), ["Visage"]);
+  assert.deepEqual(modifierCount(cat, talon, roll), { min: 4, max: 4 });
+  assert.deepEqual(addableModifiers(cat, talon, roll), []);
+  assert.equal(edits.removeModifier(cat, talon, roll, 0), roll);
+  assert.deepEqual(tierOptions(cat, talon, roll, modifiers[0]), [4]);
+  const { min, max } = valueRange(cat, talon, roll, 0, 4);
+  assert.deepEqual([min, max], [Number(artifact.modifiers[0].min), Number(artifact.modifiers[0].max)]);
+  assert.equal(canFracture(roll, 0), false);
+  assert.equal(canMirror(talon, roll), false);
+  const without = indexCatalog({ ...catalog, artifacts: [] });
+  assert.deepEqual(rarityOptions(without, hullSubject(without, TALON), roll), [], "not offered when the catalog lacks its artifact");
+});
+
+test("leaving a granted quality brings back the artifact of an item that is never Normal", () => {
+  const bmoc = subject("B.M.O.C.");
+  const granted = { ...bmoc, roll: { ...bmoc.roll, authored: [{ source: "x", quality: "Faction", rarity: "Normal", isIdentified: true, pointRating: 1 }] } };
+  const standard = defaultRoll(cat, granted);
+  assert.deepEqual([standard.rarity, standard.artifact], ["Artifact", bmoc.roll.artifacts[0]]);
+  const faction = edits.applyGrant(granted, standard, "Faction", "Normal");
+  assert.equal(faction.artifact, null);
+  assert.deepEqual(edits.setQuality(cat, granted, faction, "Standard"), standard);
+});
+
 test("addable lines: unused stat and operation, room in the slot and the count, an allowed tier", () => {
   const tracer = subject("TRACER ROUNDS");
-  let roll = edits.setRarity(cat, tracer, defaultRoll(tracer), "Prototype");
+  let roll = edits.setRarity(cat, tracer, defaultRoll(cat, tracer), "Prototype");
   const used = new Set(roll.modifiers.map((m) => `${m.stat}|${m.operation}`));
   for (const option of addableModifiers(cat, tracer, roll)) {
     assert.ok(!used.has(`${option.entry.stat}|${option.entry.operation}`));
@@ -112,7 +140,7 @@ test("a modifier group already taken is not offered again", () => {
   const tracer = subject("TRACER ROUNDS");
   const prefix = tracer.roll.modifierPool.prefix.map((entry) => ({ ...entry, group: 7 }));
   const grouped = { ...tracer, roll: { ...tracer.roll, modifierPool: { ...tracer.roll.modifierPool, prefix } } };
-  let roll = { ...defaultRoll(grouped), rarity: "Prototype" };
+  let roll = { ...defaultRoll(cat, grouped), rarity: "Prototype" };
   const [first] = addableModifiers(cat, grouped, roll).filter((o) => o.slot === 0);
   roll = edits.addModifier(cat, grouped, roll, { stat: first.entry.stat, operation: first.entry.operation, slot: 0 });
   assert.deepEqual(addableModifiers(cat, grouped, roll).filter((o) => o.slot === 0), [], "every other prefix shares group 7");
@@ -120,12 +148,12 @@ test("a modifier group already taken is not offered again", () => {
 
 test("a THOTH type adds every adapter type's pool, filtered to the item", () => {
   const tracer = subject("TRACER ROUNDS");
-  const own = poolOptions(cat, tracer, defaultRoll(tracer));
-  const retyped = poolOptions(cat, tracer, { ...defaultRoll(tracer), moduleTypeOverride: "Shield" });
+  const own = poolOptions(cat, tracer, defaultRoll(cat, tracer));
+  const retyped = poolOptions(cat, tracer, { ...defaultRoll(cat, tracer), moduleTypeOverride: "Shield" });
   assert.ok(retyped.length > own.length);
   assert.ok(retyped.some((o) => o.entry.pool === "Shield"));
-  assert.deepEqual(typeOverrideOptions(tracer, defaultRoll(tracer)), tracer.roll.typeOverrides);
-  assert.deepEqual(typeOverrideOptions(hullSubject(cat, SCARAB), defaultRoll(hullSubject(cat, SCARAB))), [], "hulls take no THOTH type");
+  assert.deepEqual(typeOverrideOptions(tracer, defaultRoll(cat, tracer)), tracer.roll.typeOverrides);
+  assert.deepEqual(typeOverrideOptions(hullSubject(cat, SCARAB), defaultRoll(cat, hullSubject(cat, SCARAB))), [], "hulls take no THOTH type");
 });
 
 test("tiers are the allowed ones; value ranges are raw FP, whole numbers for integer Add stats", () => {
@@ -133,7 +161,7 @@ test("tiers are the allowed ones; value ranges are raw FP, whole numbers for int
   const pool = structuredClone(tracer.roll.modifierPool);
   pool.prefix[0].tiers[3].allowed = false;
   const limited = { ...tracer, roll: { ...tracer.roll, modifierPool: pool } };
-  const roll = edits.setRarity(cat, limited, defaultRoll(limited), "Augmented");
+  const roll = edits.setRarity(cat, limited, defaultRoll(cat, limited), "Augmented");
   const line = roll.modifiers[0];
   assert.equal(line.stat, pool.prefix[0].stat);
   assert.deepEqual(tierOptions(cat, limited, roll, line), [1, 2, 3], "tier 4 isn't allowed");
@@ -142,7 +170,7 @@ test("tiers are the allowed ones; value ranges are raw FP, whole numbers for int
 
   const integer = { stat: "CargoCapacity", operation: "Add", pool: "Turret", group: 0, augmentedOnly: false, onlyOnModule: null, tiers: [{ tier: 1, min: String(FP_ONE / 2), max: String(2.5 * FP_ONE), allowed: true }] };
   const withInteger = { ...tracer, roll: { ...tracer.roll, modifierPool: { prefix: [integer], suffix: [] } } };
-  const intRoll = { ...defaultRoll(withInteger), rarity: "Augmented", modifiers: [{ stat: "CargoCapacity", operation: "Add", tier: 1, value: String(FP_ONE), slot: 0, isInverted: false, isFractured: false }] };
+  const intRoll = { ...defaultRoll(cat, withInteger), rarity: "Augmented", modifiers: [{ stat: "CargoCapacity", operation: "Add", tier: 1, value: String(FP_ONE), slot: 0, isInverted: false, isFractured: false }] };
   assert.deepEqual(valueRange(cat, withInteger, intRoll, 0, 1), { min: FP_ONE, max: 2 * FP_ONE, step: FP_ONE });
   const set = edits.setModifierValue(cat, withInteger, intRoll, 0, 1.6 * FP_ONE);
   assert.equal(set.modifiers[0].value, String(2 * FP_ONE), "snapped to a whole number");
@@ -150,7 +178,7 @@ test("tiers are the allowed ones; value ranges are raw FP, whole numbers for int
 
 test("fracture: one line, never inverted or a template's; inversion: one Heretical line, never fractured", () => {
   const tracer = subject("TRACER ROUNDS");
-  let roll = edits.setRarity(cat, tracer, defaultRoll(tracer), "Prototype");
+  let roll = edits.setRarity(cat, tracer, defaultRoll(cat, tracer), "Prototype");
   assert.ok(canFracture(roll, 0) && canFracture(roll, 1));
   roll = edits.setModifierFractured(roll, 0, true);
   assert.equal(canFracture(roll, 1), false, "one fractured line at most");
@@ -166,14 +194,14 @@ test("fracture: one line, never inverted or a template's; inversion: one Heretic
   const range = valueRange(cat, tracer, heretical, inverted, line.tier);
   assert.ok(rolledValue(line) >= range.min && rolledValue(line) <= range.max);
   assert.equal(Number(line.value), invertValue(line.operation, rolledValue(line)));
-  const artifact = edits.setRarity(cat, tracer, defaultRoll(tracer), "Artifact");
+  const artifact = edits.setRarity(cat, tracer, defaultRoll(cat, tracer), "Artifact");
   assert.equal(canFracture(artifact, 0), false);
   assert.equal(canMirror(tracer, artifact), false, "YATA can't copy an artifact");
 });
 
 test("an ascended brand adds its heresy's form beside the special and inverts a second line", () => {
   const tracer = subject("TRACER ROUNDS");
-  let roll = edits.setTypeOverride(cat, tracer, edits.setRarity(cat, tracer, defaultRoll(tracer), "Prototype"), "Drone");
+  let roll = edits.setTypeOverride(cat, tracer, edits.setRarity(cat, tracer, defaultRoll(cat, tracer), "Prototype"), "Drone");
   roll = edits.setRarity(cat, tracer, roll, "Heretical");
   while (roll.modifiers.length < 3) {
     const [line] = addableModifiers(cat, tracer, roll);
@@ -203,7 +231,7 @@ test("an ascended brand adds its heresy's form beside the special and inverts a 
 
 test("ports: up to the catalog's count at its candidate cells; ciphers only from the catalog", () => {
   const tracer = subject("TRACER ROUNDS");
-  let roll = defaultRoll(tracer);
+  let roll = defaultRoll(cat, tracer);
   const { max, candidates } = portOptions(tracer, roll);
   for (const candidate of candidates) roll = edits.togglePort(cat, tracer, roll, candidate);
   assert.equal(roll.ports.length, max);
@@ -213,12 +241,12 @@ test("ports: up to the catalog's count at its candidate cells; ciphers only from
   assert.equal(edits.setPortCipher(cat, roll, 0, "123"), roll, "not a Tek Cipher in the catalog");
   assert.equal(edits.setPortCipher(cat, roll, 0, catalog.ciphers[0].def).ports[0].cipher, catalog.ciphers[0].def);
   const hull = hullSubject(cat, SCARAB);
-  assert.equal(portOptions(hull, defaultRoll(hull)).editable, false, "hulls have no ports");
+  assert.equal(portOptions(hull, defaultRoll(cat, hull)).editable, false, "hulls have no ports");
 });
 
 test("clearing the THOTH type drops lines only the other pools held", () => {
   const tracer = subject("TRACER ROUNDS");
-  let roll = edits.setTypeOverride(cat, tracer, edits.setRarity(cat, tracer, defaultRoll(tracer), "Augmented"), "Shield");
+  let roll = edits.setTypeOverride(cat, tracer, edits.setRarity(cat, tracer, defaultRoll(cat, tracer), "Augmented"), "Shield");
   const shieldLine = addableModifiers(cat, tracer, roll).find((o) => o.entry.pool === "Shield");
   roll = edits.addModifier(cat, tracer, roll, { stat: shieldLine.entry.stat, operation: shieldLine.entry.operation, slot: shieldLine.slot });
   assert.ok(roll.modifiers.some((m) => m.stat === shieldLine.entry.stat));

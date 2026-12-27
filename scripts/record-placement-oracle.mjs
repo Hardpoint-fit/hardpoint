@@ -82,7 +82,7 @@ function anchors(fit) {
   return { rows, cols };
 }
 
-const rollWith = (def, ports = []) => ({ ...defaultRoll(moduleSubject(cat, def)), ports });
+const rollWith = (def, ports = []) => ({ ...defaultRoll(cat, moduleSubject(cat, def)), ports });
 
 /** Runs `count` jobs with a few in flight; results in order. */
 async function pool(jobs, width = 6) {

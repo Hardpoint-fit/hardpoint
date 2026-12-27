@@ -4,7 +4,7 @@
   "header-bg": "rgba(25, 29, 29, 0.90)",
   "text-primary": "rgb(217, 217, 217)",
   "text-primary-muted": "rgba(217, 217, 217, 0.75)",
-  "text-secondary": "rgb(83, 96, 96)",
+  "text-secondary": "rgb(134, 143, 138)",
   "accent-orange": "rgb(255, 153, 0)",
   "accent-muted": "rgb(83, 96, 96)",
   "state-positive": "rgb(0, 255, 111)",
@@ -46,6 +46,11 @@
    "bg": "rgb(40, 8, 14)",
    "border": "rgb(96, 10, 30)",
    "base": "rgb(204, 20, 60)"
+  },
+  "visage": {
+   "bg": "rgb(26, 33, 44)",
+   "border": "rgb(92, 110, 132)",
+   "base": "rgb(218, 232, 246)"
   }
  }
 }

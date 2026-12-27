@@ -18,6 +18,10 @@ const isValid = (progression) => assert.equal(problemOf(index, progression), nul
 /** The node farthest from the start, and every node by distance from it. */
 const byDistance = atlas.nodes.filter((each) => each.enabled).map((each) => ({ id: each.id, cost: routeTo(index, full, each.id).path.length })).sort((a, b) => a.cost - b.cost);
 
+/** The tree with one node switched off, which the recorded one no longer has: a node next to the example's, so nothing else refuses it. */
+const off = example().nodes.flatMap((held) => node(held.id).neighbours).find((id) => problemOf(index, at(atlas.maxLevel, [...example().nodes, { id, choice: choiceFor(node(id), {}) }])) === null);
+const switchedOff = indexAtlas({ ...atlas, nodes: atlas.nodes.map((each) => (each.id === off ? { ...each, enabled: false } : each)) });
+
 for (const { name, progression, valid, issues } of FIXTURES.atlasOracle.cases) {
   test(`problemOf agrees with the API on ${name}`, () => {
     assert.equal(problemOf(index, progression) === null, valid, issues.join());
@@ -57,7 +61,8 @@ test("refusals: points, a held rival, a disabled node", () => {
   assert.deepEqual(poor.refusal, { reason: "points", short: far.cost - 2, sigilOnly: false });
   assert.equal(poor.path.length, far.cost, "the way is still shown");
   assert.equal(take(index, at(1), far.id).nodes.length, 0);
-  assert.deepEqual(routeTo(index, full, atlas.nodes.find((each) => !each.enabled).id).refusal, { reason: "disabled" });
+  assert.equal(routeTo(index, full, off).refusal, null);
+  assert.deepEqual(routeTo(switchedOff, full, off).refusal, { reason: "disabled" });
   assert.deepEqual(routeTo(index, full, 999999).refusal, { reason: "unreachable" });
   for (const rival of atlas.nodes.filter((each) => each.rivals.length > 0)) {
     const held = take(index, full, rival.id);
@@ -153,8 +158,8 @@ test("settle keeps what is legal of nodes from another revision or damaged JSON"
   assert.equal(settle(index, held), held, "nothing to do");
   assert.deepEqual(settle(index, { ...held, atlasRevision: 99 }), held);
   const [gap] = held.nodes;
-  const damaged = { ...held, atlasRevision: 0, nodes: [{ id: 999999, choice: 0 }, { id: atlas.startNode, choice: 0 }, ...held.nodes, gap, { id: atlas.nodes.find((each) => !each.enabled).id, choice: 0 }] };
-  assert.deepEqual(settle(index, damaged), held);
+  const damaged = { ...held, atlasRevision: 0, nodes: [{ id: 999999, choice: 0 }, { id: atlas.startNode, choice: 0 }, ...held.nodes, gap, { id: off, choice: choiceFor(node(off), {}) }] };
+  assert.deepEqual(settle(switchedOff, damaged), held);
   isValid(settle(index, { ...held, nodes: held.nodes.slice(1) }));
   isValid(settle(index, { ...held, xp: 0 }));
   isValid(settle(index, { ...held, nodes: held.nodes.map((each) => ({ ...each, choice: 3 })) }));

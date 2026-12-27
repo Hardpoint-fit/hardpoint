@@ -1,5 +1,5 @@
 {
- "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
+ "build": "a74e309b61a1cbd27b4dcf4ccf959f24a96f4eed",
  "items": [
   {
    "def": "1276464883135659217",
@@ -3902,40 +3902,6 @@
          "allowed": true
         }
        ]
-      },
-      {
-       "stat": "TacticalMaxRange",
-       "operation": "Multiply",
-       "pool": "Missile",
-       "group": 0,
-       "augmentedOnly": false,
-       "onlyOnModule": null,
-       "tiers": [
-        {
-         "tier": 1,
-         "min": "67764",
-         "max": "69992",
-         "allowed": true
-        },
-        {
-         "tier": 2,
-         "min": "68943",
-         "max": "72351",
-         "allowed": true
-        },
-        {
-         "tier": 3,
-         "min": "71237",
-         "max": "74579",
-         "allowed": true
-        },
-        {
-         "tier": 4,
-         "min": "72351",
-         "max": "76873",
-         "allowed": true
-        }
-       ]
       }
      ],
      "suffix": [
@@ -5336,7 +5302,7 @@
      "number": -5.999756
     },
     {
-     "label": "BARRIER HP",
+     "label": "SHIELD HP",
      "value": "+21%",
      "unit": null,
      "tone": "Positive",
@@ -7136,6 +7102,88 @@
    },
    "art": {
     "base": "/v1/art/43a78a2ff248440bb8c4cdfb020ef2f2.b6421ab7ddea087b.webp"
+   }
+  },
+  {
+   "def": "1435949892280106872",
+   "name": "B.M.O.C.",
+   "description": "BIG MODULE OF CHRISTMAS",
+   "facts": [],
+   "category": "Module",
+   "slotType": "Core",
+   "slotSize": "ONExONE",
+   "moduleType": "Utility",
+   "targeting": "CasterAnchored",
+   "autoActivateOnOverheat": false,
+   "ability": null,
+   "droneController": null,
+   "payloads": [],
+   "shape": {
+    "originRow": 2,
+    "originCol": 2,
+    "cells": [
+     {
+      "row": 2,
+      "col": 2
+     }
+    ]
+   },
+   "portRules": {
+    "maxPorts": 2,
+    "candidates": [
+     {
+      "row": 2,
+      "col": 2,
+      "direction": "Up"
+     },
+     {
+      "row": 2,
+      "col": 2,
+      "direction": "Down"
+     },
+     {
+      "row": 2,
+      "col": 2,
+      "direction": "Left"
+     },
+     {
+      "row": 2,
+      "col": 2,
+      "direction": "Right"
+     }
+    ]
+   },
+   "roll": {
+    "qualities": [
+     "Flawed",
+     "Standard",
+     "Superior",
+     "Masterwork"
+    ],
+    "rarities": [
+     "Artifact"
+    ],
+    "modifierCounts": [],
+    "modifierPool": {
+     "prefix": [],
+     "suffix": []
+    },
+    "modifierRange": "52429",
+    "typeOverrides": [],
+    "artifacts": [
+     "280689819779304144"
+    ],
+    "regalia": [],
+    "hereticals": [],
+    "harmonicSets": [],
+    "rating": {
+     "base": 150,
+     "scalesWithQuality": true
+    },
+    "authored": []
+   },
+   "art": {
+    "base": "/v1/art/27b670f6f88274c739c4a3ae19ad5bd8.0d6599002389aa9a.webp"
    }
   }
  ]

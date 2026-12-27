@@ -15,6 +15,7 @@ import type {
   CatalogTemplateLine,
   OpenRoll,
 } from "#/lib/engine/types";
+import { isArtifactRarity } from "#/lib/engine/roll-ranges";
 
 export type SpecialLookups = {
   items: ReadonlyMap<string, CatalogItem>;
@@ -77,6 +78,8 @@ export type RegaliaSpecial = {
 
 export type ArtifactSpecial = {
   kind: "artifact";
+  /** The palette it wears: a Visage item's artifact has the Visage one. */
+  tier: "artifact" | "visage";
   name: string;
   targeting: string | null;
   ability: { name: string; description: string } | null;
@@ -139,11 +142,12 @@ export function rollSpecial(
       shipWide: shipWideStats(piece.modifiers),
     };
   }
-  if (roll.rarity === "Artifact" && roll.artifact) {
+  if (isArtifactRarity(roll.rarity) && roll.artifact) {
     const artifact = lookups.artifacts.get(roll.artifact);
     if (!artifact) return null;
     return {
       kind: "artifact",
+      tier: roll.rarity === "Visage" ? "visage" : "artifact",
       name: artifact.name,
       targeting: artifact.ability ? (artifact.targeting ?? null) : null,
       ability: artifact.ability ?? null,

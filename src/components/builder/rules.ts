@@ -23,7 +23,7 @@ import type {
   OpenRoll,
 } from "#/lib/engine/types";
 import { isIntegerValued, statWords, type StatWords } from "#/lib/fits/stat-format";
-import { FP_ONE, clampToRange, invertValue, poolEntries, rangeOf, rolledValue, sameLine, type PoolOption, type Slot, type ValueRange } from "#/lib/engine/roll-ranges";
+import { FP_ONE, clampToRange, invertValue, isArtifactRarity, poolEntries, rangeOf, rolledValue, sameLine, type PoolOption, type Slot, type ValueRange } from "#/lib/engine/roll-ranges";
 import { specialLookups, type SpecialLookups } from "#/components/grid/specials";
 
 export { FP_ONE, clampToRange, invertValue, rolledValue, type PoolOption, type Slot, type ValueRange };
@@ -105,7 +105,7 @@ export function moduleSubject(cat: BuilderCatalog, def: string): RollSubject | n
     : null;
 }
 
-export const isTemplated = (rarity: string) => rarity === "Artifact" || rarity === "Regalia";
+export const isTemplated = (rarity: string) => isArtifactRarity(rarity) || rarity === "Regalia";
 
 // ---- Quality and rarity -----------------------------------------------------------------------
 
@@ -140,6 +140,7 @@ export function rarityOptions(cat: BuilderCatalog, subject: RollSubject, roll: O
     const probe = { ...roll, rarity };
     switch (rarity) {
       case "Artifact":
+      case "Visage":
         return artifactOptions(cat, subject).length > 0;
       case "Regalia":
         return regaliaOptions(cat, subject).length > 0;
@@ -223,7 +224,7 @@ export function typeOverrideOptions(subject: RollSubject, roll: OpenRoll): strin
   return subject.roll.typeOverrides;
 }
 
-/** YATA copies anything but an artifact, a regalia piece or Faction-issue gear. */
+/** YATA copies anything but an artifact (Visage too), a regalia piece or Faction-issue gear. */
 export function canMirror(subject: RollSubject, roll: OpenRoll): boolean {
   return !isTemplated(roll.rarity) && roll.quality !== "Faction" && !isGrantOnly(subject, roll);
 }
@@ -253,7 +254,7 @@ export function templateOf(
   roll: Pick<OpenRoll, "rarity" | "artifact" | "regalia">,
 ): { lines: CatalogTemplateLine[]; scaledStat: CatalogScaledStatRange | null } | null {
   const template =
-    roll.rarity === "Artifact" && roll.artifact ? cat.artifacts.get(roll.artifact) : roll.rarity === "Regalia" && roll.regalia ? cat.regalia.get(roll.regalia) : undefined;
+    isArtifactRarity(roll.rarity) && roll.artifact ? cat.artifacts.get(roll.artifact) : roll.rarity === "Regalia" && roll.regalia ? cat.regalia.get(roll.regalia) : undefined;
   return template ? { lines: template.modifiers, scaledStat: template.scaledStat } : null;
 }
 

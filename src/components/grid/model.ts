@@ -19,7 +19,7 @@ import { applySlotOverrides, modifiedCells, occupiedCells, placeFootprint, type 
 import { rollSpecial, specialLookups, specialName, type RollSpecial, type SpecialLookups } from "./specials";
 
 /** The game's tier palettes (--tier-<key>-surface-* tokens). */
-export type TierKey = "standard" | "augmented" | "prototype" | "artifact" | "regalia" | "harmonic" | "heretical";
+export type TierKey = "standard" | "augmented" | "prototype" | "artifact" | "regalia" | "harmonic" | "heretical" | "visage";
 
 /** ModuleRarity to the palette its overlay wears; a harmonized item wears Harmonic. */
 export function tierOf(rarity: string, isHarmonized = false): TierKey {
@@ -37,6 +37,8 @@ export function tierOf(rarity: string, isHarmonized = false): TierKey {
       return "harmonic";
     case "Heretical":
       return "heretical";
+    case "Visage":
+      return "visage";
     default:
       return "standard";
   }

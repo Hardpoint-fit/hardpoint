@@ -24,12 +24,27 @@ test("numbers follow DisplayNumberText: one decimal below 100, whole above", () 
   assert.equal(formatNumber(-6), "-6");
 });
 
-test("a Multiply reads as a signed percent change, inverted where the game inverts it", () => {
+test("a Multiply reads as a signed percent change, a cycle time as the change of its rate", () => {
   assert.equal(formatStatValue(words, "MaxSpeed", "Multiply", 0.1876983642578125), "+18.8%");
   assert.equal(formatStatValue(words, "Mass", "Multiply", -0.067), "-6.7%");
-  assert.equal(formatStatValue(words, "TurretCycleDuration", "Multiply", -0.1), "+10%");
+  assert.equal(formatStatValue(words, "TurretCycleDuration", "Multiply", -0.2), "+25%");
+  assert.equal(formatStatValue(words, "TurretCycleDuration", "Multiply", 0.25), "-20%");
   assert.equal(formatStatValue(words, "ArmorResistKinetic", "DamageReduction", -0.04), "-4%");
   assert.equal(formatStatValue(words, "CargoCapacity", "Add", -6), "-6");
+});
+
+test("a line reads as the game words it, for every artifact, regalia and set line the catalog words itself", () => {
+  const { artifacts, regalia, regaliaSets } = FIXTURES.catalog;
+  const worded = [
+    ...[...artifacts, ...regalia].flatMap((each) => each.modifiers).flatMap((line) => [[line, line.min, line.minRow], [line, line.max, line.maxRow]]),
+    ...regaliaSets.flatMap((set) => set.bonuses).flatMap((bonus) => bonus.modifiers).map((line) => [line, line.value, line.row]),
+  ];
+  assert.ok(worded.some(([line]) => line.stat === "TurretCycleDuration"));
+  for (const [{ stat, operation }, raw, row] of worded) {
+    const value = Number(raw) / 65536 - (operation === "Multiply" ? 1 : 0);
+    assert.equal(formatStatValue(words, stat, operation, value), row.value, `${stat} ${operation} ${raw}`);
+    assert.equal(statTone(words, stat, value), row.tone, `${stat} ${operation} ${raw}`);
+  }
 });
 
 test("tone follows whether higher is better for the stat", () => {
@@ -46,7 +61,7 @@ test("sources are named from the catalog, with the stacking share they kept", ()
   assert.deepEqual(coolant, { name: "COOLANT RESERVOIR", kind: "MODULE", value: "+6%", tone: "Negative", stacking: null });
   const slip = describeSource(words, mass, mass.sources[1], names);
   assert.equal(slip.stacking, "x0.96");
-  const set = FIXTURES.evaluateValid.stats.find((line) => line.stat === "TurretCritChance");
+  const set = FIXTURES.evaluateValid.stats.find((line) => line.stat === "TurretProjectileSpeed");
   assert.equal(describeSource(words, set, set.sources[0], names).name, "KASSIK'S SEVERANCE");
   assert.equal(describeSource(words, set, { ...set.sources[0], asset: "1" }, names).name, "UNKNOWN SOURCE");
 });

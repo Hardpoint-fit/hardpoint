@@ -2,7 +2,7 @@
 // the API reads only format version 2, so a version 1 fit (the database, a revision, a browser's draft) is
 // converted whenever it is read. The stored JSON stays as it is until its author saves. Pure, and loadable by
 // the re-evaluation job under plain Node.
-import { clampToRange, invertValue, poolEntries, rangeOf, rolledValue, sameLine, type IsInteger, type ValueRange } from "./roll-ranges.ts";
+import { clampToRange, invertValue, isArtifactRarity, poolEntries, rangeOf, rolledValue, sameLine, type IsInteger, type ValueRange } from "./roll-ranges.ts";
 import type { Catalog, CatalogArtifact, CatalogHull, CatalogItem, CatalogModifierSlots, CatalogRegalia, OpenAmmo, OpenFit, OpenItem, OpenModifier, OpenRoll } from "./types.ts";
 
 export const FIT_VERSION = 2;
@@ -65,7 +65,7 @@ function nearest(ranges: readonly ValueRange[], value: number): number | null {
 }
 
 function templateOf(at: Lookups, roll: OpenRoll): CatalogArtifact | CatalogRegalia | null {
-  if (roll.rarity === "Artifact" && roll.artifact) return at.artifacts.get(roll.artifact) ?? null;
+  if (isArtifactRarity(roll.rarity) && roll.artifact) return at.artifacts.get(roll.artifact) ?? null;
   if (roll.rarity === "Regalia" && roll.regalia) return at.regalia.get(roll.regalia) ?? null;
   return null;
 }
@@ -73,7 +73,7 @@ function templateOf(at: Lookups, roll: OpenRoll): CatalogArtifact | CatalogRegal
 /** Every range the current game rolls a line in: its template line's, or each pool entry's at its tier. */
 function rangesOf(at: Lookups, item: OpenItem, modifier: OpenModifier, index: number): ValueRange[] {
   const { roll } = item;
-  if (roll.rarity === "Artifact" || roll.rarity === "Regalia") {
+  if (isArtifactRarity(roll.rarity) || roll.rarity === "Regalia") {
     const line = templateOf(at, roll)?.modifiers[index];
     if (!line || line.stat !== modifier.stat || line.operation !== modifier.operation) return [];
     const range = rangeOf(at.isInteger, line.stat, line.operation, line.min, line.max);

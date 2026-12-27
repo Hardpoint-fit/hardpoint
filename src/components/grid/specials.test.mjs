@@ -92,12 +92,21 @@ test("an artifact names itself and keeps its ability and targeting; one with no 
   const special = rollSpecial(lookups, { ...plain, rarity: "Artifact", artifact: "reckoning" });
   assert.deepEqual(special, {
     kind: "artifact",
+    tier: "artifact",
     name: "FLOB'S RECKONING",
     targeting: "SelectedEnemy",
     ability: { name: "FLOB'S RECKONING", description: "GATHERS EVERY LANCE'S SHOT INTO ONE SHELL." },
     shipWide: ["MaxHeat"],
   });
   assert.equal(rollSpecial(lookups, { ...plain, rarity: "Artifact", artifact: "oath" }).targeting, null);
+});
+
+test("a Visage item carries its artifact as an Artifact does, in its own colour", () => {
+  const roll = { ...plain, artifact: "reckoning" };
+  const visage = rollSpecial(lookups, { ...roll, rarity: "Visage" });
+  assert.deepEqual(visage, { ...rollSpecial(lookups, { ...roll, rarity: "Artifact" }), tier: "visage" });
+  assert.equal(specialName(visage, "FLAK CANNON"), "FLOB'S RECKONING");
+  assert.match(render(h(SpecialDetails, { special: visage, words: new Map() })), /accent-visage">FLOB&#x27;S RECKONING</);
 });
 
 test("a harmonic set lists the ciphers the catalog has; a heretical special names its ascended form", () => {

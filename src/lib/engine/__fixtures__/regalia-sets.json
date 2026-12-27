@@ -1,5 +1,5 @@
 {
- "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
+ "build": "a74e309b61a1cbd27b4dcf4ccf959f24a96f4eed",
  "regaliaSets": [
   {
    "def": "271759098196484334",
@@ -15,16 +15,16 @@
      "pieces": 2,
      "modifiers": [
       {
-       "stat": "TurretCritChance",
+       "stat": "TurretProjectileSpeed",
        "operation": "Multiply",
-       "value": "85197",
+       "value": "81920",
        "row": {
-        "label": "TURRET CRIT CHANCE",
-        "value": "+30%",
+        "label": "TURRET PROJECTILE SPEED",
+        "value": "+25%",
         "unit": null,
         "tone": "Positive",
-        "id": "TurretCritChance",
-        "number": 30.000305
+        "id": "TurretProjectileSpeed",
+        "number": 25
        }
       },
       {
@@ -79,16 +79,16 @@
      "pieces": 4,
      "modifiers": [
       {
-       "stat": "TurretCritDamage",
+       "stat": "TurretCycleDuration",
        "operation": "Multiply",
-       "value": "81265",
+       "value": "58514",
        "row": {
-        "label": "TURRET CRIT DAMAGE",
-        "value": "+24%",
+        "label": "FIRE RATE",
+        "value": "+12%",
         "unit": null,
         "tone": "Positive",
-        "id": "TurretCritDamage",
-        "number": 24.00055
+        "id": "TurretFireRateMultiplier",
+        "number": 12.000549
        }
       }
      ],

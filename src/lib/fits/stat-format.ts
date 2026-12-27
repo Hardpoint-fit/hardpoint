@@ -36,14 +36,14 @@ function signed(text: string, value: number): string {
 }
 
 /**
- * A breakdown value as the game shows a modifier: a Multiply is the change in percent (its sign flipped
- * where the game inverts it), a DamageReduction a percent, an Add the number itself (whole for
- * whole-number stats). Breakdown totals and sources are already the change, not the factor.
+ * A breakdown value as the game shows a modifier: a Multiply is the change in percent (a cycle time's is the
+ * change of its rate), a DamageReduction a percent, an Add the number itself (whole for whole-number stats).
+ * Breakdown totals and sources are already the change, not the factor.
  */
 export function formatStatValue(words: StatWords, stat: string, operation: string, value: number): string {
   if (operation === "Multiply") {
-    // StatTypeText.InvertsDisplayedSign, which only a multiplier can (Stat.invertedSign).
-    const shown = (words.get(stat)?.invertedSign ? -value : value) * 100;
+    // StatTypeText.ReadsReciprocal (Stat.invertedSign): 1.17 times the cycle is 14.5% fewer shots.
+    const shown = (words.get(stat)?.invertedSign ? 1 / (1 + value) - 1 : value) * 100;
     return `${signed(formatNumber(shown), shown)}%`;
   }
   if (operation === "DamageReduction") return `${signed(formatNumber(value * 100), value)}%`;
