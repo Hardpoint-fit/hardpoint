@@ -1,5 +1,5 @@
 {
- "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
+ "build": "a74e309b61a1cbd27b4dcf4ccf959f24a96f4eed",
  "stats": [
   {
    "id": "Mass",
@@ -199,7 +199,7 @@
   },
   {
    "id": "BarrierMaxHP",
-   "label": "BARRIER HP",
+   "label": "SHIELD HP",
    "lowerIsBetter": false,
    "integer": false,
    "invertedSign": false
@@ -290,7 +290,7 @@
   },
   {
    "id": "BarrierRegenRate",
-   "label": "BARRIER REGEN RATE",
+   "label": "SHIELD REGEN RATE",
    "lowerIsBetter": false,
    "integer": false,
    "invertedSign": false
@@ -418,6 +418,13 @@
    "id": "ScramDuration",
    "label": "SCRAM DURATION",
    "lowerIsBetter": true,
+   "integer": false,
+   "invertedSign": false
+  },
+  {
+   "id": "AffinityXpGain",
+   "label": "AFFINITY XP",
+   "lowerIsBetter": false,
    "integer": false,
    "invertedSign": false
   },
@@ -917,6 +924,12 @@
     "stat": "ScramDuration",
     "unit": "Percent",
     "perPoint": "655360",
+    "perPercent": "0"
+   },
+   {
+    "stat": "AffinityXpGain",
+    "unit": "Percent",
+    "perPoint": "327680",
     "perPercent": "0"
    },
    {

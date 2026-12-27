@@ -44,7 +44,7 @@ import {
 import { breachTiers, canRandomize, defaultBreachTier, randomize } from "./randomize";
 import type { BuilderAction, RollEdit, Target } from "./state";
 import { SpecialDetails } from "#/components/grid/module-special";
-import { specialName, type RollSpecial } from "#/components/grid/specials";
+import { rollSpecial, specialName, type RollSpecial } from "#/components/grid/specials";
 
 /** A modifier's raw FP as the game shows it: a Multiply as the change from 1. */
 export function modifierText(words: StatWords, stat: string, operation: string, raw: number): { text: string; tone: string } {
@@ -61,6 +61,7 @@ const TIER_OF_RARITY: Record<string, string> = {
   Regalia: "regalia",
   Harmonic: "harmonic",
   Heretical: "heretical",
+  Visage: "visage",
 };
 
 function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
@@ -462,7 +463,7 @@ export function Inspector({
   target,
   dispatch,
   roller,
-  special = null,
+  special: fitted = null,
 }: {
   cat: BuilderCatalog;
   fit: OpenFit;
@@ -513,6 +514,8 @@ export function Inspector({
   const maxPatina = patinaMax(cat, roll);
   const ports = portOptions(subject, roll);
   const hull = target === "hull" ? cat.hulls.get(fit.hull.def) : undefined;
+  // The grid model covers the modules; a hull's artifact (the TALON's ability) is read here.
+  const special = target === "hull" ? rollSpecial(cat.specials, roll) : fitted;
   const artifactArt = roll.artifact ? (cat.artifacts.get(roll.artifact)?.art ?? null) : null;
   const icon = catalogItem
     ? itemIcon({ art: catalogItem.art, category: catalogItem.category }, roll, artifactArt)

@@ -5,6 +5,8 @@ import { FIXTURES } from "../../lib/engine/stub-engine.mjs";
 
 export const SCARAB = "1274722114706556685";
 export const SERAPH = "1421202711594240286";
+/** Only ever Visage. */
+export const TALON = "1481338770534370815";
 export const itemNamed = (catalog, name) => catalog.items.find((item) => item.name === name);
 
 export function richCatalog() {

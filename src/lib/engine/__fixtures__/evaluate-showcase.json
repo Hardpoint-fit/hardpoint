@@ -1,5 +1,5 @@
 {
- "buildSha": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
+ "buildSha": "a74e309b61a1cbd27b4dcf4ccf959f24a96f4eed",
  "valid": true,
  "issues": [],
  "conduits": [
@@ -396,22 +396,6 @@
    ]
   },
   {
-   "stat": "TurretCritChance",
-   "stage": "Fitted",
-   "operation": "Multiply",
-   "total": 0.3000030517578125,
-   "sources": [
-    {
-     "kind": "RegaliaSet",
-     "asset": "271759098196484334",
-     "raw": 0.3000030517578125,
-     "ratio": 1,
-     "effective": 0.3000030517578125,
-     "isStackingExempt": false
-    }
-   ]
-  },
-  {
    "stat": "MiningYield",
    "stage": "Fitted",
    "operation": "Multiply",
@@ -436,6 +420,22 @@
     {
      "kind": "RegaliaPiece",
      "asset": "359734331002714082",
+     "raw": 0.25,
+     "ratio": 1,
+     "effective": 0.25,
+     "isStackingExempt": false
+    }
+   ]
+  },
+  {
+   "stat": "TurretProjectileSpeed",
+   "stage": "Fitted",
+   "operation": "Multiply",
+   "total": 0.25,
+   "sources": [
+    {
+     "kind": "RegaliaSet",
+     "asset": "271759098196484334",
      "raw": 0.25,
      "ratio": 1,
      "effective": 0.25,
@@ -596,7 +596,7 @@
    ]
   }
  ],
- "rating": 9312,
+ "rating": 9296,
  "sections": [
   {
    "id": "defense",
@@ -615,7 +615,7 @@
      "secondaryTone": "Neutral",
      "help": {
       "title": "EFFECTIVE HEALTH",
-      "text": "DAMAGE YOUR ARMOR AND HULL CAN TAKE AFTER RESISTANCES (NO BARRIERS).",
+      "text": "DAMAGE YOUR ARMOR AND HULL CAN TAKE AFTER RESISTANCES (NO SHIELDS).",
       "statLabel": null,
       "statValue": null
      }
@@ -687,7 +687,7 @@
      "secondaryTone": "Neutral",
      "help": {
       "title": "SUSTAIN",
-      "text": "COMBINED ARMOR REPAIR AND BARRIER REGEN PER SECOND.",
+      "text": "COMBINED ARMOR REPAIR AND SHIELD REGEN PER SECOND.",
       "statLabel": null,
       "statValue": null
      }
@@ -913,6 +913,24 @@
      }
     },
     {
+     "id": "torque",
+     "label": "TORQUE",
+     "primary": {
+      "text": "1.9",
+      "unit": "N·M",
+      "number": 1.9440002
+     },
+     "secondary": null,
+     "primaryTone": "Neutral",
+     "secondaryTone": "Neutral",
+     "help": {
+      "title": "TORQUE",
+      "text": "TURNING FORCE. DIVIDED BY MASS, IT SETS YOUR TURN RATE.",
+      "statLabel": null,
+      "statValue": null
+     }
+    },
+    {
      "id": "turn-acceleration",
      "label": "TURN ACCELERATION",
      "primary": {
@@ -1132,7 +1150,7 @@
    "rows": [
     {
      "stat": "BarrierMaxHP",
-     "label": "BARRIER HP",
+     "label": "SHIELD HP",
      "operation": "Multiply",
      "total": 0.21000671,
      "sources": [
@@ -1205,6 +1223,32 @@
    "label": "OFFENSE",
    "rows": [
     {
+     "stat": "TurretProjectileSpeed",
+     "label": "TURRET PROJECTILE SPEED",
+     "operation": "Multiply",
+     "total": 0.6062355,
+     "sources": [
+      {
+       "kind": "Atlas",
+       "asset": null,
+       "raw": 0.2849884,
+       "ratio": 1,
+       "effective": 0.2849884,
+       "isStackingExempt": true,
+       "parts": []
+      },
+      {
+       "kind": "RegaliaSet",
+       "asset": "271759098196484334",
+       "raw": 0.25,
+       "ratio": 1,
+       "effective": 0.25,
+       "isStackingExempt": false,
+       "parts": []
+      }
+     ]
+    },
+    {
      "stat": "TurretRange",
      "label": "TURRET RANGE",
      "operation": "Multiply",
@@ -1231,32 +1275,6 @@
      ]
     },
     {
-     "stat": "TurretCritChance",
-     "label": "TURRET CRIT CHANCE",
-     "operation": "Multiply",
-     "total": 0.34939587,
-     "sources": [
-      {
-       "kind": "RegaliaSet",
-       "asset": "271759098196484334",
-       "raw": 0.30000305,
-       "ratio": 1,
-       "effective": 0.30000305,
-       "isStackingExempt": false,
-       "parts": []
-      },
-      {
-       "kind": "Atlas",
-       "asset": null,
-       "raw": 0.037994385,
-       "ratio": 1,
-       "effective": 0.037994385,
-       "isStackingExempt": true,
-       "parts": []
-      }
-     ]
-    },
-    {
      "stat": "TurretRotationRate",
      "label": "TRACKING SPEED",
      "operation": "Multiply",
@@ -1278,23 +1296,6 @@
        "ratio": 1,
        "effective": 0.1000061,
        "isStackingExempt": false,
-       "parts": []
-      }
-     ]
-    },
-    {
-     "stat": "TurretProjectileSpeed",
-     "label": "TURRET PROJECTILE SPEED",
-     "operation": "Multiply",
-     "total": 0.2849884,
-     "sources": [
-      {
-       "kind": "Atlas",
-       "asset": null,
-       "raw": 0.2849884,
-       "ratio": 1,
-       "effective": 0.2849884,
-       "isStackingExempt": true,
        "parts": []
       }
      ]
@@ -1369,7 +1370,13 @@
        "ratio": 1,
        "effective": 0.05999756,
        "isStackingExempt": false,
-       "parts": []
+       "parts": [
+        {
+         "kind": "RegaliaPiece",
+         "asset": "359734331002714082",
+         "raw": 0.05999756
+        }
+       ]
       },
       {
        "kind": "Atlas",
@@ -1377,6 +1384,23 @@
        "raw": 0.018997192,
        "ratio": 1,
        "effective": 0.018997192,
+       "isStackingExempt": true,
+       "parts": []
+      }
+     ]
+    },
+    {
+     "stat": "TurretCritChance",
+     "label": "TURRET CRIT CHANCE",
+     "operation": "Multiply",
+     "total": 0.037994385,
+     "sources": [
+      {
+       "kind": "Atlas",
+       "asset": null,
+       "raw": 0.037994385,
+       "ratio": 1,
+       "effective": 0.037994385,
        "isStackingExempt": true,
        "parts": []
       }

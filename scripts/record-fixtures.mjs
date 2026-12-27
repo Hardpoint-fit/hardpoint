@@ -21,12 +21,13 @@ const write = (name, value) => writeFileSync(new URL(name, dir), JSON.stringify(
 // rebuilt game differ less than names do; the rest were picked by def.
 const ITEM_NAMES = [
   "COOLANT RESERVOIR", "SURVEY SCANNER", "REPAIR BEAM", "AUTO VENTING", "ARMOR HARDENER", "LIGHTFRAME THRUSTERS", "INCENDIARY SALVO",
-  "SLIP COATING", "TRACER ROUNDS", "BARRIER RACK", "PROPULSION CONDUIT", "INERTIA COUPLER", "HEATSINK MAGAZINE",
+  "SLIP COATING", "TRACER ROUNDS", "BARRIER RACK", "PROPULSION CONDUIT", "INERTIA COUPLER", "HEATSINK MAGAZINE", "B.M.O.C.",
 ];
-const HULL_NAMES = ["SCARAB", "SERAPH"];
+const HULL_NAMES = ["SCARAB", "SERAPH", "TALON"];
 const DEFS = {
   ciphers: ["1283267483210613362", "1305220033100729446"],
-  artifacts: ["275107089619583858", "278460097613111756", "358841703442488635", "522214128622278413", "424160229327184801"],
+  // The last two are the TALON's (always Visage) and the B.M.O.C.'s (always an Artifact), which are never Normal.
+  artifacts: ["275107089619583858", "278460097613111756", "358841703442488635", "522214128622278413", "424160229327184801", "408061091506186476", "280689819779304144"],
   regaliaSets: ["271759098196484334", "271842034956224520"],
   regalia: ["270456803905027437", "272157818179065936"],
   hereticalSpecials: ["268945908987856069", "271857800551874815"],
@@ -170,13 +171,14 @@ const rivals = atlas.examples.flatMap(({ nodes }) => {
   return rival === undefined ? [] : [[...nodes, { id: rival, choice: nodeOf.get(rival).choices[0] ?? 0 }]];
 });
 const chosen = first.nodes.findIndex((node) => node.choice !== 0);
+const disabled = atlas.nodes.find((node) => !node.enabled);
 const progressions = {
   ...Object.fromEntries(atlas.examples.map((example) => [`example ${example.id}`, holding(example.nodes)])),
   "a level short": holding(first.nodes, { xp: xpFor(first.nodes.length) - 1 }),
   "an older revision": holding(first.nodes, { atlasRevision: atlas.revision + 1 }),
   "a gap in the path": holding(first.nodes.slice(1)),
   "the start node held": holding([{ id: atlas.startNode, choice: 0 }]),
-  "a disabled node": holding([...first.nodes, { id: atlas.nodes.find((node) => !node.enabled).id, choice: 0 }]),
+  ...(disabled === undefined ? {} : { "a disabled node": holding([...first.nodes, { id: disabled.id, choice: 0 }]) }),
   "an unknown node": holding([...first.nodes, { id: 999999, choice: 0 }]),
   "a node twice": holding([...first.nodes, first.nodes[0]]),
   "a choice the node lacks": holding(first.nodes.map((node, index) => (index === chosen ? { ...node, choice: 1 } : node))),

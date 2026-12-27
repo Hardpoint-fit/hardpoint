@@ -6,7 +6,7 @@ import { addableModifiers, indexCatalog, moduleSubject } from "./rules.ts";
 import { EMPTY_META, initialState, newFit, reduce } from "./state.ts";
 
 import { moduleCellsOf } from "./placement.ts";
-import { SCARAB, SERAPH, itemNamed, richCatalog } from "./test-catalog.mjs";
+import { SCARAB, SERAPH, TALON, itemNamed, richCatalog } from "./test-catalog.mjs";
 
 const catalog = richCatalog();
 const cat = indexCatalog(catalog);
@@ -152,6 +152,27 @@ test("changeHull keeps modules and ammo, resets the hull roll and drops slot ove
   assert.equal(changed.fit.modules.length, FIXTURES.fit.modules.length);
   assert.deepEqual(changed.fit.ammo, FIXTURES.fit.ammo);
   assert.deepEqual(changed.fit.slotOverrides, []);
+});
+
+test("what the game never makes Normal starts as what it always is: its rarity, its artifact and that artifact's lines", () => {
+  const lines = (modifiers) => modifiers.map((line) => [line.stat, line.operation, line.tier]);
+  const artifactOf = (def) => catalog.artifacts.find((each) => each.item === def);
+  const talon = run(initialState(), { type: "start", hull: TALON }).fit.hull.roll;
+  assert.deepEqual([talon.quality, talon.rarity, talon.artifact], ["Standard", "Visage", artifactOf(TALON).def]);
+  assert.deepEqual(lines(talon.modifiers), lines(artifactOf(TALON).modifiers));
+  assert.deepEqual(run(started(), { type: "changeHull", hull: TALON }).fit.hull.roll, talon, "also in place of another hull");
+  assert.equal(run(initialState(), { type: "start", hull: TALON }, { type: "changeHull", hull: SCARAB }).fit.hull.roll.rarity, "Normal");
+
+  const { def } = item("B.M.O.C.");
+  const [module] = run(started(), { type: "offer", def }, { type: "drop" }).fit.modules;
+  assert.deepEqual([module.item.roll.rarity, module.item.roll.artifact], ["Artifact", artifactOf(def).def]);
+  assert.deepEqual(lines(module.item.roll.modifiers), lines(artifactOf(def).modifiers));
+});
+
+test("another quality leaves a Visage hull its rarity, artifact and lines", () => {
+  const state = run(initialState(), { type: "start", hull: TALON });
+  const better = run(state, { type: "roll", target: "hull", edit: { kind: "quality", quality: "Masterwork" } });
+  assert.deepEqual(better.fit.hull.roll, { ...state.fit.hull.roll, quality: "Masterwork" });
 });
 
 test("roll edits go through the rules: rarity fills its modifier count, an illegal edit changes nothing", () => {

@@ -86,7 +86,7 @@ export function SpecialDetails({ special, words }: { special: RollSpecial; words
         <>
           <div className="plate__divider" />
           <div className="plate__row special__head">
-            <span className="accent-artifact">{special.ability.name}</span>
+            <span className={`accent-${special.tier}`}>{special.ability.name}</span>
             {special.targeting && <b>{enumUpper(special.targeting)}</b>}
           </div>
           <p className="item-desc">{special.ability.description}</p>

@@ -18,6 +18,9 @@ export type ValueRange = {
   step: number;
 };
 
+/** The rarities whose item is its artifact, with that artifact's lines: Artifact, and Visage, which an item has always or never. */
+export const isArtifactRarity = (rarity: string): boolean => rarity === "Artifact" || rarity === "Visage";
+
 /** Whether a stat's values are whole numbers (CatalogStat.integer). */
 export type IsInteger = (stat: string) => boolean;
 

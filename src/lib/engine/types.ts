@@ -192,6 +192,7 @@ export type StatusCounts = {
   ciphers: number;
   artifacts: number;
   regaliaSets: number;
+  sigils?: number;
   materials?: number;
   consumables?: number;
   drones?: number;

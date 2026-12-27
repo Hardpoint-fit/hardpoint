@@ -92,7 +92,7 @@ test("the fit page shows the hull's art, every module's art, descriptions, fact 
   assert.match(html, /<span class="specs__title">DEFENSE<\/span><span class="specs__summary"><span class="specs__value ">3,609<\/span><span class="specs__unit">HP<\/span>/);
   assert.match(html, /data-spec="time-to-scram"><span class="specs__label">TIME TO SCRAM<\/span><span class="specs__values"><span class="specs__value ">01:04<\/span><\/span>/);
   assert.match(html, /<span class="specs__value ">24<\/span><span class="specs__arrow">→<\/span><span class="specs__value negative">19<\/span><span class="specs__unit">%<\/span>/, "a comparison row, toned as the engine tones it");
-  assert.match(html, /DAMAGE YOUR ARMOR AND HULL CAN TAKE AFTER RESISTANCES \(NO BARRIERS\)\./, "the row's help");
+  assert.match(html, /DAMAGE YOUR ARMOR AND HULL CAN TAKE AFTER RESISTANCES \(NO SHIELDS\)\./, "the row's help");
   assert.match(html, /<span>MODIFIERS<\/span>/);
 });
 

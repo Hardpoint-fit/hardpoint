@@ -1,5 +1,5 @@
 {
- "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
+ "build": "a74e309b61a1cbd27b4dcf4ccf959f24a96f4eed",
  "fittingGrid": {
   "cellSize": 48,
   "slotInset": 3,
@@ -581,6 +581,7 @@
    "SelectionAmber": "rgba(255, 153, 0, 1)",
    "SelectionAmberFill": "rgba(255, 153, 0, 0.16)",
    "InstallSourceAmber": "rgba(255, 153, 0, 0.45)",
+   "DropValid": "rgba(120, 190, 140, 1)",
    "InvalidRed": "rgba(255, 64, 64, 1)",
    "InvalidRedFill": "rgba(255, 64, 64, 0.16)",
    "InvalidRedBorder": "rgba(255, 64, 64, 0.8)",
@@ -595,8 +596,6 @@
    "SalvageRed": "rgba(235, 60, 50, 0.7)",
    "HazardTapeBase": "rgba(12, 9, 9, 0.92)",
    "HazardTapeRed": "rgba(235, 60, 50, 0.9)",
-   "ArtifactLitanyTrough": "rgba(222, 176, 108, 0.13)",
-   "ArtifactLitanyPeak": "rgba(234, 194, 130, 0.29)",
    "PearlDustIce": "rgba(189, 222, 255, 1)",
    "PearlDustRose": "rgba(255, 224, 230, 1)",
    "ScrambleSuccess": "rgba(51, 230, 102, 1)",

@@ -202,6 +202,7 @@
 .fg-module--regalia { --tile-bg: var(--tier-regalia-surface-bg); --tile-edge: var(--tier-regalia-surface-base-border); --tile-edge-hover: var(--tier-regalia-surface-border); --tile-scrim: var(--tier-regalia-surface-scrim); --tile-text: var(--tier-regalia-base); }
 .fg-module--harmonic { --tile-bg: var(--tier-harmonic-surface-bg); --tile-edge: var(--tier-harmonic-surface-base-border); --tile-edge-hover: var(--tier-harmonic-surface-border); --tile-scrim: var(--tier-harmonic-surface-scrim); --tile-text: var(--tier-harmonic-base); }
 .fg-module--heretical { --tile-bg: var(--tier-heretical-surface-bg); --tile-edge: var(--tier-heretical-surface-base-border); --tile-edge-hover: var(--tier-heretical-surface-border); --tile-scrim: var(--tier-heretical-surface-scrim); --tile-text: var(--tier-heretical-base); }
+.fg-module--visage { --tile-bg: var(--tier-visage-surface-bg); --tile-edge: var(--tier-visage-surface-base-border); --tile-edge-hover: var(--tier-visage-surface-border); --tile-scrim: var(--tier-visage-surface-scrim); --tile-text: var(--tier-visage-base); }
 
 /* A conduit with a live link wears the game's conduit-connected outline. */
 .fg-module--linked {

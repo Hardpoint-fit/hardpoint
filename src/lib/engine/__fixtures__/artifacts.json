@@ -1,5 +1,5 @@
 {
- "build": "bb6d9991b2cd3dad4e2a9cd842a2ceea6ea8b29c",
+ "build": "a74e309b61a1cbd27b4dcf4ccf959f24a96f4eed",
  "artifacts": [
   {
    "def": "275107089619583858",
@@ -689,6 +689,229 @@
    },
    "art": null,
    "minBreachTier": 5
+  },
+  {
+   "def": "408061091506186476",
+   "name": "TALON",
+   "item": "1481338770534370815",
+   "modifiers": [
+    {
+     "stat": "SensorRange",
+     "operation": "Multiply",
+     "tier": 4,
+     "min": "86507",
+     "max": "100925",
+     "scope": "ShipWide",
+     "row": {
+      "label": "SENSOR RANGE",
+      "value": "32-54",
+      "unit": "%",
+      "tone": "Positive",
+      "id": "SensorRange",
+      "number": null
+     },
+     "minRow": {
+      "label": "SENSOR RANGE",
+      "value": "+32%",
+      "unit": null,
+      "tone": "Positive",
+      "id": "SensorRange",
+      "number": 31.999207
+     },
+     "maxRow": {
+      "label": "SENSOR RANGE",
+      "value": "+54%",
+      "unit": null,
+      "tone": "Positive",
+      "id": "SensorRange",
+      "number": 53.99933
+     }
+    },
+    {
+     "stat": "TurretProjectileSpeed",
+     "operation": "Multiply",
+     "tier": 4,
+     "min": "83886",
+     "max": "95027",
+     "scope": "ShipWide",
+     "row": {
+      "label": "TURRET PROJECTILE SPEED",
+      "value": "28-45",
+      "unit": "%",
+      "tone": "Positive",
+      "id": "TurretProjectileSpeed",
+      "number": null
+     },
+     "minRow": {
+      "label": "TURRET PROJECTILE SPEED",
+      "value": "+28%",
+      "unit": null,
+      "tone": "Positive",
+      "id": "TurretProjectileSpeed",
+      "number": 27.999878
+     },
+     "maxRow": {
+      "label": "TURRET PROJECTILE SPEED",
+      "value": "+45%",
+      "unit": null,
+      "tone": "Positive",
+      "id": "TurretProjectileSpeed",
+      "number": 44.999695
+     }
+    },
+    {
+     "stat": "TurretCritDamage",
+     "operation": "Multiply",
+     "tier": 4,
+     "min": "85196",
+     "max": "96993",
+     "scope": "ShipWide",
+     "row": {
+      "label": "TURRET CRIT DAMAGE",
+      "value": "30-48",
+      "unit": "%",
+      "tone": "Positive",
+      "id": "TurretCritDamage",
+      "number": null
+     },
+     "minRow": {
+      "label": "TURRET CRIT DAMAGE",
+      "value": "+30%",
+      "unit": null,
+      "tone": "Positive",
+      "id": "TurretCritDamage",
+      "number": 29.99878
+     },
+     "maxRow": {
+      "label": "TURRET CRIT DAMAGE",
+      "value": "+48%",
+      "unit": null,
+      "tone": "Positive",
+      "id": "TurretCritDamage",
+      "number": 47.999573
+     }
+    },
+    {
+     "stat": "TurretCycleDuration",
+     "operation": "Multiply",
+     "tier": 4,
+     "min": "73400",
+     "max": "79953",
+     "scope": "ShipWide",
+     "row": {
+      "label": "FIRE RATE",
+      "value": "10.7-18",
+      "unit": "%",
+      "tone": "Negative",
+      "id": "TurretFireRateMultiplier",
+      "number": null
+     },
+     "minRow": {
+      "label": "FIRE RATE",
+      "value": "-10.7%",
+      "unit": null,
+      "tone": "Negative",
+      "id": "TurretFireRateMultiplier",
+      "number": -10.7139
+     },
+     "maxRow": {
+      "label": "FIRE RATE",
+      "value": "-18%",
+      "unit": null,
+      "tone": "Negative",
+      "id": "TurretFireRateMultiplier",
+      "number": -18.031841
+     }
+    }
+   ],
+   "scaledStat": null,
+   "pointRating": 550,
+   "patinaMax": 0,
+   "targeting": "CasterAnchored",
+   "ability": {
+    "name": "DEADLOCK",
+    "description": "BRAKES TO A STOP, THEN ROOTS YOUR SHIP FOR 6s WHILE PAINTING THE LOCKED TARGET WITH RED SIGHTLINES FROM EVERY PROJECTILE TURRET. FIRES A SYNCHRONIZED VOLLEY OUT TO SENSOR RANGE THAT DEALS UP TO 3.5× DAMAGE WITH DISTANCE AND STOPS ON THE FIRST SHIP OR OBSTACLE. GENERATES HEAT ON FIRE. BREAKING LINE OF SIGHT, SCRAMMING, OR CANCELLING TRIGGERS A 15s COOLDOWN."
+   },
+   "art": null,
+   "minBreachTier": 0
+  },
+  {
+   "def": "280689819779304144",
+   "name": "B.M.O.C.",
+   "item": "1435949892280106872",
+   "modifiers": [
+    {
+     "stat": "SalvageLuck",
+     "operation": "Multiply",
+     "tier": 4,
+     "min": "70778",
+     "max": "75366",
+     "scope": "ShipWide",
+     "row": {
+      "label": "SALVAGE LUCK",
+      "value": "8-15",
+      "unit": "%",
+      "tone": "Positive",
+      "id": "SalvageLuck",
+      "number": null
+     },
+     "minRow": {
+      "label": "SALVAGE LUCK",
+      "value": "+8%",
+      "unit": null,
+      "tone": "Positive",
+      "id": "SalvageLuck",
+      "number": 7.998657
+     },
+     "maxRow": {
+      "label": "SALVAGE LUCK",
+      "value": "+15%",
+      "unit": null,
+      "tone": "Positive",
+      "id": "SalvageLuck",
+      "number": 14.99939
+     }
+    },
+    {
+     "stat": "AffinityXpGain",
+     "operation": "Multiply",
+     "tier": 4,
+     "min": "69468",
+     "max": "73400",
+     "scope": "ShipWide",
+     "row": {
+      "label": "AFFINITY XP",
+      "value": "6-12",
+      "unit": "%",
+      "tone": "Positive",
+      "id": "AffinityXpGain",
+      "number": null
+     },
+     "minRow": {
+      "label": "AFFINITY XP",
+      "value": "+6%",
+      "unit": null,
+      "tone": "Positive",
+      "id": "AffinityXpGain",
+      "number": 5.999756
+     },
+     "maxRow": {
+      "label": "AFFINITY XP",
+      "value": "+12%",
+      "unit": null,
+      "tone": "Positive",
+      "id": "AffinityXpGain",
+      "number": 11.999512
+     }
+    }
+   ],
+   "scaledStat": null,
+   "pointRating": 25,
+   "patinaMax": 0,
+   "targeting": "CasterAnchored",
+   "ability": null,
+   "art": null,
+   "minBreachTier": 0
   }
  ]
 }

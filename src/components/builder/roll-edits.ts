@@ -38,13 +38,17 @@ import {
   type RollSubject,
   type Slot,
 } from "./rules";
+import { isArtifactRarity } from "#/lib/engine/roll-ranges";
 
 const raw = (value: number) => String(Math.round(value));
 
-/** The roll a freshly fitted item has: Standard (or its first quality), Normal, identified, bare. */
-export function defaultRoll(subject: RollSubject): OpenRoll {
+/**
+ * The roll a freshly fitted item has: Standard (or its first quality), Normal, identified, bare. What the game never
+ * makes Normal (a Visage ship, an item that only drops as its artifact) starts at the first rarity it does come in.
+ */
+export function defaultRoll(cat: BuilderCatalog, subject: RollSubject): OpenRoll {
   const qualities = qualityOptions(subject);
-  return bare({
+  const roll = bare({
     quality: qualities.includes("Standard") ? "Standard" : (qualities[0] ?? "Standard"),
     rarity: "Normal",
     modifiers: [],
@@ -60,6 +64,8 @@ export function defaultRoll(subject: RollSubject): OpenRoll {
     harmonicSet: null,
     scaledStat: null,
   });
+  const rarities = rarityOptions(cat, subject, roll);
+  return rarities.includes("Normal") ? roll : setRarity(cat, subject, roll, rarities[0] ?? "Normal");
 }
 
 /** No modifiers, ports, references, type or copy: what Faction-issue gear and authored grants hold. */
@@ -165,6 +171,7 @@ function settleRarity(cat: BuilderCatalog, subject: RollSubject, roll: OpenRoll)
   if (isGrantOnly(subject, roll) || roll.quality === "Faction") return bare(roll);
   switch (roll.rarity) {
     case "Artifact":
+    case "Visage":
     case "Regalia":
       return applyTemplate(cat, roll);
     case "Harmonic": {
@@ -199,21 +206,26 @@ function withoutReferences(roll: OpenRoll, rarity: string): OpenRoll {
   };
 }
 
+/** The roll at another rarity, with the first artifact or regalia piece the item has for it. */
+function atRarity(cat: BuilderCatalog, subject: RollSubject, roll: OpenRoll, rarity: string): OpenRoll {
+  const next = withoutReferences(roll, rarity);
+  if (isArtifactRarity(rarity)) return { ...next, artifact: artifactOptions(cat, subject)[0]?.def ?? null };
+  if (rarity === "Regalia") return { ...next, regalia: regaliaOptions(cat, subject)[0]?.def ?? null };
+  return next;
+}
+
 export function setQuality(cat: BuilderCatalog, subject: RollSubject, roll: OpenRoll, quality: string): OpenRoll {
   if (roll.quality === quality || !qualityOptions(subject).includes(quality)) return roll;
   let next: OpenRoll = { ...roll, quality };
   if (quality === "Faction") next = bare({ ...next, rarity: "Normal" });
   const rarities = rarityOptions(cat, subject, next);
-  if (!rarities.includes(next.rarity)) next = withoutReferences(next, rarities.includes("Normal") ? "Normal" : (rarities[0] ?? "Normal"));
+  if (!rarities.includes(next.rarity)) next = atRarity(cat, subject, next, rarities.includes("Normal") ? "Normal" : (rarities[0] ?? "Normal"));
   return settleRarity(cat, subject, next);
 }
 
 export function setRarity(cat: BuilderCatalog, subject: RollSubject, roll: OpenRoll, rarity: string): OpenRoll {
   if (roll.rarity === rarity || !rarityOptions(cat, subject, roll).includes(rarity)) return roll;
-  let next = withoutReferences(roll, rarity);
-  if (rarity === "Artifact") next = { ...next, artifact: artifactOptions(cat, subject)[0]?.def ?? null };
-  if (rarity === "Regalia") next = { ...next, regalia: regaliaOptions(cat, subject)[0]?.def ?? null };
-  return settleRarity(cat, subject, next);
+  return settleRarity(cat, subject, atRarity(cat, subject, roll, rarity));
 }
 
 /** Applies an authored grant's roll: its quality and rarity, bare. */

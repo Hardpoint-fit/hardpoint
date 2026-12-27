@@ -663,6 +663,7 @@ a.chip:hover {
 .accent-regalia { color: var(--tier-regalia-base); }
 .accent-harmonic { color: var(--tier-harmonic-base); }
 .accent-heretical { color: var(--tier-heretical-base); }
+.accent-visage { color: var(--tier-visage-base); }
 .accent-quality-faction { color: rgb(255, 107, 107); }
 .accent-quality-flawed { color: var(--tier-standard-text); }
 .accent-quality-standard { color: rgba(217, 217, 217, 0.6); }

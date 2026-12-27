@@ -115,7 +115,7 @@ export function newFit(cat: BuilderCatalog, hullDef: string): OpenFit | null {
   if (!subject) return null;
   return {
     version: FIT_VERSION,
-    hull: { def: hullDef, roll: edits.defaultRoll(subject), patina: 0 },
+    hull: { def: hullDef, roll: edits.defaultRoll(cat, subject), patina: 0 },
     progression: { xp: cat.catalog.atlas.levelXp[0] ?? 0, atlasRevision: 0, nodes: [], sigilPoints: 0, sigilRegion: null },
     modules: [],
     ammo: [],
@@ -214,7 +214,7 @@ function place(cat: BuilderCatalog, state: BuilderState, fit: OpenFit, held: Hel
   }
   const subject = moduleSubject(cat, held.source.def);
   if (!subject) return state;
-  const module: OpenModule = { item: { def: subject.def, roll: edits.defaultRoll(subject), patina: 0 }, row: anchor.row, col: anchor.col, rotation: held.rotation };
+  const module: OpenModule = { item: { def: subject.def, roll: edits.defaultRoll(cat, subject), patina: 0 }, row: anchor.row, col: anchor.col, rotation: held.rotation };
   const index = fit.modules.length;
   const payload = ammoOptions(cat.items.get(subject.def))[0];
   const next: OpenFit = {
@@ -246,7 +246,7 @@ export function reduce(cat: BuilderCatalog, state: BuilderState, action: Builder
     case "changeHull": {
       const subject = hullSubject(cat, action.hull);
       if (!subject || action.hull === fit.hull.def) return state;
-      return { ...withFit(state, { ...fit, hull: { def: action.hull, roll: edits.defaultRoll(subject), patina: 0 }, slotOverrides: [] }), held: null, selected: null };
+      return { ...withFit(state, { ...fit, hull: { def: action.hull, roll: edits.defaultRoll(cat, subject), patina: 0 }, slotOverrides: [] }), held: null, selected: null };
     }
     case "select": {
       const target = action.target;
