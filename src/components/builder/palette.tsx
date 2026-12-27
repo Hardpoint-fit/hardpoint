@@ -1,6 +1,6 @@
 // Every item in the build that can go on the grid, searchable and filtered by slot, module type and
 // category, each with its game icon and the hardpoint it needs. An item that fits nowhere on the fit as
-// it stands is dimmed, and its tooltip says why. Hovering or focusing one shows its tooltip: description
+// it stands is dimmed, and its tooltip says why; ONLY WHAT FITS leaves those out. Hovering or focusing one shows its tooltip: description
 // and the stat lines of its plainest roll. Clicking or tapping an item takes it in hand over a spot where
 // it fits; dragging takes it straight onto the grid; Enter (keyboard) places it with the arrow keys.
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
@@ -81,6 +81,23 @@ function distinct(items: readonly CatalogItem[], read: (item: CatalogItem) => st
   return [...new Set(items.map(read))].sort();
 }
 
+export type PaletteFilters = { query: string; slotType: string; moduleType: string; category: string; /** Leave out what fits nowhere now. */ onlyFits: boolean };
+
+/** The items the palette lists, by name. `nowhere` holds those that fit nowhere on the fit as it stands. */
+export function paletteItems(items: readonly CatalogItem[], { query, slotType, moduleType, category, onlyFits }: PaletteFilters, nowhere: ReadonlyMap<string, string>): CatalogItem[] {
+  const words = query.trim().toUpperCase().split(/\s+/).filter(Boolean);
+  return items
+    .filter(
+      (item) =>
+        (!onlyFits || !nowhere.has(item.def)) &&
+        (slotType === ALL || item.slotType === slotType) &&
+        (moduleType === ALL || item.moduleType === moduleType) &&
+        (category === ALL || item.category === category) &&
+        words.every((word) => item.name.includes(word) || enumWords(item.moduleType).includes(word) || enumWords(item.slotType).includes(word)),
+    )
+    .sort((a, b) => a.name.localeCompare(b.name) || a.def.localeCompare(b.def));
+}
+
 /** The hardpoint an item needs, worded: NEEDS: SUBSYSTEM HARDPOINT. Null when any fittable cell will do. */
 function needsOf(cat: BuilderCatalog, def: string): string | null {
   const hardpoint = requiredHardpoint(cat, def);
@@ -109,6 +126,7 @@ export function Palette({
   const [slotType, setSlotType] = useState(ALL);
   const [moduleType, setModuleType] = useState(ALL);
   const [category, setCategory] = useState(ALL);
+  const [onlyFits, setOnlyFits] = useState(false);
   const [tip, setTip] = useState<{ def: string; anchor: DOMRect } | null>(null);
   const show = (def: string) => (event: { currentTarget: HTMLElement }) => setTip({ def, anchor: event.currentTarget.getBoundingClientRect() });
   const hide = () => setTip(null);
@@ -124,18 +142,10 @@ export function Palette({
     return reasons;
   }, [cat, fit, items]);
 
-  const shown = useMemo(() => {
-    const words = query.trim().toUpperCase().split(/\s+/).filter(Boolean);
-    return items
-      .filter(
-        (item) =>
-          (slotType === ALL || item.slotType === slotType) &&
-          (moduleType === ALL || item.moduleType === moduleType) &&
-          (category === ALL || item.category === category) &&
-          words.every((word) => item.name.includes(word) || enumWords(item.moduleType).includes(word) || enumWords(item.slotType).includes(word)),
-      )
-      .sort((a, b) => a.name.localeCompare(b.name) || a.def.localeCompare(b.def));
-  }, [items, query, slotType, moduleType, category]);
+  const shown = useMemo(
+    () => paletteItems(items, { query, slotType, moduleType, category, onlyFits }, nowhere),
+    [items, query, slotType, moduleType, category, onlyFits, nowhere],
+  );
 
   const filter = (label: string, value: string, set: (value: string) => void, options: string[]) => (
     <label className="field">
@@ -169,6 +179,10 @@ export function Palette({
           {filter("TYPE", moduleType, setModuleType, moduleTypes)}
           {filter("CATEGORY", category, setCategory, categories)}
         </div>
+        <label className="check">
+          <input type="checkbox" checked={onlyFits} onChange={(event) => setOnlyFits(event.target.checked)} />
+          ONLY WHAT FITS
+        </label>
       </div>
       <p className="note">CLICK OR TAP AN ITEM, THEN THE GRID. DRAGGING WORKS TOO.</p>
       <ul className="palette__list" aria-label="Items">
@@ -217,7 +231,7 @@ export function Palette({
           </li>
           );
         })}
-        {shown.length === 0 && <li className="note">NO ITEMS MATCH.</li>}
+        {shown.length === 0 && <li className="note">{onlyFits ? "NOTHING HERE FITS NOW. REMOVE A MODULE, OR TURN OFF ONLY WHAT FITS." : "NO ITEMS MATCH."}</li>}
       </ul>
       {tip && !holding && cat.items.get(tip.def) && (
         <PaletteTip item={cat.items.get(tip.def)!} anchor={tip.anchor} needs={needsOf(cat, tip.def)} nowhere={nowhere.get(tip.def) ?? null} />

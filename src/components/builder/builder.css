@@ -363,7 +363,7 @@
 .palette__list {
   display: flex;
   /* Clear of the filters above it and the bar below. */
-  max-height: calc(100vh - 390px);
+  max-height: calc(100vh - 415px);
   min-height: 200px;
   flex-direction: column;
   gap: 2px;
