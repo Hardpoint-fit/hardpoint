@@ -1219,14 +1219,17 @@ a.chip:hover {
   list-style: none;
 }
 
+/* A card's four parts (link, author, counts, tags) sit on rows shared with its neighbours, so each lines up across. */
 .fit-card {
   --cut: 8px;
   --card-edge: var(--panel-border);
   --card-fill: var(--strip-card-bg);
   position: relative;
   isolation: isolate;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  align-items: start;
   gap: var(--spacing-sm);
   padding: var(--spacing-lg);
 }
@@ -1314,6 +1317,11 @@ a.chip:hover {
   background: var(--surface-default);
 }
 
+/* The art comes in any proportion; a square box keeps a tall icon from stretching the strip. */
+.fit-card__module .item-icon {
+  aspect-ratio: 1;
+}
+
 .fit-card__module-count {
   position: absolute;
   right: 0;
@@ -1344,7 +1352,6 @@ a.chip:hover {
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-sm);
-  margin-top: auto;
 }
 
 .fit-card__counts {
