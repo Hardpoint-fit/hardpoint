@@ -3,15 +3,17 @@
 // causes them (createComment, publishFit, recordEvaluation call the notify* helpers with their own
 // transaction) and are never about the actor's own action. They are deleted with what they point at:
 // the foreign keys cascade on delete, and hiding or unpublishing a fit, or hiding or tombstoning a
-// comment, deletes them in the same statement as the change (queries.ts). Every read below also keeps
-// only rows whose fit is published and whose comment, if any, is visible, so nothing leaks if a path
-// that should have deleted a row did not. A pilot reads and marks only their own rows: user_id is in
+// comment, deletes them in the same statement as the change (queries.ts); making a fit unlisted deletes what
+// told followers of it. Every read below also keeps only rows whose fit is shared (and published, for what
+// followers were told) and whose comment, if any, is visible, so nothing leaks if a path that should have
+// deleted a row did not. A pilot reads and marks only their own rows: user_id is in
 // every WHERE.
 //
 // Runs under plain `node` through the re-evaluation job, so it stays erasable TypeScript with explicit
 // .ts import paths.
 import type { Queryable } from "./db.ts";
 import { decodeNotificationCursor, encodeNotificationCursor } from "./filters.ts";
+import { sharedSql } from "./visibility.ts";
 
 export type NotificationKind = "comment" | "reply" | "follow_fit" | "fit_broken";
 
@@ -38,7 +40,7 @@ export const UNREAD_DISPLAY_CAP = 99;
 // Writes that belong to another event: call them inside that event's transaction.
 
 /**
- * A new comment on a published fit: `comment` to the fit's author, and `reply` to the author of the comment
+ * A new comment on a shared fit: `comment` to the fit's author, and `reply` to the author of the comment
  * replied to. Never to the commenter, and a pilot who is both the fit's author and the parent's author gets
  * the reply only. A retried write inserts nothing twice (the unique index).
  */
@@ -49,7 +51,7 @@ export async function notifyComment(
   await db.query(
     `INSERT INTO notifications (user_id, kind, fit_id, comment_id, actor_user_id)
      SELECT author_user_id, 'comment', id, $2::bigint, $3 FROM fits
-     WHERE id = $1 AND status = 'published' AND author_user_id <> $3 AND author_user_id IS DISTINCT FROM $4::text
+     WHERE id = $1 AND ${sharedSql("status")} AND author_user_id <> $3 AND author_user_id IS DISTINCT FROM $4::text
      ON CONFLICT DO NOTHING`,
     [input.fitId, input.commentId, input.actorUserId, input.parentAuthorUserId],
   );
@@ -74,7 +76,7 @@ export async function notifyFollowers(db: Queryable, input: { fitId: string; aut
 }
 
 /**
- * A verdict was just stored for `buildSha`. If it is invalid, the fit is published, and the fit's most recent
+ * A verdict was just stored for `buildSha`. If it is invalid, the fit is shared, and the fit's most recent
  * verdict on any other build was valid, the fit broke on this build: tell its author, once per (fit, build).
  * Call it after the verdict row is stored, in the same transaction.
  */
@@ -83,7 +85,7 @@ export async function notifyBroken(db: Queryable, input: { fitId: string; buildS
   await db.query(
     `INSERT INTO notifications (user_id, kind, fit_id, build_sha)
      SELECT f.author_user_id, 'fit_broken', f.id, $2 FROM fits f
-     WHERE f.id = $1 AND f.status = 'published'
+     WHERE f.id = $1 AND ${sharedSql("f.status")}
        AND (SELECT e.valid FROM fit_evaluations e WHERE e.fit_id = f.id AND e.build_sha <> $2
             ORDER BY e.evaluated_at DESC, e.build_sha LIMIT 1) IS TRUE
      ON CONFLICT DO NOTHING`,
@@ -94,11 +96,12 @@ export async function notifyBroken(db: Queryable, input: { fitId: string; buildS
 // ---------------------------------------------------------------------------------------------------
 // Reads and the pilot's own read markers
 
-// A notification is shown only while its fit is published and its comment (if any) is visible: not hidden,
-// not a tombstone, and not under a hidden top-level comment.
+// A notification is shown only while its fit is shared and its comment (if any) is visible: not hidden,
+// not a tombstone, and not under a hidden top-level comment. What followers were told is shown only while the fit is
+// published: an unlisted fit's address isn't given to them.
 const VISIBLE_FROM = `
   FROM notifications n
-  JOIN fits f ON f.id = n.fit_id AND f.status = 'published'
+  JOIN fits f ON f.id = n.fit_id AND ${sharedSql("f.status")} AND (f.status = 'published' OR n.kind <> 'follow_fit')
   LEFT JOIN fit_comments c ON c.id = n.comment_id
   LEFT JOIN fit_comments cp ON cp.id = c.parent_id`;
 const VISIBLE_WHERE = `

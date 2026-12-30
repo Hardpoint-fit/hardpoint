@@ -152,7 +152,7 @@ try {
   }
   results.push("== engine up");
   await check(up, "/healthz");
-  await check(up, "/", { has: ["SHIP FITS", "Scarab cipher brawler", "Old build regalia runner", "OUTDATED", "CHECKING ON NEW BUILD", "SCARAB", "ALICE"], lacks: ["Unfinished idea", "ISN&#x27;T ANSWERING"] });
+  await check(up, "/", { has: ["SHIP FITS", "Scarab cipher brawler", "Old build regalia runner", "OUTDATED", "CHECKING ON NEW BUILD", "SCARAB", "ALICE"], lacks: ["Unfinished idea", "Squad only runner", "ISN&#x27;T ANSWERING"] });
   await check(up, "/?role=Destroyer&sort=new", { has: ["Scarab cipher brawler"] });
   await check(up, "/?role=Interceptor", { has: ["NO FITS MATCH"] });
   await check(up, "/?current=1", { has: ["Scarab cipher brawler"], lacks: ["Old build regalia runner"] });
@@ -174,8 +174,14 @@ try {
   // The share card fetches the art it draws from the API's internal address, never the public one.
   assert.ok(stub.requests.some((request) => request.path.startsWith("/v1/art/") && request.path.endsWith("@2x.webp")), "the share card read art from the API");
   await check(up, `/fits/${ids.draft}`, { status: 404 });
+  // A link-only fit: its address opens it for anyone, away from search engines, and no list or search names it.
+  await check(up, `/fits/${ids.unlisted}`, { has: ["Squad only runner", "LINK ONLY", "SHARED BY LINK", 'name="robots" content="noindex, nofollow"'] });
+  await check(up, `/fits/${ids.unlisted}/opengraph-image`, { type: "image/png" });
+  await check(up, `/fits/new?from=${ids.unlisted}`, { has: ["LOADING THE CATALOG"] });
+  await check(up, `/fits/${ids.showcase}`, { lacks: ['name="robots"', "LINK ONLY"] });
+  for (const search of ["q=squad", "tag=squad"]) await check(up, `/?${search}`, { has: ["NO FITS MATCH"], lacks: ["Squad only runner"] });
   await check(up, "/fits/nosuchfit0", { status: 404, has: ["NOTHING HERE"] });
-  await check(up, `/u/${ALICE_ID}`, { has: ["ALICE", "Scarab cipher brawler", "UPVOTES RECEIVED", "pilot-avatar--none"], lacks: ["Unfinished idea"] });
+  await check(up, `/u/${ALICE_ID}`, { has: ["ALICE", "Scarab cipher brawler", "UPVOTES RECEIVED", "pilot-avatar--none"], lacks: ["Unfinished idea", "Squad only runner"] });
   await check(up, "/u/user_nobody", { status: 404, has: ["NOTHING HERE"] });
   await check(up, "/admin/reports", { status: 404 });
   await check(up, "/admin/pilots", { status: 404 });

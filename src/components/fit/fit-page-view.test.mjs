@@ -208,17 +208,38 @@ test("browse cards show hull, title, author, counts and the outdated badge", asy
   assert.match(renderToStaticMarkup(h(FitCards, { cards: [{ ...showcase, modules: twice }], empty: "" })), /<span class="fit-card__module-count">x2<\/span>/);
 });
 
-test("the author sees delete (and unpublish when published) on their fit; others do not; a tombstone hides its text", async () => {
-  const asAlice = await renderFit(stub.url, ids.showcase, signedIn(ALICE));
-  assert.match(asAlice, />DELETE FIT</);
-  assert.match(asAlice, />UNPUBLISH</);
+test("the author chooses who can see their fit, and gets its link once others can open it; nobody else sees the choice", async () => {
+  const chosen = (html) => [...html.matchAll(/aria-pressed="true">(ONLY YOU|LINK ONLY|EVERYONE)</g)].map((match) => match[1]);
+  const pages = { draft: ["ONLY YOU"], unlisted: ["LINK ONLY"], showcase: ["EVERYONE"] };
+  for (const [name, expected] of Object.entries(pages)) {
+    const html = await renderFit(stub.url, ids[name], signedIn(ALICE));
+    assert.match(html, /aria-label="Who can see it"/);
+    assert.deepEqual(chosen(html), expected, name);
+    assert.equal(count(html, ">COPY LINK<"), name === "draft" ? 0 : 1, name);
+  }
+  for (const viewer of [signedIn(BOB), anonymous(true), anonymous(false)]) {
+    for (const id of [ids.showcase, ids.unlisted]) assert.doesNotMatch(await renderFit(stub.url, id, viewer), /WHO CAN SEE IT|COPY LINK|>ONLY YOU</);
+  }
+});
+
+test("a link-only fit opens for others with its badge and a note, and takes votes, bookmarks, comments and reports", async () => {
+  const signedOut = await renderFit(stub.url, ids.unlisted, anonymous(true));
+  assert.match(signedOut, /<span class="badge badge--unlisted">LINK ONLY<\/span>/);
+  assert.match(signedOut, /SHARED BY LINK\. ONLY PEOPLE WITH THE LINK CAN OPEN IT\./);
+  assert.match(signedOut, /SIGN IN TO VOTE/);
+  const asBob = await renderFit(stub.url, ids.unlisted, signedIn(BOB));
+  for (const control of [">UPVOTE ", ">BOOKMARK<", ">POST<", ">REPORT FIT<"]) assert.ok(asBob.includes(control), control);
+  assert.doesNotMatch(await renderFit(stub.url, ids.unlisted, signedIn(ALICE)), /SHARED BY LINK/, "its author reads that from the choice");
+  assert.doesNotMatch(await renderFit(stub.url, ids.showcase, anonymous(true)), /SHARED BY LINK|badge--unlisted/);
+});
+
+test("the author sees delete on their fit; others do not; a tombstone hides its text", async () => {
+  assert.match(await renderFit(stub.url, ids.showcase, signedIn(ALICE)), />DELETE FIT</);
   const asBob = await renderFit(stub.url, ids.showcase, signedIn(BOB));
-  assert.doesNotMatch(asBob, /DELETE FIT|UNPUBLISH/);
+  assert.doesNotMatch(asBob, /DELETE FIT/);
   assert.match(asBob, />DELETE</, "BOB's own comment");
-  assert.doesNotMatch(await renderFit(stub.url, ids.showcase, anonymous(true)), />DELETE|UNPUBLISH/);
-  const draftHtml = await renderFit(stub.url, ids.draft, signedIn(ALICE));
-  assert.match(draftHtml, />DELETE FIT</);
-  assert.doesNotMatch(draftHtml, /UNPUBLISH/);
+  assert.doesNotMatch(await renderFit(stub.url, ids.showcase, anonymous(true)), />DELETE/);
+  assert.match(await renderFit(stub.url, ids.draft, signedIn(ALICE)), />DELETE FIT</);
 
   await db.query("UPDATE fit_comments SET body = '[deleted]', deleted_at = now() WHERE id = $1::bigint", [ids.comment]);
   try {
@@ -335,7 +356,16 @@ test("signed in, a published fit has a bookmark toggle that reads the pilot's ow
   assert.doesNotMatch(await renderFit(stub.url, ids.draft, signedIn(ALICE)), /BOOKMARK/, "a draft can't be bookmarked");
 });
 
-test("browse cards carry the bookmark toggle only for a signed-in viewer, and only on published fits", async () => {
+test("a pilot's own page labels their drafts and link-only fits, and only the shared ones take a bookmark", async () => {
+  const data = await loadBrowse(deps(stub.url), { author: ALICE.userId }, signedIn(ALICE));
+  const html = renderToStaticMarkup(h(PublicConfigProvider, { config: { apiUrl: stub.url, authEnabled: true } }, h(FitCards, { cards: data.cards, empty: "", canBookmark: true })));
+  const card = (title) => html.split("<li").find((each) => each.includes(title));
+  assert.match(card("Squad only runner"), /badge--unlisted">LINK ONLY<.*>BOOKMARK</);
+  assert.match(card("Unfinished idea"), /badge--draft">DRAFT</);
+  assert.doesNotMatch(card("Unfinished idea"), /BOOKMARK/);
+});
+
+test("browse cards carry the bookmark toggle only for a signed-in viewer", async () => {
   const data = await loadBrowse(deps(stub.url), {}, signedIn(BOB));
   const cards = (canBookmark) => renderToStaticMarkup(h(PublicConfigProvider, { config: { apiUrl: stub.url, authEnabled: true } }, h(FitCards, { cards: data.cards, empty: "", canBookmark })));
   assert.equal(count(cards(true), ">BOOKMARKED<"), 1, "the one BOB bookmarked");

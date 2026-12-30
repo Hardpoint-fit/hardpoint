@@ -3,13 +3,17 @@
 // The fit page's interactive controls. Each calls a server action and shows its refusal message
 // in place; the server renders NotConfigured instead of the write controls when sign-in is off.
 import { useState, useTransition, type FormEvent } from "react";
+import { CopyByHand, useCopyText } from "#/components/copy-text";
 import { MarkdownEditor } from "#/components/markdown-editor";
 import { BAN_REASON_MAX, COMMENT_MAX } from "#/lib/fits/limits";
+import { isShared, type FitStatus } from "#/lib/fits/visibility";
 import {
   addCommentAction,
   bookmarkAction,
   deleteCommentAction,
   deleteFitAction,
+  publishFitAction,
+  shareFitAction,
   unpublishFitAction,
   editCommentAction,
   moderateAction,
@@ -51,7 +55,7 @@ export function VoteButton({ fitId, votes, voted }: { fitId: string; votes: numb
   );
 }
 
-/** Toggles the signed-in pilot's bookmark on a published fit; the state shown is the server's last answer. */
+/** Toggles the signed-in pilot's bookmark on a shared fit; the state shown is the server's last answer. */
 export function BookmarkButton({ fitId, bookmarked }: { fitId: string; bookmarked: boolean }) {
   const [state, setState] = useState(bookmarked);
   const [problem, setProblem] = useState<string | null>(null);
@@ -260,23 +264,85 @@ export function DeleteFitButton({ fitId, then, go }: { fitId: string; then: stri
   );
 }
 
-/** Takes the pilot's published fit back to a draft; votes and comments are kept. */
-export function UnpublishButton({ fitId }: { fitId: string }) {
-  const [problem, setProblem] = useState<string | null>(null);
+/** The choices of WhoCanSee: what each is called, what it means for the fit, and the action that makes it so. */
+const AUDIENCES = [
+  { status: "draft", label: "ONLY YOU", means: "ONLY YOU CAN OPEN IT.", choose: unpublishFitAction },
+  { status: "unlisted", label: "LINK ONLY", means: "ANYONE WITH THE LINK CAN OPEN IT. NO LIST OR SEARCH SHOWS IT.", choose: shareFitAction },
+  { status: "published", label: "EVERYONE", means: "ANYONE CAN FIND IT ON THE SITE.", choose: publishFitAction },
+] as const;
+
+/**
+ * On the pilot's own fit: who can see it, and its link once others can open it. The page's status is the state shown;
+ * an action that changes it renders the page again. EVERYONE takes a second click, since a listed fit has been seen by
+ * the time it is taken back; votes and comments are kept whatever is chosen.
+ */
+export function WhoCanSee({ fitId, status }: { fitId: string; status: FitStatus }) {
+  const [confirming, setConfirming] = useState(false);
+  const [refusal, setRefusal] = useState<{ message: string; issues?: { message: string }[] } | null>(null);
   const [pending, start] = useTransition();
-  const unpublish = () =>
+  const { copied, byHand, copy } = useCopyText();
+  const run = (choose: (typeof AUDIENCES)[number]["choose"]) =>
     start(async () => {
-      setProblem(null);
-      const result = await unpublishFitAction(fitId);
-      if (!result.ok) setProblem(result.message);
+      setRefusal(null);
+      const result = await choose(fitId);
+      setConfirming(false);
+      if (!result.ok) setRefusal(result);
     });
   return (
-    <span className="flex flex-wrap items-center gap-2">
-      <button type="button" className="btn btn--quiet" disabled={pending} onClick={unpublish}>
-        UNPUBLISH
-      </button>
-      <Problem message={problem} />
-    </span>
+    <div className="flex flex-col gap-2" role="group" aria-label="Who can see it">
+      <div className="field">
+        WHO CAN SEE IT
+        <span className="choices">
+          {AUDIENCES.map((audience) => (
+            <button
+              key={audience.status}
+              type="button"
+              className={`btn btn--quiet ${audience.status === status ? "btn--on" : ""}`}
+              aria-pressed={audience.status === status}
+              disabled={pending}
+              onClick={() => {
+                if (audience.status === status) setConfirming(false);
+                else if (audience.status === "published") setConfirming(true);
+                else run(audience.choose);
+              }}
+            >
+              {audience.label}
+            </button>
+          ))}
+        </span>
+      </div>
+      {confirming ? (
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="note">THIS LISTS THE FIT FOR EVERYONE.</span>
+          <button type="button" className="btn" disabled={pending} onClick={() => run(publishFitAction)}>
+            PUBLISH
+          </button>
+          <button type="button" className="btn btn--quiet" disabled={pending} onClick={() => setConfirming(false)}>
+            CANCEL
+          </button>
+        </span>
+      ) : (
+        <span className="note">{AUDIENCES.find((audience) => audience.status === status)?.means}</span>
+      )}
+      {isShared(status) && !confirming && (
+        <button type="button" className="btn self-start" onClick={() => copy(`${window.location.origin}/fits/${fitId}`)}>
+          {copied ? "LINK COPIED" : "COPY LINK"}
+        </button>
+      )}
+      {byHand && <CopyByHand text={byHand} label="Link to this fit" />}
+      {refusal && (
+        <div className="note note--error" role="alert">
+          {refusal.message}
+          {refusal.issues && refusal.issues.length > 0 && (
+            <ul className="issues">
+              {refusal.issues.map((issue, i) => (
+                <li key={i}>{issue.message}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -404,7 +470,7 @@ export function BanControls({ userId, name, banned }: { userId: string; name: st
       ) : (
         <>
           <span className="note note--error">
-            {name} WILL NOT BE ABLE TO POST, VOTE, COMMENT OR SAVE{hideAll ? ". EVERY FIT AND COMMENT THEY PUBLISHED WILL BE HIDDEN" : ""}.
+            {name} WILL NOT BE ABLE TO POST, VOTE, COMMENT OR SAVE{hideAll ? ". EVERY FIT AND COMMENT OF THEIRS THAT OTHERS CAN SEE WILL BE HIDDEN" : ""}.
           </span>
           <span className="flex flex-wrap items-center gap-2">
             <button type="button" className="btn" disabled={pending} onClick={() => act(() => banPilotAction(userId, reason, hideAll))}>

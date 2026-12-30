@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { SIGN_IN_UNAVAILABLE_MESSAGE } from "#/lib/auth-errors";
 import type { Standing } from "#/lib/fits/standing";
+import { STATUS_LABELS, type FitStatus } from "#/lib/fits/visibility";
 import type { PageEngine } from "#/lib/site/loaders";
 
 export function Panel({
@@ -75,6 +76,11 @@ const STANDING_TEXT: Record<Standing, string> = {
 export function StandingBadge({ standing, quiet = false }: { standing: Standing; quiet?: boolean }) {
   if (quiet && standing === "current") return null;
   return <span className={`badge badge--${standing}`}>{STANDING_TEXT[standing]}</span>;
+}
+
+/** Who can see a fit, where that isn't plain from the page it is on. */
+export function StatusBadge({ status }: { status: FitStatus }) {
+  return <span className={`badge badge--${status}`}>{STATUS_LABELS[status]}</span>;
 }
 
 export function buildLabel(sha: string | null): string {

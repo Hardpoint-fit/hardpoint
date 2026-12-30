@@ -1,7 +1,8 @@
 // Reads of a fit's history. The rows are written by queries.ts (publishFit, updateFit) in the transaction
 // of the change they record, and are deleted with the fit (ON DELETE CASCADE). Reads here do not check who
 // may see the fit: callers read the fit through getFit first, so a revision follows the fit's own
-// visibility (a hidden fit's or another pilot's draft's revisions are never reachable without it).
+// visibility (a hidden fit's or another pilot's draft's revisions are never reachable without it). Only what was
+// saved while the fit was published is here: a draft's or an unlisted fit's saves append nothing.
 import type { Queryable } from "./db.ts";
 
 /** The history list shows at most this many, newest first; the newest is always among them. */

@@ -20,9 +20,11 @@ const revParam = (search: { rev?: string | string[] }) => (search.rev === undefi
 
 export async function generateMetadata({ params, searchParams }: { params: Params; searchParams: Search }): Promise<Metadata> {
   const { id } = await params;
-  // Always the latest: a revision is a read-only view of the same fit, kept out of search results.
+  // Always the latest: a revision is a read-only view of the same fit, kept out of search results. So is a fit that
+  // isn't listed here either, wherever its link was posted.
   const { data } = await load(id, null);
-  const robots = (await searchParams).rev === undefined ? undefined : { index: false, follow: true };
+  const listed = data.status !== "ok" || data.fit.status === "published";
+  const robots = !listed ? { index: false, follow: false } : (await searchParams).rev === undefined ? undefined : { index: false, follow: true };
   if (data.status !== "ok") return { title: "Fit · hardpoint.fit", robots };
   const hull = data.hull?.name ?? "Ship";
   const description = `${hull} fit by ${data.fit.authorName}: ${data.fit.votes} upvotes.`;

@@ -16,11 +16,12 @@ CREATE TABLE IF NOT EXISTS fits (
   tags text[] NOT NULL DEFAULT '{}',
   fit jsonb NOT NULL,
   created_build_sha text NOT NULL,
-  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published', 'hidden')),
+  -- Who can see it (visibility.ts). Its values, and which of them need published_at, are the CHECKs of schema 12 below.
+  status text NOT NULL DEFAULT 'draft',
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  published_at timestamptz,
-  CHECK (status = 'draft' OR published_at IS NOT NULL)
+  -- When it was first listed for everyone; kept when it is unpublished or made link-only.
+  published_at timestamptz
 );
 
 CREATE INDEX IF NOT EXISTS fits_published_idx ON fits (published_at DESC, id DESC) WHERE status = 'published';
@@ -226,8 +227,8 @@ END
 $trgm$;
 
 -- Bookmarks: one row per (pilot, fit). A bookmark is the pilot's own; the list on /bookmarks shows only
--- fits that are published now, so a fit that goes back to draft or is hidden drops out of it without losing
--- the row (it returns if the fit is published again).
+-- fits that are shared now (published or link-only), so a fit that goes back to draft or is hidden drops out of it
+-- without losing the row (it returns if the fit is shared again).
 CREATE TABLE IF NOT EXISTS fit_bookmarks (
   user_id text NOT NULL,
   fit_id text NOT NULL REFERENCES fits (id) ON DELETE CASCADE,
@@ -307,6 +308,23 @@ CREATE TABLE IF NOT EXISTS pilot_accounts (
   CHECK (account_id <> user_id)
 );
 
+-- Schema 12: link-only fits, status 'unlisted' (visibility.ts). `hidden_from` is set only while a fit that was unlisted
+-- is hidden, so that restoring it doesn't list it; a hidden fit without it was published. A fit that was never listed
+-- has no published_at, whether it is a draft, unlisted, or hidden from unlisted. This replaces the two CHECKs the table
+-- was first created with, under the names Postgres gave them. Checked first, so a later start skips it.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fits_hidden_from_check') THEN
+    ALTER TABLE fits
+      ADD COLUMN IF NOT EXISTS hidden_from text,
+      DROP CONSTRAINT IF EXISTS fits_status_check,
+      DROP CONSTRAINT IF EXISTS fits_check,
+      ADD CONSTRAINT fits_status_check CHECK (status IN ('draft', 'unlisted', 'published', 'hidden')),
+      ADD CONSTRAINT fits_hidden_from_check CHECK (hidden_from IS NULL OR (hidden_from = 'unlisted' AND status = 'hidden')),
+      ADD CONSTRAINT fits_published_at_check CHECK (published_at IS NOT NULL OR status IN ('draft', 'unlisted') OR hidden_from IS NOT NULL);
+  END IF;
+END $$;
+
 INSERT INTO schema_version (version) VALUES (1) ON CONFLICT DO NOTHING;
 INSERT INTO schema_version (version) VALUES (2) ON CONFLICT DO NOTHING;
 INSERT INTO schema_version (version) VALUES (3) ON CONFLICT DO NOTHING;
@@ -318,3 +336,4 @@ INSERT INTO schema_version (version) VALUES (8) ON CONFLICT DO NOTHING;
 INSERT INTO schema_version (version) VALUES (9) ON CONFLICT DO NOTHING;
 INSERT INTO schema_version (version) VALUES (10) ON CONFLICT DO NOTHING;
 INSERT INTO schema_version (version) VALUES (11) ON CONFLICT DO NOTHING;
+INSERT INTO schema_version (version) VALUES (12) ON CONFLICT DO NOTHING;

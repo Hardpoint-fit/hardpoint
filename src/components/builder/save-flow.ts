@@ -1,10 +1,11 @@
-// Saving and publishing from the builder, apart from React so the order of steps is tested. The first
+// Saving, sharing and publishing from the builder, apart from React so the order of steps is tested. The first
 // save of a new fit moves the address to its edit page in place (history.replaceState): the builder
 // stays mounted, so a publish refusal, its issues and the "SAVED." notice stay on screen.
 import type { EvaluationIssue } from "#/lib/engine/types";
+import type { FitStatus } from "#/lib/fits/visibility";
 import type { ActionResult, SavedFit } from "#/lib/site/actions-core";
 
-export type SavedState = { fitId: string | null; status: "draft" | "published" | "hidden" | null; updatedAt: string | null };
+export type SavedState = { fitId: string | null; status: FitStatus | null; updatedAt: string | null };
 
 /** Where the builder goes: `replace` changes the address without leaving the page, `push` leaves it. */
 export type Navigate = { replace(url: string): void; push(url: string): void };
@@ -17,6 +18,7 @@ type Steps = {
   saved: SavedState;
   dirty: boolean;
   save: (fitId: string | null) => Promise<ActionResult<{ fit: SavedFit }>>;
+  /** Opens the saved fit to others: to everyone, or to those with its link. */
   publish: (fitId: string) => Promise<ActionResult<{ fitId: string }>>;
   onSaved: (saved: SavedState) => void;
   navigate: Navigate;
@@ -25,7 +27,7 @@ type Steps = {
 export const editPath = (fitId: string) => `/fits/${fitId}/edit`;
 
 const savedNotice = (fit: SavedFit) =>
-  fit.evaluation === "skipped" ? "SAVED. THE ENGINE COULDN'T CHECK IT; IT IS CHECKED AGAIN BEFORE PUBLISHING." : "SAVED.";
+  fit.evaluation === "skipped" ? "SAVED. THE ENGINE COULDN'T CHECK IT; IT IS CHECKED AGAIN BEFORE ANYONE ELSE CAN SEE IT." : "SAVED.";
 
 async function saveStep(steps: Steps): Promise<{ saved: SavedState; notice: string } | { problem: Problem }> {
   const result = await steps.save(steps.saved.fitId);
@@ -41,7 +43,7 @@ export async function saveFlow(steps: Omit<Steps, "publish" | "dirty">): Promise
   return "problem" in result ? { problem: result.problem, notice: null } : { problem: null, notice: result.notice };
 }
 
-/** Saves first when there is anything unsaved, then publishes; a refusal comes back with its issues. */
+/** Saves first when there is anything unsaved, then publishes (or shares by link); a refusal comes back with its issues. */
 export async function publishFlow(steps: Steps): Promise<FlowResult> {
   let current = steps.saved;
   let notice: string | null = null;

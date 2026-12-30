@@ -8,7 +8,7 @@ import { getFit, listComments, listOpenReports } from "../fits/queries.ts";
 import { createTestDb } from "../fits/test-db.mjs";
 import * as core from "./actions-core.ts";
 import { getBan } from "../fits/bans.ts";
-import { addComment, banPilot, unbanPilot, bookmark, compareChoices, previewMarkdown, deleteComment, deleteFit, editBio, editComment, follow, publishFit, saveFit, unpublishFit, moderate, report, resolveReport, vote, DATABASE_DOWN_MESSAGE } from "./actions-core.ts";
+import { addComment, banPilot, unbanPilot, bookmark, compareChoices, previewMarkdown, deleteComment, deleteFit, editBio, editComment, follow, publishFit, saveFit, shareFit, unpublishFit, moderate, report, resolveReport, vote, DATABASE_DOWN_MESSAGE } from "./actions-core.ts";
 import { FIXTURES } from "../engine/stub-engine.mjs";
 import { listRevisions } from "../fits/revisions.ts";
 import { listBookmarks } from "../fits/bookmarks.ts";
@@ -150,12 +150,13 @@ test("comments and reports have their own budgets", async () => {
   assert.equal((await report(bob, { targetKind: "fit", targetId: ids.showcase, reason: "spam" })).ok, true);
 });
 
-test("delete and unpublish refuse without sign-in or a database, and spend the fit and comment budgets", async () => {
+test("delete, unpublish and sharing refuse without sign-in or a database, and spend the fit and comment budgets", async () => {
   const off = deps(authAs(ALICE.userId, { enabled: false }));
-  for (const result of [await deleteFit(off, { fitId: ids.showcase }), await unpublishFit(off, { fitId: ids.showcase }), await deleteComment(off, { id: ids.comment })]) {
+  for (const result of [await deleteFit(off, { fitId: ids.showcase }), await unpublishFit(off, { fitId: ids.showcase }), await shareFit(off, { fitId: ids.showcase }), await deleteComment(off, { id: ids.comment })]) {
     assert.equal(result.status, 503);
   }
   assert.equal((await deleteFit(deps(authAs(null)), { fitId: ids.showcase })).status, 401);
+  assert.equal((await shareFit(deps(authAs(null)), { fitId: ids.showcase })).status, 401);
   assert.equal((await deleteFit(deps(authAs(ALICE.userId), { database: { status: "unavailable" } }), { fitId: ids.showcase })).status, 503);
   assert.ok(await getFit(db, ids.showcase));
 
@@ -164,6 +165,7 @@ test("delete and unpublish refuse without sign-in or a database, and spend the f
   for (let i = 0; i < WRITE_BUDGETS.fit[0].limit; i++) await unpublishFit(alice, { fitId: ids.draft });
   const limited = await deleteFit(alice, { fitId: ids.draft });
   assert.equal(limited.status, 429);
+  assert.equal((await shareFit(alice, { fitId: ids.draft })).status, 429);
   assert.ok(await getFit(db, ids.draft, { viewer: { userId: ALICE.userId, isAdmin: false } }), "the refused delete wrote nothing");
 });
 
@@ -179,6 +181,24 @@ test("a pilot can delete and unpublish only their own fit; a forged id changes n
   assert.deepEqual(await deleteFit(alice, { fitId: ids.showcase }), { ok: true, fitId: ids.showcase });
   assert.equal((await deleteFit(alice, { fitId: ids.showcase })).status, 404);
   assert.deepEqual((await listOpenReports(db)).reports.filter((r) => r.target?.fitId === ids.showcase), []);
+});
+
+test("a pilot shares only their own fits by link, and saving one keeps it link-only with no history entry", async () => {
+  const bob = deps(authAs(BOB.userId));
+  assert.equal((await shareFit(bob, { fitId: ids.showcase })).status, 403);
+  assert.equal((await shareFit(bob, { fitId: ids.draft })).status, 404);
+  assert.equal((await getFit(db, ids.showcase)).status, "published");
+  const alice = deps(authAs(ALICE.userId));
+  for (const fitId of [ids.draft, ids.showcase]) {
+    assert.deepEqual(await shareFit(alice, { fitId }), { ok: true, fitId });
+    assert.equal((await getFit(db, fitId)).status, "unlisted", "open to anyone with the link");
+  }
+  const before = (await listRevisions(db, ids.showcase)).length;
+  const saved = await saveFit(alice, { fitId: ids.showcase, title: "Reworked", description: "", tags: [], note: "Private", fit: FIXTURES.fit });
+  assert.deepEqual([saved.ok, saved.fit?.status], [true, "unlisted"], JSON.stringify(saved));
+  assert.equal((await listRevisions(db, ids.showcase)).length, before);
+  assert.deepEqual(await unpublishFit(alice, { fitId: ids.showcase }), { ok: true, fitId: ids.showcase });
+  assert.equal(await getFit(db, ids.showcase), null, "the link is closed");
 });
 
 test("deleting a comment is the author's alone and spends the comment budget", async () => {
@@ -274,7 +294,7 @@ test("a too-long note is refused as a value and saves nothing; another pilot's f
   assert.equal((await getFit(db, ids.showcase)).title, "Scarab cipher brawler");
 });
 
-test("bookmarks need sign-in and a database, are idempotent, refuse unpublished fits, and spend their own budget", async () => {
+test("bookmarks need sign-in and a database, are idempotent, refuse fits that aren't shared, and spend their own budget", async () => {
   assert.equal((await bookmark(deps(authAs(BOB.userId, { enabled: false })), { fitId: ids.showcase, bookmarked: true })).status, 503);
   assert.equal((await bookmark(deps(authAs(null)), { fitId: ids.showcase, bookmarked: true })).status, 401);
   assert.equal((await bookmark(deps(authAs(BOB.userId), { database: { status: "unavailable" } }), { fitId: ids.showcase, bookmarked: true })).status, 503);
@@ -389,6 +409,7 @@ function everyCall() {
     report: (d) => report(d, { targetKind: "fit", targetId: ids.showcase, reason: "bad" }),
     saveFit: (d) => saveFit(d, { fitId: null, title: "New", description: "", tags: [], fit }),
     publishFit: (d) => publishFit(d, { fitId: ids.pending }),
+    shareFit: (d) => shareFit(d, { fitId: ids.pending }),
     unpublishFit: (d) => unpublishFit(d, { fitId: ids.pending }),
     deleteFit: (d) => deleteFit(d, { fitId: ids.pending }),
     follow: (d) => follow(d, { userId: ALICE.userId, following: true }),
@@ -501,6 +522,7 @@ test("publish refusals say whether the engine was unreachable, failed, or refuse
   const unreachable = await publishFit(via({ kind: "unavailable", message: "x" }), { fitId: ids.draft });
   assert.deepEqual([unreachable.reason, unreachable.status], ["engine", 503]);
   assert.match(unreachable.message, /can't be reached right now/);
+  assert.deepEqual(await shareFit(via({ kind: "unavailable", message: "x" }), { fitId: ids.draft }), unreachable, "sharing words it the same");
   const failed = await publishFit(via({ kind: "failed", message: "x" }), { fitId: ids.draft });
   assert.deepEqual([failed.reason, failed.status], ["engine", 502]);
   assert.match(failed.message, /^The fit check failed on the engine\./);

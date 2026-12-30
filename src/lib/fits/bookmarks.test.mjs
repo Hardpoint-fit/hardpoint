@@ -60,7 +60,7 @@ test("bookmarking is idempotent in both directions and keeps the first bookmark'
   assert.equal((await getFit(db, fit.id, { viewer: BOB })).viewerBookmarked, false);
 });
 
-test("only a published fit can be bookmarked; an unknown or malformed id is not found", async () => {
+test("only a shared fit can be bookmarked; an unknown or malformed id is not found", async () => {
   const fit = await published();
   const d = await draft();
   await rejects(setBookmark(db, { fitId: d.id, userId: BOB.userId, bookmarked: true }), "not_found");
@@ -72,7 +72,7 @@ test("only a published fit can be bookmarked; an unknown or malformed id is not 
   assert.equal((await db.query("SELECT count(*)::int AS n FROM fit_bookmarks")).rows[0].n, 0);
 });
 
-test("the list is the viewer's own, newest bookmark first, and only published fits", async () => {
+test("the list is the viewer's own, newest bookmark first, and only shared fits", async () => {
   const a = await published(ALICE, { title: "A" });
   const b = await published(ALICE, { title: "B" });
   const c = await published(CAROL, { title: "C" });

@@ -7,8 +7,8 @@ import type { FitPageData } from "#/lib/site/loaders";
 import type { PageViewer } from "#/lib/site/server";
 import { FittingGrid, ModifiedCellsLegend } from "#/components/grid/fitting-grid";
 import type { GridModule } from "#/components/grid/model";
-import { EngineBanner, NotConfigured, Panel, StandingBadge, buildLabel, count, formatDate } from "#/components/ui";
-import { BookmarkButton, CommentForm, DeleteComment, DeleteFitButton, EditComment, HideToggle, ReplyToggle, ReportButton, UnpublishButton, VoteButton } from "./controls";
+import { EngineBanner, NotConfigured, Panel, StandingBadge, StatusBadge, buildLabel, count, formatDate } from "#/components/ui";
+import { BookmarkButton, CommentForm, DeleteComment, DeleteFitButton, EditComment, HideToggle, ReplyToggle, ReportButton, VoteButton, WhoCanSee } from "./controls";
 import { Modifiers } from "./stats-table";
 import { HullSpecs, SPECS_PENDING } from "./hull-specs";
 import { SetBonusList } from "#/components/grid/module-special";
@@ -23,6 +23,7 @@ import { AtlasSummary } from "#/components/atlas/atlas-summary";
 import { FitAtlasMap } from "#/components/atlas/fit-atlas";
 import { budgetOf, indexAtlas, levelOf } from "#/components/atlas/atlas";
 import { statWords } from "#/lib/fits/stat-format";
+import { isShared } from "#/lib/fits/visibility";
 
 type Ready = Extract<FitPageData, { status: "ok" }>;
 
@@ -250,7 +251,7 @@ export function FitPageView({ data, viewer }: { data: Ready; viewer: PageViewer 
   // A revision with no verdict of its own has no stats to draw (only the latest does).
   const statsShown = revision === null || revision.statsShown;
   const fromHref = `/fits/new?from=${encodeURIComponent(fit.id)}${revision ? `&rev=${revision.number}` : ""}`;
-  const published = fit.status === "published";
+  const shared = isShared(fit.status);
   const own = viewer.authEnabled && viewer.userId !== null && viewer.userId === fit.authorUserId;
   const hullName = data.hull?.name ?? "UNKNOWN HULL";
   const rating = shown.reference?.rating ?? null;
@@ -302,8 +303,10 @@ export function FitPageView({ data, viewer }: { data: Ready; viewer: PageViewer 
               · {formatDate(fit.publishedAt ?? fit.updatedAt)}
             </div>
             <ForkNotes fork={data.fork} />
+            {own && fit.status !== "hidden" && <WhoCanSee fitId={fit.id} status={fit.status} />}
+            {!own && fit.status === "unlisted" && <span className="note">SHARED BY LINK. ONLY PEOPLE WITH THE LINK CAN OPEN IT.</span>}
             <div className="flex flex-wrap items-center gap-2">
-              {!published ? null : viewer.authEnabled ? (
+              {!shared ? null : viewer.authEnabled ? (
                 viewer.userId ? (
                   <>
                     <VoteButton fitId={fit.id} votes={fit.votes} voted={fit.viewerVoted} />
@@ -342,11 +345,10 @@ export function FitPageView({ data, viewer }: { data: Ready; viewer: PageViewer 
             </span>
             {own && (
               <span className="flex flex-wrap items-center gap-2">
-                {published && <UnpublishButton fitId={fit.id} />}
                 <DeleteFitButton fitId={fit.id} then={`/u/${encodeURIComponent(viewer.userId!)}`} />
               </span>
             )}
-            {published && viewer.authEnabled && viewer.userId && viewer.userId !== fit.authorUserId && (
+            {shared && viewer.authEnabled && viewer.userId && viewer.userId !== fit.authorUserId && (
               <ReportButton targetKind="fit" targetId={fit.id} label="REPORT FIT" />
             )}
             {viewer.isAdmin && fit.status !== "draft" && <HideToggle targetKind="fit" targetId={fit.id} hidden={fit.status === "hidden"} />}
@@ -359,7 +361,7 @@ export function FitPageView({ data, viewer }: { data: Ready; viewer: PageViewer 
             aside={
               <>
                 {statsShown && <StandingBadge standing={shown.standing} />}
-                {fit.status !== "published" && <span className={`badge badge--${fit.status}`}>{fit.status.toUpperCase()}</span>}
+                {fit.status !== "published" && <StatusBadge status={fit.status} />}
               </>
             }
           >
@@ -401,7 +403,7 @@ export function FitPageView({ data, viewer }: { data: Ready; viewer: PageViewer 
           </Panel>
           <FitAtlas progression={data.progression} catalog={engine.catalog} />
           {data.revisions.length > 0 && <History fitId={fit.id} revisions={data.revisions} viewing={revision?.number ?? null} />}
-          <Comments threads={data.comments} fitId={fit.id} viewer={viewer} open={published} />
+          <Comments threads={data.comments} fitId={fit.id} viewer={viewer} open={shared} />
         </div>
         <aside className="fit-layout__side">
           {!statsShown && (

@@ -26,6 +26,7 @@ import { getPilotProfile, type PilotProfile } from "../fits/pilots";
 import { getBan, isBanned, listPilots, type AdminPilot, type PilotBan } from "../fits/bans";
 import { getRevision, listRevisions, parseRevisionParam, type Revision, type RevisionSummary } from "../fits/revisions";
 import { shownEvaluation, standingOf, type Shown, type Standing } from "../fits/standing";
+import { isShared } from "../fits/visibility";
 import { buildGridModel, catalogLookups, type GridModel } from "#/components/grid/model";
 import { moduleInfos, type ModuleInfo } from "./module-search";
 import { alignSections, countModules, diffModules, type CompareSection, type ModuleDiff } from "../fits/compare";
@@ -215,7 +216,7 @@ export async function loadBrowse(
 
 export type BookmarksData = Unavailable | { status: "ok"; engine: PageEngine; cards: FitCard[]; nextCursor: string | null };
 
-/** The signed-in pilot's bookmarked fits that are published now, newest bookmark first. */
+/** The signed-in pilot's bookmarked fits that are shared now, newest bookmark first. */
 export async function loadBookmarks(deps: SiteDeps, params: SearchParamsInput, userId: string): Promise<BookmarksData> {
   const engine = await pageEngine(deps);
   const db = databaseOf(deps);
@@ -317,14 +318,14 @@ export type FitPageData =
       comments: CommentThread[];
       /** Where the fit was copied from (as far as this viewer may be told) and how many published fits were copied from it. */
       fork: ForkInfo;
-      /** Newest first; empty for a fit with no history (published before history existed, or still a draft). */
+      /** Newest first; empty for a fit with no history (published before history existed, or never published). */
       revisions: RevisionSummary[];
       /**
        * Set when the page shows one revision read-only (`?rev=N`): `fit` then carries that revision's words and
        * content, and `statsShown` says whether `shown` describes it (only the latest revision has a verdict).
        */
       revision: { number: number; of: number; statsShown: boolean; note: string | null; createdAt: string } | null;
-      /** Set for an outdated published fit: what the engine says is wrong with it on the current build. */
+      /** Set for an outdated shared fit: what the engine says is wrong with it on the current build. */
       broken: BrokenOnBuild | null;
       /** The shown fit's (or revision's) stored progression, for the ATLAS panel; null when the JSON holds none that can be read. */
       progression: OpenProgression | null;
@@ -343,12 +344,12 @@ export type BrokenIssue = {
 export type BrokenOnBuild = { issues: BrokenIssue[]; /** The build of the most recent valid verdict, if any. */ lastWorkedBuild: string | null };
 
 /**
- * The "broken on this build" panel's content: only for a published fit that is outdated (it passed on an
+ * The "broken on this build" panel's content: only for a shared fit that is outdated (it passed on an
  * earlier build and fails on the current one). Issues are the engine's stored ones for the current build;
  * each module is read from `moduleIndex` against the fit's modules and named by the catalog.
  */
 export function brokenOnBuild(fit: Pick<FitDetail, "status" | "fit">, shown: Pick<Shown, "standing" | "issues" | "reference">, catalog: Catalog | null): BrokenOnBuild | null {
-  if (fit.status !== "published" || shown.standing !== "outdated") return null;
+  if (!isShared(fit.status) || shown.standing !== "outdated") return null;
   const modules = isOpenFit(fit.fit) ? fit.fit.modules : [];
   const items = new Map((catalog?.items ?? []).map((item) => [item.def, item.name]));
   return {
@@ -401,7 +402,7 @@ export async function loadFitPage(deps: SiteDeps, id: string, viewer: Viewer, re
     const reachable = await guarded("probe", () => db.query("SELECT 1"));
     return reachable ? { status: "not_found", engine } : { status: "unavailable", engine };
   }
-  const comments = fit.status === "published" || viewer.isAdmin ? ((await guarded("comments", () => listComments(db, id, { viewer }))) ?? []) : [];
+  const comments = isShared(fit.status) || viewer.isAdmin ? ((await guarded("comments", () => listComments(db, id, { viewer }))) ?? []) : [];
   const fork = (await guarded("fork credit", () => getForkInfo(db, id, viewer))) ?? { credit: null, copies: 0 };
   const listed = await guarded("revisions", () => listRevisions(db, id));
   const revisions = listed ?? [];

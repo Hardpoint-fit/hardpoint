@@ -35,7 +35,7 @@ COPY --from=build --chown=app:app /build/src/lib/fits/migrate.mjs /build/src/lib
 # and use `pg` from the standalone node_modules. Start command: `node src/jobs/reevaluate.ts`.
 COPY --from=build --chown=app:app /build/src/jobs/reevaluate.ts ./src/jobs/
 COPY --from=build --chown=app:app /build/src/lib/engine/client.ts /build/src/lib/engine/catalog-resources.ts /build/src/lib/engine/types.ts /build/src/lib/engine/legacy-fit.ts /build/src/lib/engine/roll-ranges.ts ./src/lib/engine/
-COPY --from=build --chown=app:app /build/src/lib/fits/pool-db.ts /build/src/lib/fits/queries.ts /build/src/lib/fits/filters.ts /build/src/lib/fits/limits.ts /build/src/lib/fits/service.ts /build/src/lib/fits/notifications.ts ./src/lib/fits/
+COPY --from=build --chown=app:app /build/src/lib/fits/pool-db.ts /build/src/lib/fits/queries.ts /build/src/lib/fits/filters.ts /build/src/lib/fits/limits.ts /build/src/lib/fits/service.ts /build/src/lib/fits/notifications.ts /build/src/lib/fits/visibility.ts ./src/lib/fits/
 # The command that ties an old pilot to their game account, run by hand in the container (README, "Old pilots").
 # It shares pool-db.ts and queries.ts with the job.
 COPY --from=build --chown=app:app /build/src/lib/fits/link-pilot.mjs /build/src/lib/fits/accounts.ts ./src/lib/fits/

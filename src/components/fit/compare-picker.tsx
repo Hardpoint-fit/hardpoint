@@ -7,6 +7,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { compareChoicesAction } from "#/app/actions";
 import type { CompareChoice } from "#/lib/site/actions-core";
 import { compareHref, parseFitRef } from "#/lib/fits/compare";
+import { STATUS_LABELS } from "#/lib/fits/visibility";
 
 type Choices = { bookmarks: CompareChoice[]; mine: CompareChoice[] };
 
@@ -20,7 +21,7 @@ function ChoiceList({ title, choices, onPick }: { title: string; choices: Compar
           <li key={choice.id}>
             <button type="button" onClick={() => onPick(choice.id)}>
               {choice.title}
-              {choice.status !== "published" ? ` · ${choice.status.toUpperCase()}` : ""}
+              {choice.status !== "published" ? ` · ${STATUS_LABELS[choice.status]}` : ""}
             </button>
           </li>
         ))}

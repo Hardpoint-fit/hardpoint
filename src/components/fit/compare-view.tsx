@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { SpecRow } from "#/lib/engine/types";
 import type { CompareData, CompareSide } from "#/lib/site/loaders";
 import type { ModuleRow } from "#/lib/fits/compare";
-import { EngineBanner, Panel, StandingBadge } from "#/components/ui";
+import { EngineBanner, Panel, StandingBadge, StatusBadge } from "#/components/ui";
 import { ComparePickerForm } from "./compare-picker";
 
 type Ready = Extract<CompareData, { status: "ok" }>;
@@ -36,7 +36,7 @@ function Head({ side, label }: { side: CompareSide; label: string }) {
           </span>
           <span className="flex flex-wrap items-center gap-2">
             <StandingBadge standing={side.standing} />
-            {side.fitStatus !== "published" && <span className={`badge badge--${side.fitStatus}`}>{side.fitStatus.toUpperCase()}</span>}
+            {side.fitStatus !== "published" && <StatusBadge status={side.fitStatus} />}
             {side.rating !== null && <span className="rating">RATING {side.rating}</span>}
           </span>
           {side.statsNote && <span className="note note--error">{side.statsNote}</span>}

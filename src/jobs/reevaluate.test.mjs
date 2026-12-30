@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test, { after, before, beforeEach } from "node:test";
 import { createEngineClient } from "../lib/engine/client.ts";
 import { FIXTURES, deadEngineUrl, startStubEngine } from "../lib/engine/stub-engine.mjs";
-import { createFit, publishFit, updateFit } from "../lib/fits/queries.ts";
+import { createFit, publishFit, unlistFit, updateFit } from "../lib/fits/queries.ts";
 import { createTestDb, sampleFit } from "../lib/fits/test-db.mjs";
 import { describe, runReevaluation } from "./reevaluate.ts";
 
@@ -60,10 +60,11 @@ const rows = async (sha) =>
   (await db.query(`SELECT fit_id, valid, rating FROM fit_evaluations WHERE build_sha = $1 ORDER BY fit_id`, [sha])).rows;
 const run = (extra = {}) => runReevaluation({ db, engine, log: () => {}, sleep: async () => {}, ...extra });
 
-test("a new build re-evaluates every published fit, and only those", async () => {
+test("a new build re-evaluates every published and link-only fit, and only those", async () => {
   engineAt(NEW);
   const ids = [];
   for (let i = 0; i < 7; i++) ids.push((await publishedFit(`Fit ${i}`)).id);
+  await unlistFit(db, { id: ids[3], authorUserId: ALICE, buildSha: null });
   const draft = await createFit(db, { authorUserId: ALICE, authorName: "alice", title: "Draft", content: sampleFit(), buildSha: OLD });
   const hidden = await publishedFit("Hidden");
   await db.query(`UPDATE fits SET status = 'hidden' WHERE id = $1`, [hidden.id]);

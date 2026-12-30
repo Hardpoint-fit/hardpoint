@@ -142,6 +142,17 @@ export async function publishFitAction(fitId: unknown): Promise<core.ActionResul
   return result;
 }
 
+/** Makes the fit link-only: from a draft, or by taking a published one off the lists. */
+export async function shareFitAction(fitId: unknown): Promise<core.ActionResult<{ fitId: string }>> {
+  if (!isId(fitId)) return BAD_INPUT;
+  const result = await core.shareFit(actionDeps(), { fitId });
+  if (result.ok) {
+    revalidatePath(`/fits/${fitId}`);
+    revalidatePath("/");
+  }
+  return result;
+}
+
 export async function unpublishFitAction(fitId: unknown): Promise<core.ActionResult<{ fitId: string }>> {
   if (!isId(fitId)) return BAD_INPUT;
   const result = await core.unpublishFit(actionDeps(), { fitId });

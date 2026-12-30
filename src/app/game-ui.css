@@ -176,6 +176,19 @@
   background: var(--toggle-active-hover-bg);
 }
 
+/* A few choices of one thing, side by side in equal parts. */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.choices .btn {
+  flex: 1;
+  padding: 0 var(--spacing-md);
+  white-space: nowrap;
+}
+
 .link {
   color: var(--text-primary);
   text-decoration: none;
@@ -329,6 +342,11 @@ a.chip:hover {
 .badge--hidden {
   background: rgba(255, 153, 0, 0.12);
   color: var(--accent-orange);
+}
+
+.badge--unlisted {
+  background: rgba(107, 159, 255, 0.12);
+  color: var(--state-modified);
 }
 
 .rating {

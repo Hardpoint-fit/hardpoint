@@ -1,6 +1,7 @@
-// The re-evaluation job: when the game data API's build changes, every published fit needs a fresh verdict.
+// The re-evaluation job: when the game data API's build changes, every shared fit (published, or open by its link)
+// needs a fresh verdict.
 // Runs as a Railway cron service from the site's own image (see the README), reads the API's build from
-// /v1/status, and evaluates each published fit that has no verdict for it, or whose valid verdict for it was
+// /v1/status, and evaluates each shared fit that has no verdict for it, or whose valid verdict for it was
 // stored without hull specs (`sections`), modifier groups or their sources' stacked lines (`parts`), so those
 // fill in. Safe to run any time and to run twice: a fit whose row for the build is complete is never asked
 // about again, a refilled row stores all three (empty or null when the engine has none), so it isn't asked
@@ -41,7 +42,7 @@ export type JobOptions = {
 };
 
 export type JobOutcome =
-  /** Everything published has a verdict for the build. */
+  /** Every shared fit has a verdict for the build. */
   | "done"
   /** The engine failed or limited us for too long; the next run continues. */
   | "engine"

@@ -1,12 +1,13 @@
 // Bans. `pilot_bans` owns whether a pilot may write: one row per banned pilot, deleted to unban. Every signed-in
 // write in actions-core calls assertNotBanned first, so no write path can skip it; reads never consult it.
-// Banning can also hide everything the pilot published, in the same transaction, the way moderation hides one
+// Banning can also hide everything the pilot shared, in the same transaction, the way moderation hides one
 // fit or comment (its notifications go, its open reports close). Pure of Next, like queries.ts.
 import type { Db, Queryable } from "./db.ts";
 import { decodePilotCursor, encodePilotCursor, MAX_SEARCH_LENGTH } from "./filters.ts";
 import { BAN_REASON_MAX } from "./limits.ts";
 import { FitDataError } from "./queries.ts";
 import { safeAvatarUrl } from "./pilots.ts";
+import { HIDE_SET, sharedSql } from "./visibility.ts";
 
 export const BANNED_MESSAGE = "Your account is banned, so you can't post, vote, comment or save.";
 
@@ -67,15 +68,15 @@ export function validateBanReason(raw: string): string {
 export type HiddenContent = { fits: number; comments: number; reports: number };
 
 /**
- * Hides everything of the pilot's that others can see: published fits become hidden (drafts stay drafts, which
- * no one else sees), live comments become hidden (and with them their replies, as moderation hides one). The
+ * Hides everything of the pilot's that others can see: published and unlisted fits become hidden (drafts stay
+ * drafts, which no one else sees), live comments become hidden (and with them their replies, as moderation hides one). The
  * notifications about those fits and comments are deleted, as setFitHidden and setCommentHidden delete them, and
  * every open report about any of the pilot's fits or comments is resolved. One statement, one snapshot.
  */
 export async function hidePilotContent(db: Queryable, userId: string): Promise<HiddenContent> {
   const { rows } = await db.query<Row>(
     `WITH hid_fits AS (
-       UPDATE fits SET status = 'hidden' WHERE author_user_id = $1 AND status = 'published' RETURNING id
+       UPDATE fits SET ${HIDE_SET} WHERE author_user_id = $1 AND ${sharedSql("status")} RETURNING id
      ),
      hid_comments AS (
        UPDATE fit_comments SET hidden = true WHERE author_user_id = $1 AND NOT hidden AND deleted_at IS NULL RETURNING id

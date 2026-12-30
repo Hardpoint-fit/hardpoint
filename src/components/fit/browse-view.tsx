@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { toBrowseSearch, type BrowseQuery } from "#/lib/fits/filters";
 import type { FitCard } from "#/lib/site/loaders";
-import { StandingBadge, count } from "#/components/ui";
+import { isShared } from "#/lib/fits/visibility";
+import { StandingBadge, StatusBadge, count } from "#/components/ui";
 import { ItemIcon } from "#/components/item-text";
 import { BookmarkButton } from "#/components/fit/controls";
 
@@ -80,9 +81,9 @@ export function FitCardView({ card, canBookmark = false }: { card: FitCard; canB
               {card.atlas}
             </span>
           )}
-          {card.status !== "published" && <span className={`badge badge--${card.status}`}>{card.status.toUpperCase()}</span>}
+          {card.status !== "published" && <StatusBadge status={card.status} />}
           <StandingBadge standing={card.standing} quiet />
-          {canBookmark && card.status === "published" && <BookmarkButton fitId={card.id} bookmarked={card.bookmarked} />}
+          {canBookmark && isShared(card.status) && <BookmarkButton fitId={card.id} bookmarked={card.bookmarked} />}
         </span>
       </span>
       {card.tags.length > 0 && (

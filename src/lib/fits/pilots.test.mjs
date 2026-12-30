@@ -139,7 +139,7 @@ test("a schema 9 database (nullable, NULL copies) migrates and drops them; apply
   assert.equal((await target.query("SELECT count(*)::int AS n FROM schema_version WHERE version = 10")).rows[0].n, 1);
   await applySchema(target);
   assert.deepEqual(await copiedNameColumns(target), []);
-  assert.deepEqual((await target.query("SELECT max(version)::int AS v FROM schema_version")).rows, [{ v: 11 }]);
+  assert.deepEqual((await target.query("SELECT max(version)::int AS v FROM schema_version")).rows, [{ v: 12 }]);
   await target.close();
 });
 

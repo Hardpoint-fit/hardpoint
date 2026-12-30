@@ -1,20 +1,22 @@
 // A pilot's bookmarks. fit_bookmarks is the only owner of who bookmarked what; "viewerBookmarked" on a fit
 // summary is read from it per request, nothing is cached or counted. A bookmark is private to its pilot: no
-// read here returns anyone else's. Only a published fit can be bookmarked, and the list shows a bookmark only
-// while its fit is published, so a fit that is unpublished, hidden or deleted never appears in anyone's list
-// (a deleted fit's bookmarks go with it, ON DELETE CASCADE; the others come back if it is published again).
+// read here returns anyone else's. Only a shared fit (published, or unlisted and opened by its address) can be
+// bookmarked, and the list shows a bookmark only while its fit is shared, so a fit that is unpublished, hidden or
+// deleted never appears in anyone's list (a deleted fit's bookmarks go with it, ON DELETE CASCADE; the others come
+// back if it is shared again).
 import { decodeBookmarkCursor, encodeBookmarkCursor } from "./filters.ts";
 import type { Queryable } from "./db.ts";
 import { DEFAULT_PAGE_SIZE, FitDataError, MAX_PAGE_SIZE, mapSummary, summaryColumns, type FitPage } from "./queries.ts";
+import { sharedSql } from "./visibility.ts";
 
 const ID = /^[0-9A-Za-z]{10}$/;
 
 export type BookmarkResult = { bookmarked: boolean };
 
 /**
- * Sets whether `userId` has bookmarked a published fit. Idempotent: asking for the state they are already in
+ * Sets whether `userId` has bookmarked a shared fit. Idempotent: asking for the state they are already in
  * changes nothing (a second bookmark keeps the first's time, so the list order doesn't jump). Bookmarking a
- * fit that isn't published, or doesn't exist, is `not_found`; removing a bookmark always works.
+ * fit that isn't shared, or doesn't exist, is `not_found`; removing a bookmark always works.
  */
 export async function setBookmark(db: Queryable, input: { fitId: string; userId: string; bookmarked: boolean }): Promise<BookmarkResult> {
   if (!input.userId) throw new FitDataError("invalid", "Sign in to bookmark a fit.");
@@ -28,7 +30,7 @@ export async function setBookmark(db: Queryable, input: { fitId: string; userId:
   try {
     ({ rows } = await db.query(
       `INSERT INTO fit_bookmarks (fit_id, user_id)
-       SELECT id, $2 FROM fits WHERE id = $1 AND status = 'published' FOR KEY SHARE
+       SELECT id, $2 FROM fits WHERE id = $1 AND ${sharedSql("status")} FOR KEY SHARE
        ON CONFLICT (user_id, fit_id) DO NOTHING RETURNING fit_id`,
       [ID.test(input.fitId) ? input.fitId : "", input.userId],
     ));
@@ -37,9 +39,9 @@ export async function setBookmark(db: Queryable, input: { fitId: string; userId:
     throw error;
   }
   if (rows.length === 0) {
-    // Nothing inserted: already bookmarked (fine), or not a published fit.
+    // Nothing inserted: already bookmarked (fine), or not a shared fit.
     const { rows: held } = await db.query(
-      `SELECT 1 FROM fit_bookmarks b JOIN fits f ON f.id = b.fit_id WHERE b.fit_id = $1 AND b.user_id = $2 AND f.status = 'published'`,
+      `SELECT 1 FROM fit_bookmarks b JOIN fits f ON f.id = b.fit_id WHERE b.fit_id = $1 AND b.user_id = $2 AND ${sharedSql("f.status")}`,
       [ID.test(input.fitId) ? input.fitId : "", input.userId],
     );
     if (held.length === 0) throw new FitDataError("not_found", "No such fit.");
@@ -55,7 +57,7 @@ export type ListBookmarksOptions = {
 };
 
 /**
- * The pilot's bookmarked fits that are published now, newest bookmark first, in the browse cards' shape.
+ * The pilot's bookmarked fits that are shared now, newest bookmark first, in the browse cards' shape.
  * Ordered by (bookmarked at, fit id), a total order, so paging by cursor neither repeats nor skips a fit.
  */
 export async function listBookmarks(db: Queryable, options: ListBookmarksOptions): Promise<FitPage> {
@@ -66,7 +68,7 @@ export async function listBookmarks(db: Queryable, options: ListBookmarksOptions
      FROM fit_bookmarks b
      JOIN fits f ON f.id = b.fit_id
      JOIN pilots p ON p.user_id = f.author_user_id
-     WHERE b.user_id = $1::text AND f.status = 'published'
+     WHERE b.user_id = $1::text AND ${sharedSql("f.status")}
        ${cursor ? `AND (b.created_at, b.fit_id) < ($3::timestamptz, $4::text)` : ""}
      ORDER BY b.created_at DESC, b.fit_id DESC
      LIMIT ${size + 1}`,

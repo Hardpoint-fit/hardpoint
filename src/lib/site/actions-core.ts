@@ -11,7 +11,7 @@ import type { EvaluationIssue, OpenFit } from "../engine/types";
 import type { DatabaseState, Db } from "../fits/db";
 import { spendWriteBudget, type WriteAction } from "../fits/write-limits";
 import { slowDownMessage } from "../slow-down";
-import { publish as publishService, saveDraft, type FitServiceDeps, type Refusal } from "../fits/service";
+import { publish as publishService, saveDraft, shareByLink, type FitServiceDeps, type Refusal } from "../fits/service";
 import { listBookmarks, setBookmark } from "../fits/bookmarks";
 import { parseBrowseParams } from "../fits/filters";
 import { DESCRIPTION_MAX } from "../fits/limits";
@@ -147,7 +147,7 @@ export function markAllNotificationsRead(deps: ActionDeps): Promise<ActionResult
   return withAuthor(deps, "notifications read", { own: true }, async (db, author) => ({ ok: true, marked: await markAllRead(db, author.userId) }));
 }
 
-/** Bookmarks or un-bookmarks a published fit for the signed-in pilot. Idempotent, like vote. */
+/** Bookmarks or un-bookmarks a shared fit for the signed-in pilot. Idempotent, like vote. */
 export function bookmark(deps: ActionDeps, input: { fitId: string; bookmarked: boolean }): Promise<ActionResult<{ bookmarked: boolean }>> {
   return withAuthor(deps, "bookmark", { budget: "bookmark" }, async (db, author) => ({
     ok: true,
@@ -253,8 +253,8 @@ export type SavedFit = {
 
 /**
  * Saves the builder's fit as the author's draft (a new one, or an edit of theirs), with the engine's
- * verdict when it answers. Editing a published fit keeps it published, so the new content must pass, and
- * each such save appends a revision carrying the optional `note` ("what changed?"). `forkedFrom` is the fit a
+ * verdict when it answers. Editing a fit that is published or link-only keeps it so, and the new content must pass.
+ * Each save of a published one appends a revision carrying the optional `note` ("what changed?"). `forkedFrom` is the fit a
  * new fit was copied from; it is credit recorded on the first save only, and dropped when the source isn't
  * one the author may see.
  */
@@ -291,12 +291,20 @@ export function publishFit(deps: ActionDeps, input: { fitId: string }): Promise<
   });
 }
 
-/** Takes the author's own published fit back to a draft; votes and comments stay. */
+/** Makes the author's saved fit link-only. A draft must pass the engine first, as when publishing; a published fit just leaves the lists. */
+export function shareFit(deps: ActionDeps, input: { fitId: string }): Promise<ActionResult<{ fitId: string }>> {
+  return withAuthor(deps, "fit share", { budget: "fit" }, async (db, author) => {
+    const result = await shareByLink({ db, engine: deps.engine, catalog: deps.catalog }, { fitId: input.fitId, authorUserId: author.userId });
+    return result.ok ? { ok: true, fitId: result.fit.id } : serviceRefusal(result);
+  });
+}
+
+/** Takes the author's own published or link-only fit back to a draft; votes and comments stay. */
 export function unpublishFit(deps: ActionDeps, input: { fitId: string }): Promise<ActionResult<{ fitId: string }>> {
   return withAuthor(deps, "fit unpublish", { budget: "fit" }, async (db, author) =>
     (await unpublishFitRow(db, { id: input.fitId, authorUserId: author.userId }))
       ? { ok: true, fitId: input.fitId }
-      : refuse("not_found", 404, "No published fit of yours with that id."),
+      : refuse("not_found", 404, "No shared fit of yours with that id."),
   );
 }
 

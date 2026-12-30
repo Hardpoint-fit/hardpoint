@@ -1,4 +1,4 @@
-// Fit workflows that need both the database and the engine: saving a draft, publishing, re-evaluating.
+// Fit workflows that need both the database and the engine: saving, publishing, sharing by link, re-evaluating.
 // The engine decides validity, stats and rating; the database stores what it said. Nothing here
 // authenticates: every function takes the acting user's id as a parameter and trusts it. Callers (the
 // server actions of Task 5) must pass the id of the authenticated session user, never one from the request.
@@ -13,12 +13,14 @@ import {
   getFitForEvaluation,
   publishFit,
   recordEvaluation,
+  unlistFit,
   updateFit,
   type EvaluationInput,
   type FitDataErrorCode,
   type FitDetail,
 } from "./queries.ts";
 import type { Db } from "./db.ts";
+import { isShared } from "./visibility.ts";
 
 export type FitServiceDeps = {
   db: Db;
@@ -85,7 +87,7 @@ export function toEvaluationInput(response: EvaluationResponse): EvaluationInput
 }
 
 export const ENGINE_DOWN_MESSAGE =
-  "The engine can't be reached right now, so this fit can't be checked. Your draft is saved; try publishing again in a moment.";
+  "The engine can't be reached right now, so this fit can't be checked. Your draft is saved; try again in a moment.";
 
 export { ENGINE_FAILED_MESSAGE };
 
@@ -122,7 +124,7 @@ export type SaveDraftInput = {
   fit?: OpenFit;
   /** The build the author's catalog came from; used for a new draft when the engine can't be asked. */
   buildSha?: string | null;
-  /** "What changed?", recorded with the revision when this saves a published fit. Ignored for a draft. */
+  /** "What changed?", recorded with the revision when this saves a published fit. Ignored for any other. */
   note?: string | null;
   /** A new fit only: the fit it was copied from (createFit checks the author may see it). Ignored on an edit. */
   forkedFrom?: string | null;
@@ -130,14 +132,16 @@ export type SaveDraftInput = {
 
 const UNKNOWN_BUILD = "unknown";
 
-function dataRefusal(error: unknown): Refusal | null {
-  return error instanceof FitDataError ? { reason: error.code, message: error.message } : null;
+/** What the data layer refused, as a value; any other error is thrown on. */
+function refused(error: unknown): { ok: false } & Refusal {
+  if (error instanceof FitDataError) return { ok: false, reason: error.code, message: error.message };
+  throw error;
 }
 
 /**
  * Saves a draft whatever the engine says: an invalid fit is a draft the author is still working on. When
  * the engine answers, its verdict is stored with the fit; when it doesn't, the fit is stored with no
- * verdict. Editing a published fit's content needs a valid verdict (the data layer refuses otherwise), so
+ * verdict. Editing a shared fit's content needs a valid verdict (the data layer refuses otherwise), so
  * that is refused with `not_valid` while the engine is down or the new content is illegal.
  */
 export async function saveDraft({ db, engine }: Pick<FitServiceDeps, "db" | "engine">, input: SaveDraftInput): Promise<SaveDraftResult> {
@@ -175,9 +179,7 @@ export async function saveDraft({ db, engine }: Pick<FitServiceDeps, "db" | "eng
         });
     return { ok: true, fit, evaluation: evaluation ? "stored" : "skipped", engineError };
   } catch (error) {
-    const refusal = dataRefusal(error);
-    if (refusal) return { ok: false, ...refusal };
-    throw error;
+    return refused(error);
   }
 }
 
@@ -185,47 +187,68 @@ function invalid(message: string): never {
   throw new FitDataError("invalid", message);
 }
 
-export type PublishResult = { ok: true; fit: FitDetail } | ({ ok: false } & Refusal);
+export type ShareResult = { ok: true; fit: FitDetail } | ({ ok: false } & Refusal);
+
+/** The author's own fit, for a change of who can see it. A hidden fit is the moderators' to change. */
+async function ownFit(db: Db, input: { fitId: string; authorUserId: string }): Promise<ShareResult> {
+  const fit = await getFit(db, input.fitId, { viewer: { userId: input.authorUserId, isAdmin: false } });
+  if (!fit) return { ok: false, reason: "not_found", message: "No such fit." };
+  if (fit.authorUserId !== input.authorUserId || fit.status === "hidden") return { ok: false, reason: "forbidden", message: "You can't change who sees this fit." };
+  return { ok: true, fit };
+}
 
 /**
- * Publishes the author's fit, but only on the engine's say-so: the stored fit is evaluated now, against
- * the engine's current build, and published only if it is valid. If the engine can't answer, nothing
- * changes and the refusal says so (`reason: "engine"`). If it answers "invalid", the verdict is stored
- * (so the page can show the issues) and the refusal carries them.
+ * Whether a stored fit may be opened to others: it is evaluated now, against the engine's current build, and the
+ * build is returned if it is valid. If the engine can't answer, nothing changes and the refusal says so
+ * (`reason: "engine"`). If it answers "invalid", the verdict is stored (so the page can show the issues) and the
+ * refusal carries them. `done` words that refusal.
  */
-export async function publish({ db, engine, catalog }: FitServiceDeps, input: { fitId: string; authorUserId: string }): Promise<PublishResult> {
+async function checkStored({ db, engine, catalog }: FitServiceDeps, fitId: string, done: "published" | "shared"): Promise<{ ok: true; buildSha: string } | ({ ok: false } & Refusal)> {
+  // Content and revision read together: if the author edits while the engine thinks, the verdict is dropped.
+  const stored = await getFitForEvaluation(db, fitId);
+  if (!stored) return { ok: false, reason: "not_found", message: "No such fit." };
+
+  const result = await evaluateStored({ engine, catalog }, stored.fit as StoredFit);
+  if (!result.ok) return { ok: false, reason: "engine", message: engineRefusal(result.error), engineError: result.error };
+
+  const evaluation = toEvaluationInput(result.value);
+  const recorded = await recordEvaluation(db, fitId, evaluation, { revision: stored.revision });
+  if (!recorded) return { ok: false, reason: "not_valid", message: "This fit changed while it was being checked. Try again." };
+  if (!evaluation.valid) return { ok: false, reason: "invalid_fit", message: `This fit doesn't pass validation, so it can't be ${done}.`, issues: result.value.issues };
+  return { ok: true, buildSha: evaluation.buildSha };
+}
+
+/** Publishes the author's fit for everyone, but only on the engine's say-so (checkStored). */
+export async function publish(deps: FitServiceDeps, input: { fitId: string; authorUserId: string }): Promise<ShareResult> {
   try {
-    const current = await getFit(db, input.fitId, { viewer: { userId: input.authorUserId, isAdmin: false } });
-    if (!current) return { ok: false, reason: "not_found", message: "No such fit." };
-    if (current.authorUserId !== input.authorUserId || current.status === "hidden") {
-      return { ok: false, reason: "forbidden", message: "You can't publish this fit." };
-    }
-    // Content and revision read together: if the author edits while the engine thinks, the verdict is dropped.
-    const stored = await getFitForEvaluation(db, input.fitId);
-    if (!stored) return { ok: false, reason: "not_found", message: "No such fit." };
-
-    const result = await evaluateStored({ engine, catalog }, stored.fit as StoredFit);
-    if (!result.ok) return { ok: false, reason: "engine", message: engineRefusal(result.error), engineError: result.error };
-
-    const evaluation = toEvaluationInput(result.value);
-    const recorded = await recordEvaluation(db, input.fitId, evaluation, { revision: stored.revision });
-    if (!recorded) {
-      return { ok: false, reason: "not_valid", message: "This fit changed while it was being checked. Publish it again." };
-    }
-    if (!evaluation.valid) {
-      return {
-        ok: false,
-        reason: "invalid_fit",
-        message: "This fit doesn't pass validation, so it can't be published.",
-        issues: result.value.issues,
-      };
-    }
-    const fit = await publishFit(db, { id: input.fitId, authorUserId: input.authorUserId, buildSha: evaluation.buildSha });
-    return { ok: true, fit };
+    const own = await ownFit(deps.db, input);
+    if (!own.ok) return own;
+    const checked = await checkStored(deps, input.fitId, "published");
+    if (!checked.ok) return checked;
+    return { ok: true, fit: await publishFit(deps.db, { id: input.fitId, authorUserId: input.authorUserId, buildSha: checked.buildSha }) };
   } catch (error) {
-    const refusal = dataRefusal(error);
-    if (refusal) return { ok: false, ...refusal };
-    throw error;
+    return refused(error);
+  }
+}
+
+/**
+ * Makes the author's fit link-only (visibility.ts): a draft on the engine's say-so, like a publish. A published fit is
+ * taken off the lists without asking the engine, so a fit the current build broke, or an engine that is down, can't
+ * keep it public.
+ */
+export async function shareByLink(deps: FitServiceDeps, input: { fitId: string; authorUserId: string }): Promise<ShareResult> {
+  try {
+    const own = await ownFit(deps.db, input);
+    if (!own.ok) return own;
+    let buildSha: string | null = null;
+    if (!isShared(own.fit.status)) {
+      const checked = await checkStored(deps, input.fitId, "shared");
+      if (!checked.ok) return checked;
+      buildSha = checked.buildSha;
+    }
+    return { ok: true, fit: await unlistFit(deps.db, { id: input.fitId, authorUserId: input.authorUserId, buildSha }) };
+  } catch (error) {
+    return refused(error);
   }
 }
 

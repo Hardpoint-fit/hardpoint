@@ -6,14 +6,14 @@ import { createCatalogCache } from "../engine/catalog-cache.ts";
 import { createEngineClient } from "../engine/client.ts";
 import { createEngineMonitor } from "../engine/engine-state.ts";
 import { deadEngineUrl, startStubEngine } from "../engine/stub-engine.mjs";
-import { ANONYMOUS, createFit, deleteFit, publishFit, setFitHidden, unpublishFit, updateFit } from "../fits/queries.ts";
+import { ANONYMOUS, createComment, createFit, deleteComment, deleteFit, publishFit, recordEvaluation, setFitHidden, unpublishFit, updateFit } from "../fits/queries.ts";
 import { setBookmark } from "../fits/bookmarks.ts";
 import { toEvaluationInput } from "../fits/service.ts";
 import { FIXTURES } from "../engine/stub-engine.mjs";
 import { createTestDb } from "../fits/test-db.mjs";
 import { brokenOnBuild, loadAuthor, loadBookmarks, loadBrowse, loadBuilder, loadCompare, loadFitPage, loadPilots, loadReports, viewerIsAdmin } from "./loaders.ts";
 import { banPilot, unbanPilot } from "../fits/bans.ts";
-import { ALICE, BOB, CURRENT_SHA, seedSite } from "./seed.mjs";
+import { ALICE, BOB, CURRENT_SHA, OLD_SHA, seedSite } from "./seed.mjs";
 import { setFollow } from "../fits/pilots.ts";
 
 let db;
@@ -41,7 +41,7 @@ test("browse lists published fits with hull, author, counts and where each stand
   assert.equal(data.status, "ok");
   assert.equal(data.engine.state.status, "up");
   const byId = new Map(data.cards.map((card) => [card.id, card]));
-  assert.deepEqual([...byId.keys()].sort(), [ids.showcase, ids.removed, ids.pending].sort(), "drafts stay private");
+  assert.deepEqual([...byId.keys()].sort(), [ids.showcase, ids.removed, ids.pending].sort(), "drafts and link-only fits stay off the lists");
   const showcase = byId.get(ids.showcase);
   assert.equal(showcase.hullName, "SCARAB");
   assert.equal(showcase.authorName, "ALICE");
@@ -133,18 +133,39 @@ test("drafts are their author's; a missing fit is not found", async () => {
   assert.equal((await loadFitPage(deps, "../../etc", ANONYMOUS)).status, "not_found");
 });
 
-test("an author page lists that author's fits, and their drafts only to them", async () => {
+test("a link-only fit's page is whole for anyone who has its id, comments and broken-build panel included", async () => {
+  const deps = depsFor(stub.url);
+  const open = (viewer) => loadFitPage(deps, ids.unlisted, viewer);
+  const page = await open(ANONYMOUS);
+  assert.deepEqual([page.status, page.fit.status, page.shown.standing, page.grid.status], ["ok", "unlisted", "current", "ready"]);
+  assert.equal(page.broken, null);
+  const comment = await createComment(db, { fitId: ids.unlisted, authorUserId: BOB.userId, authorName: BOB.name, body: "Seen by link" });
+  await recordEvaluation(db, ids.unlisted, { ...toEvaluationInput(FIXTURES.evaluateValid), buildSha: OLD_SHA });
+  await recordEvaluation(db, ids.unlisted, { ...toEvaluationInput(FIXTURES.evaluateInvalid), buildSha: CURRENT_SHA });
+  try {
+    const later = await open(ANONYMOUS);
+    assert.deepEqual(later.comments.map((each) => each.body), ["Seen by link"]);
+    assert.equal(later.shown.standing, "outdated");
+    assert.notEqual(later.broken, null, "it says what broke, as a published fit does");
+  } finally {
+    await deleteComment(db, { id: comment.id, authorUserId: BOB.userId });
+    await db.query("DELETE FROM fit_evaluations WHERE fit_id = $1", [ids.unlisted]);
+    await recordEvaluation(db, ids.unlisted, { ...toEvaluationInput(FIXTURES.evaluateValid), buildSha: CURRENT_SHA });
+  }
+});
+
+test("an author page lists that author's fits, and their drafts and link-only fits only to them", async () => {
   const deps = depsFor(stub.url);
   const publicView = await loadAuthor(deps, ALICE.userId, {}, ANONYMOUS);
   assert.equal(publicView.status, "ok");
   assert.equal(publicView.pilot.name, "ALICE");
   assert.deepEqual(publicView.cards.map((card) => card.id), [ids.showcase]);
   const own = await loadAuthor(deps, ALICE.userId, {}, { userId: ALICE.userId, isAdmin: false });
-  assert.deepEqual(own.cards.map((card) => card.id).sort(), [ids.showcase, ids.draft].sort());
+  assert.deepEqual(own.cards.map((card) => card.id).sort(), [ids.showcase, ids.draft, ids.unlisted].sort());
   await db.query("UPDATE fits SET status = 'hidden' WHERE id = $1", [ids.showcase]);
   try {
     const ownHidden = await loadAuthor(deps, ALICE.userId, {}, { userId: ALICE.userId, isAdmin: false });
-    assert.deepEqual(ownHidden.cards.map((card) => [card.id, card.status]).sort(), [[ids.draft, "draft"], [ids.showcase, "hidden"]].sort());
+    assert.deepEqual(ownHidden.cards.map((card) => [card.id, card.status]).sort(), [[ids.draft, "draft"], [ids.unlisted, "unlisted"], [ids.showcase, "hidden"]].sort());
     assert.equal((await loadFitPage(deps, ids.showcase, { userId: ALICE.userId, isAdmin: false })).status, "ok", "the author opens their hidden fit");
     assert.equal((await loadFitPage(deps, ids.showcase, ANONYMOUS)).status, "not_found");
     assert.deepEqual((await loadAuthor(deps, ALICE.userId, {}, ANONYMOUS)).cards, []);

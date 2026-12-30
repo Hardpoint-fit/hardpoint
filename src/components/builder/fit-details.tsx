@@ -1,17 +1,18 @@
 "use client";
 
-// The fit's title, description and tags (the form a saved fit is edited with), saving and publishing
+// The fit's title, description and tags (the form a saved fit is edited with), saving, sharing and publishing
 // through the server actions, and the fit string in and out through the engine.
 import { useEffect, useState, useTransition, type Dispatch } from "react";
-import { publishFitAction, saveFitAction } from "#/app/actions";
+import { publishFitAction, saveFitAction, shareFitAction } from "#/app/actions";
 import { DeleteFitButton } from "#/components/fit/controls";
 import type { EngineClient } from "#/lib/engine/client";
 import { isEditableFit } from "#/lib/engine/open-fit";
 import type { OpenFit } from "#/lib/engine/types";
 import { MAX_TAGS, normalizeTags } from "#/lib/fits/filters";
 import { DESCRIPTION_MAX, REVISION_NOTE_MAX, TITLE_MAX } from "#/lib/fits/limits";
+import { STATUS_LABELS, isShared } from "#/lib/fits/visibility";
 import { MarkdownEditor } from "#/components/markdown-editor";
-import { NotConfigured, Panel } from "#/components/ui";
+import { NotConfigured, Panel, StatusBadge } from "#/components/ui";
 import { fitStringProblem } from "#/components/fit/copy-fit-string";
 import { saveHandover } from "./save-handover";
 import { normalizeFitString } from "./fit-string";
@@ -91,7 +92,7 @@ export function ImportFit({ engine, onImported, onCancel }: { engine: EngineClie
   );
 }
 
-/** Saving and publishing, shared by the builder's bar (the buttons) and FIT DETAILS (the issues, in full). */
+/** Saving, sharing and publishing, shared by the builder's bar (the buttons) and FIT DETAILS (the issues, in full). */
 export function useSaving({
   fit,
   meta,
@@ -148,7 +149,7 @@ export function useSaving({
   const pending = running || finishing;
   const published = saved.status === "published";
 
-  const run = (flow: (steps: Parameters<typeof publishFlow>[0]) => Promise<FlowResult>) => {
+  const run = (flow: (steps: Parameters<typeof publishFlow>[0]) => Promise<FlowResult>, publish = publishFitAction) => {
     if (!fit) return;
     setUntitled(!titled);
     if (!titled) return onUntitled();
@@ -156,7 +157,7 @@ export function useSaving({
       saved,
       dirty,
       save: (fitId: string | null) => saveFitAction(fitId, published ? { ...meta, note } : meta, fit, fitId === null ? forkedFrom : null),
-      publish: (fitId: string) => publishFitAction(fitId),
+      publish,
       onSaved,
       navigate,
     };
@@ -168,7 +169,7 @@ export function useSaving({
       if (result.problem === null) setNote("");
     });
   };
-  return { problem, notice, note, setNote, pending, published, save: () => run(saveFlow), publish: () => run(publishFlow) };
+  return { problem, notice, note, setNote, pending, published, save: () => run(saveFlow), share: () => run(publishFlow, shareFitAction), publish: () => run(publishFlow) };
 }
 
 export type Saving = ReturnType<typeof useSaving>;
@@ -194,7 +195,7 @@ export function FitDetails({
   const { problem, notice, note, setNote, published } = saving;
 
   return (
-    <Panel title="FIT DETAILS" aside={saved.status ? <span className={`badge badge--${saved.status}`}>{saved.status.toUpperCase()}</span> : undefined}>
+    <Panel title="FIT DETAILS" aside={saved.status ? <StatusBadge status={saved.status} /> : undefined}>
       <label className="field">
         TITLE
         <input className="input" data-fit-title="" value={meta.title} maxLength={TITLE_MAX} onChange={(event) => dispatch({ type: "meta", patch: { title: event.target.value } })} placeholder="NAME THIS FIT" />
@@ -255,7 +256,7 @@ export function FitDetails({
         {auth.enabled && auth.signedIn && auth.userId && saved.fitId !== null && (
           <DeleteFitButton fitId={saved.fitId} then={`/u/${encodeURIComponent(auth.userId)}`} go={(url) => navigate.push(url)} />
         )}
-        {published && <p className="note">CHANGES TO A PUBLISHED FIT MUST PASS THE ENGINE TO BE SAVED.</p>}
+        {saved.status && isShared(saved.status) && <p className="note">CHANGES TO A {STATUS_LABELS[saved.status]} FIT MUST PASS THE ENGINE TO BE SAVED.</p>}
         {notice && (
           <span className="note tone-positive" role="status">
             {notice}

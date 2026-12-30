@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test, { after, before, beforeEach } from "node:test";
 import { ENGINE_FAILED_MESSAGE, createEngineClient } from "../engine/client.ts";
 import { FIXTURES, deadEngineUrl, startStubEngine } from "../engine/stub-engine.mjs";
-import { getFit, updateFit } from "./queries.ts";
-import { publish, reevaluate, saveDraft, toEvaluationInput } from "./service.ts";
+import { getFit, setFitHidden, updateFit } from "./queries.ts";
+import { publish, reevaluate, saveDraft, shareByLink, toEvaluationInput } from "./service.ts";
 import { createTestDb } from "./test-db.mjs";
 
 const SHA = FIXTURES.evaluateValid.buildSha;
@@ -218,6 +218,43 @@ test("editing a published fit needs the engine: down or illegal is refused, lega
   assert.equal(same.ok, true);
   assert.equal(same.fit.status, "published");
   assert.equal(same.fit.evaluation.valid, true);
+});
+
+test("sharing a draft by link checks it with the engine first, as publishing does", async () => {
+  const { fit } = await draft(FIT, down);
+  const share = (engine, authorUserId = ALICE.authorUserId, fitId = fit.id) => shareByLink({ db, engine }, { fitId, authorUserId });
+  const offline = await share(down);
+  assert.deepEqual([offline.ok, offline.reason, offline.engineError.kind], [false, "engine", "unavailable"]);
+  assert.equal((await share(up, "user_bob")).reason, "not_found", "a draft is invisible to others");
+  assert.equal((await share(up, ALICE.authorUserId, "AAAAAAAAAA")).reason, "not_found");
+  assert.equal((await read(fit.id)).status, "draft");
+  const shared = await share(up);
+  assert.equal(shared.ok, true, JSON.stringify(shared));
+  assert.deepEqual([shared.fit.status, shared.fit.publishedAt, shared.fit.evaluation.buildSha], ["unlisted", null, SHA]);
+  assert.equal((await share(up, "user_bob")).reason, "forbidden");
+
+  const { fit: illegal } = await draft(OVERLAPPING, down);
+  const refused = await share(up, ALICE.authorUserId, illegal.id);
+  assert.deepEqual([refused.reason, refused.issues[0].kind], ["invalid_fit", "Overlap"]);
+  assert.match(refused.message, /can't be shared/);
+  const stored = await read(illegal.id);
+  assert.deepEqual([stored.status, stored.evaluation.valid], ["draft", false], "the verdict is stored for the page");
+});
+
+test("a published fit becomes link-only without asking the engine, so an outage can't keep it public", async () => {
+  const { fit } = await draft();
+  const own = { fitId: fit.id, authorUserId: ALICE.authorUserId };
+  assert.equal((await publish({ db, engine: up }, own)).ok, true);
+  const never = { evaluate: async () => assert.fail("the engine isn't asked") };
+  assert.equal((await shareByLink({ db, engine: never }, own)).fit.status, "unlisted");
+  assert.equal((await shareByLink({ db, engine: never }, own)).ok, true, "asking twice is fine");
+  // An edit of it keeps it link-only, and has to pass.
+  const edit = (content) => saveDraft({ db, engine: up }, { ...ALICE, fitId: fit.id, title: "Retitled", fit: content });
+  assert.equal((await edit(OVERLAPPING)).reason, "not_valid");
+  assert.equal((await edit(FIT)).fit.status, "unlisted");
+  assert.equal((await publish({ db, engine: up }, own)).fit.status, "published");
+  await setFitHidden(db, fit.id, true);
+  assert.equal((await shareByLink({ db, engine: up }, own)).reason, "forbidden", "a hidden fit is the moderators'");
 });
 
 test("reevaluate stores the engine's verdict for the current build, valid or not", async () => {

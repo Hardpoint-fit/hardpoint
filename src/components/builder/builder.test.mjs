@@ -108,9 +108,24 @@ test("the workspace opens on the hull picker, and on a fit draws the grid, palet
   const signedIn = render({ ...NEW, fit: FIXTURES.fit }, { enabled: true, signedIn: true });
   assert.match(signedIn, /SAVE DRAFT/);
   assert.match(signedIn, />PUBLISH</);
-  const editing = render({ ...NEW, fitId: ids.showcase, status: "published", fit: FIXTURES.fitShowcase }, { enabled: true, signedIn: true });
-  assert.match(editing, /SAVE CHANGES/);
-  assert.doesNotMatch(editing, />PUBLISH</);
+});
+
+test("the bar offers what the fit's status leaves to do: a draft can be shared by link or published, a link-only fit published", () => {
+  const offered = (status) => {
+    const start = { ...NEW, fitId: status && ids.showcase, status, fit: FIXTURES.fitShowcase };
+    const html = render(start, { enabled: true, signedIn: true });
+    return { html, buttons: ["SAVE DRAFT", "SAVE CHANGES", "SHARE BY LINK", "PUBLISH"].filter((label) => html.includes(`>${label}<`)) };
+  };
+  assert.deepEqual(offered(null).buttons, ["SAVE DRAFT", "SHARE BY LINK", "PUBLISH"]);
+  assert.deepEqual(offered("draft").buttons, ["SAVE DRAFT", "SHARE BY LINK", "PUBLISH"]);
+  const unlisted = offered("unlisted");
+  assert.deepEqual(unlisted.buttons, ["SAVE CHANGES", "PUBLISH"]);
+  assert.match(unlisted.html, /badge--unlisted">LINK ONLY</);
+  assert.match(unlisted.html, /CHANGES TO A LINK ONLY FIT MUST PASS THE ENGINE/);
+  assert.doesNotMatch(unlisted.html, /WHAT CHANGED\?/, "it keeps no history to write that in");
+  const published = offered("published");
+  assert.deepEqual(published.buttons, ["SAVE CHANGES"]);
+  assert.match(published.html, /WHAT CHANGED\?/);
 });
 
 test("the bar carries undo, redo and saving once, and a way to sign in when signed out", () => {

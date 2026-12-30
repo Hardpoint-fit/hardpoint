@@ -1010,7 +1010,8 @@
   overflow-wrap: anywhere;
 }
 
-.builder-bar__jumps {
+.builder-bar__jumps,
+.builder-bar__short {
   display: none;
 }
 
@@ -1056,5 +1057,24 @@
 
   .builder-bar .btn--quiet:disabled {
     opacity: 0.35;
+  }
+}
+
+@media (max-width: 520px) {
+  .builder-bar__full {
+    display: none;
+  }
+
+  .builder-bar__short {
+    display: inline;
+  }
+
+  .builder-bar__group {
+    flex-wrap: wrap;
+  }
+
+  /* The least a button takes; they share what is left of the row. */
+  .builder-bar__group .btn {
+    padding: 0 var(--spacing-xs);
   }
 }

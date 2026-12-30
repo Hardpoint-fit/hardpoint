@@ -23,12 +23,33 @@ Nothing here needs the monorepo, except re-syncing the files the site copies fro
 | --- | --- |
 | `/` | Browse. Filters and sort live in the URL (`hull`, `class`, `role`, `tag`, `current=1`, `sort`, `cursor`). |
 | `/fits/[id]` | A fit: the read-only grid, stats with their breakdowns, description, tags, votes, the fit string, comments. `opengraph-image` is its share card. |
-| `/u/[userId]` | An author's published fits (and their drafts, to them). |
+| `/u/[userId]` | An author's published fits (and, to them, their drafts and link-only fits). |
 | `/fly` | Test flight: fly a fit top-down against a stationary dummy. `?fit=<id>` flies a fit the viewer can see; with no id it flies what the builder's TEST FLIGHT button handed over in this browser. Kept out of search results. |
 | `/admin/reports` | Open reports with hide and resolve. A 404 for anyone but a moderator. |
 | `/admin/pilots` | Pilots, searched by name or user id: ban state, BAN (a reason, a confirm step, optionally hiding all their fits and comments) and UNBAN. Same access as `/admin/reports`. |
 
 Pages read through `src/lib/site/loaders.ts` and write through the server actions in `src/app/actions.ts` (work in `src/lib/site/actions-core.ts`). With the API down they render the stored verdicts under a banner; without a database they show an unavailable state. The grid is `src/components/grid/` (see its `geometry.ts` and `model.ts`); `scale.ts` owns its cell size, from the game's 48px up to 88px as its panel allows.
+
+## Who can see a fit
+
+`fits.status` decides it, and `src/lib/fits/visibility.ts` says what each value means:
+
+| Status | On the page | Who can open it | Where it is named |
+| --- | --- | --- | --- |
+| `draft` | ONLY YOU | Its author | Their own pages |
+| `unlisted` | LINK ONLY | Anyone who has its address | Their own pages, and the bookmarks of people who opened it |
+| `published` | EVERYONE | Anyone | Browse, search, the pilot's page and totals, followers' notifications |
+| `hidden` | HIDDEN | Its author, after a moderator took it down | Their own pages |
+
+A link-only fit takes votes, comments, bookmarks and reports like a published one. Its id is random, so its address can't be guessed, and its page asks search engines not to index it. The author shares by link from the builder's bar, and changes who can see the fit or copies its link under WHO CAN SEE IT on its page.
+
+- Opening a draft to others needs the engine's verdict. Taking a published fit off the lists doesn't, so an outage or a build that broke the fit can't keep it public.
+- The address stays the same through every change. Someone who had the link to a published fit can still open it once it is link-only; ONLY YOU closes it.
+- What is saved while a fit is link-only adds nothing to its history, which everyone would see if it were published later.
+- A copy of a link-only fit says BASED ON ANOTHER FIT, without its name or link.
+- A moderator who restores a hidden fit puts it back to what it was (`hidden_from`).
+
+A query that lists fits for other people asks for `status = 'published'`; one that serves someone who already has the fit's id asks for `sharedSql`. A place that gets this wrong the first way hides a link-only fit; the other way gives it away.
 
 ## Test flight
 
@@ -114,7 +135,7 @@ The first id must be an old one, starting with `user_`, and the second must not.
 
 ## Re-evaluation job
 
-When the game data API ships a new build, every published fit needs a fresh verdict. `src/jobs/reevaluate.ts` does that: it reads the build from the API's `/v1/status`, evaluates published (not hidden) fits that have no verdict for it in batches of 50 with at most 4 requests in flight, and stores each one through the same revision guard the site uses, so a fit edited meanwhile keeps its newer content. It is idempotent, logs counts only (never fit contents), waits out an API 429 (`Retry-After`, at most 5 waits), stops quietly if the API is down or erroring (exit 0; the next run continues), stops after 10 minutes, and exits 1 only when the database fails or `DATABASE_URL` / `GAME_DATA_API_INTERNAL_URL` is missing.
+When the game data API ships a new build, every published or link-only fit needs a fresh verdict. `src/jobs/reevaluate.ts` does that: it reads the build from the API's `/v1/status`, evaluates those fits (not drafts or hidden ones) that have no verdict for it in batches of 50 with at most 4 requests in flight, and stores each one through the same revision guard the site uses, so a fit edited meanwhile keeps its newer content. It is idempotent, logs counts only (never fit contents), waits out an API 429 (`Retry-After`, at most 5 waits), stops quietly if the API is down or erroring (exit 0; the next run continues), stops after 10 minutes, and exits 1 only when the database fails or `DATABASE_URL` / `GAME_DATA_API_INTERNAL_URL` is missing.
 
 It runs from the site's own image, with no build step: Node strips the types, and the image carries the job's few files next to the standalone `node_modules` (`pg`). On Railway it is the `reevaluate` service, built from the same repo and Dockerfile (Deploy, below), with:
 

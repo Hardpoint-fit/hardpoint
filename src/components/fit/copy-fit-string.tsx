@@ -8,6 +8,7 @@ import type { EngineError } from "#/lib/engine/client";
 import type { OpenFit } from "#/lib/engine/types";
 import { useEngine } from "#/lib/engine/use-engine";
 import { slowDownMessage } from "#/lib/slow-down";
+import { CopyByHand, useCopyText } from "#/components/copy-text";
 
 export const ENGINE_DOWN_FOR_STRINGS = "THE ENGINE CAN'T BE REACHED, SO FIT STRINGS CAN'T BE MADE OR READ RIGHT NOW.";
 
@@ -22,8 +23,7 @@ export function fitStringProblem(error: EngineError, refused: string): string {
 
 export function CopyFitString({ fit, label, quiet = false }: { fit: OpenFit; label: string; quiet?: boolean }) {
   const engine = useEngine();
-  const [copied, setCopied] = useState(false);
-  const [shown, setShown] = useState<string | null>(null);
+  const { copied, byHand, copy } = useCopyText();
   const [problem, setProblem] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const run = () =>
@@ -31,15 +31,7 @@ export function CopyFitString({ fit, label, quiet = false }: { fit: OpenFit; lab
       setProblem(null);
       const result = await engine.exportFitString(fit);
       if (!result.ok) return setProblem(fitStringProblem(result.error, "THE ENGINE CAN'T EXPORT THIS FIT"));
-      try {
-        await navigator.clipboard.writeText(result.value.fitString);
-        setCopied(true);
-        setShown(null);
-        setTimeout(() => setCopied(false), 2000);
-      } catch {
-        // No clipboard permission: show it to copy by hand.
-        setShown(result.value.fitString);
-      }
+      await copy(result.value.fitString);
     });
   return (
     <span className="flex flex-col gap-2">
@@ -49,7 +41,7 @@ export function CopyFitString({ fit, label, quiet = false }: { fit: OpenFit; lab
         </button>
         <span className="note">PASTE IT INTO THE FITTING PANEL IN GAME</span>
       </span>
-      {shown && <input className="input w-full normal-case" readOnly value={shown} onFocus={(event) => event.currentTarget.select()} aria-label="Fit string" />}
+      {byHand && <CopyByHand text={byHand} label="Fit string" />}
       {problem && (
         <span className="note note--error" role="alert">
           {problem}

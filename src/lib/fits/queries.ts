@@ -4,11 +4,13 @@
 // Rules this module owns:
 //  - hidden fits and comments never come back from a public read; an admin viewer sees them, and an
 //    author also sees their own drafts;
+//  - an unlisted fit is served to anyone who has its id and named to nobody else (visibility.ts says what
+//    each status lets others see);
 //  - a vote is one row per (fit, user): counts are computed by query, nothing is stored;
 //  - a pilot's name lives only in `pilots` (pilots.ts); fits and comments join it, and every write by a
 //    pilot first makes sure their row exists (ensurePilot);
 //  - fit_evaluations is a cache of the engine's verdict on the stored JSON for one build; changing a
-//    fit's content drops its cached rows, and a published fit can't hold content the engine rejected.
+//    fit's content drops its cached rows, and a shared fit can't hold content the engine rejected.
 import { randomBytes } from "node:crypto";
 import {
   decodeCursor,
@@ -21,11 +23,12 @@ import {
 import type { Db, Queryable } from "./db.ts";
 import { notifyBroken, notifyComment, notifyFollowers } from "./notifications.ts";
 import { COMMENT_MAX, DESCRIPTION_MAX, FIT_JSON_MAX_BYTES, REPORT_REASON_MAX, REVISION_NOTE_MAX, TITLE_MAX } from "./limits.ts";
+import { HIDE_SET, RESTORE_SET, isShared, sharedSql, type FitStatus } from "./visibility.ts";
 
 // ---------------------------------------------------------------------------------------------------
 // Types
 
-export type FitStatus = "draft" | "published" | "hidden";
+export type { FitStatus };
 
 /** Who is asking. Anonymous readers pass nothing. */
 export type Viewer = { userId: string | null; isAdmin: boolean };
@@ -225,7 +228,10 @@ function validateEvaluation(input: EvaluationInput): void {
 
 const BASE62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
-/** A 10-character URL-safe id (~59 bits). Rejection sampling keeps the alphabet uniform. */
+/**
+ * A 10-character URL-safe id (~59 bits). Rejection sampling keeps the alphabet uniform. It has to stay random: an
+ * unlisted fit's address is all that keeps it from other people.
+ */
 export function generateFitId(): string {
   let id = "";
   while (id.length < 10) {
@@ -399,8 +405,8 @@ export function mapSummary(row: Row): FitSummary {
 export type GetFitOptions = { viewer?: Viewer; buildSha?: string | null };
 
 /**
- * One fit, or null when it doesn't exist or this viewer may not see it. Published fits are public; the
- * author also sees their drafts; an admin sees everything, hidden included.
+ * One fit, or null when it doesn't exist or this viewer may not see it. Anyone who has its id sees a published or an
+ * unlisted fit; the author also sees their own drafts and hidden fits; an admin sees everything.
  */
 export async function getFit(db: Queryable, id: string, options: GetFitOptions = {}): Promise<FitDetail | null> {
   if (!ID.test(id)) return null;
@@ -409,7 +415,7 @@ export async function getFit(db: Queryable, id: string, options: GetFitOptions =
     `SELECT ${summaryColumns("$2", "$3")}, f.description, f.fit, f.created_build_sha
      FROM fits f JOIN pilots p ON p.user_id = f.author_user_id
      WHERE f.id = $1
-       AND (f.status = 'published' OR $4::boolean OR (f.status IN ('draft', 'hidden') AND f.author_user_id = $3::text))`,
+       AND (${sharedSql("f.status")} OR $4::boolean OR f.author_user_id = $3::text)`,
     [id, options.buildSha ?? null, viewer.userId, viewer.isAdmin],
   );
   const row = rows[0];
@@ -432,8 +438,8 @@ export type BrowseOptions = {
 };
 
 /**
- * Published fits (plus the viewer's own drafts when they browse their own author page), filtered and
- * sorted. Every sort orders by (score desc, time desc, id desc), a total order, so paging by cursor
+ * Published fits (plus the viewer's own drafts, unlisted and hidden fits when they browse their own author page),
+ * filtered and sorted. Every sort orders by (score desc, time desc, id desc), a total order, so paging by cursor
  * neither repeats nor skips a fit that wasn't changed between requests.
  */
 export async function browseFits(db: Queryable, options: BrowseOptions): Promise<FitPage> {
@@ -551,8 +557,8 @@ export type CreateFitInput = {
   /** The engine's verdict on `content` for `buildSha`, stored with the fit. */
   evaluation?: EvaluationInput;
   /**
-   * The fit this one was copied from. Recorded only when that fit exists and the author may see it (published,
-   * or their own); anything else stores no credit and is not an error.
+   * The fit this one was copied from. Recorded only when that fit exists and the author may see it (shared, or
+   * their own); anything else stores no credit and is not an error.
    */
   forkedFrom?: string | null;
 };
@@ -609,7 +615,7 @@ export async function createFit(db: Db, input: CreateFitInput): Promise<FitDetai
         const insertSql = (credit: boolean) =>
           `INSERT INTO fits (id, author_user_id, title, description, hull_item, tags, fit, created_build_sha, forked_from)
            VALUES ($1, $2, $3, $4, $5, $6::text[], $7::jsonb, $8,
-             ${credit ? "(SELECT s.id FROM fits s WHERE s.id = $9::text AND (s.status = 'published' OR s.author_user_id = $2) FOR KEY SHARE)" : "$9::text"})`;
+             ${credit ? `(SELECT s.id FROM fits s WHERE s.id = $9::text AND (${sharedSql("s.status")} OR s.author_user_id = $2) FOR KEY SHARE)` : "$9::text"})`;
         const source = input.forkedFrom && ID.test(input.forkedFrom) ? input.forkedFrom : null;
         const args = [id, input.authorUserId, title, description, hullItem, tags, json, input.buildSha];
         await tx.query("SAVEPOINT fork_credit");
@@ -643,15 +649,16 @@ export type UpdateFitInput = {
   /** New fit content. Drops the fit's cached evaluations; pass `evaluation` to store the new verdict. */
   content?: FitContent;
   evaluation?: EvaluationInput;
-  /** "What changed?", recorded with the revision a save of a published fit appends. Ignored for a draft. */
+  /** "What changed?", recorded with the revision a save of a published fit appends. Ignored for any other. */
   note?: string | null;
 };
 
 /**
- * Edits the author's own fit and keeps its id, votes and comments. A published fit can only change
- * content to something the engine accepted (`evaluation.valid`); unpublish it first to save a broken one.
+ * Edits the author's own fit and keeps its id, votes and comments. A shared fit (published or unlisted) can only
+ * change content to something the engine accepted (`evaluation.valid`); unpublish it first to save a broken one.
  * Hidden fits can't be edited. Every save of a published fit appends a revision (appendRevision) in the same
- * transaction; a draft's saves leave no history.
+ * transaction. The saves of a draft or an unlisted fit leave no history: it would be shown to everyone if the fit
+ * were published later.
  */
 export async function updateFit(db: Db, input: UpdateFitInput): Promise<FitDetail> {
   const title = input.title === undefined ? undefined : validateTitle(input.title);
@@ -667,8 +674,8 @@ export async function updateFit(db: Db, input: UpdateFitInput): Promise<FitDetai
     if (current.author_user_id !== input.authorUserId || current.status === "hidden") {
       throw new FitDataError("forbidden", "You can't edit this fit.");
     }
-    if (content && current.status === "published" && input.evaluation?.valid !== true) {
-      throw new FitDataError("not_valid", "A published fit can only change to a fit that passes validation.");
+    if (content && isShared(current.status) && input.evaluation?.valid !== true) {
+      throw new FitDataError("not_valid", "A fit others can open can only change to one that passes validation.");
     }
 
     await tx.query(
@@ -686,7 +693,7 @@ export async function updateFit(db: Db, input: UpdateFitInput): Promise<FitDetai
       await tx.query(`DELETE FROM fit_evaluations WHERE fit_id = $1`, [input.id]);
       if (input.evaluation) await insertEvaluation(tx, input.id, input.evaluation);
     }
-    // Only a note that will be stored is checked: a draft's save ignores it.
+    // Only a note that will be stored is checked: any other save ignores it.
     if (current.status === "published") {
       await appendRevision(tx, { fitId: input.id, buildSha: input.evaluation?.buildSha ?? null, note: validateRevisionNote(input.note) });
     }
@@ -698,26 +705,34 @@ export async function updateFit(db: Db, input: UpdateFitInput): Promise<FitDetai
   });
 }
 
+/** The author's own fit, locked, for a change of who can see it. A hidden fit is the moderators' to change. */
+async function lockOwnFit(tx: Queryable, input: { id: string; authorUserId: string }): Promise<{ status: FitStatus; published_at: unknown }> {
+  const { rows } = await tx.query<Row>(`SELECT author_user_id, status, published_at FROM fits WHERE id = $1 FOR UPDATE`, [input.id]);
+  const current = rows[0];
+  if (!current || !ID.test(input.id)) throw new FitDataError("not_found", "No such fit.");
+  if (current.author_user_id !== input.authorUserId || current.status === "hidden") {
+    throw new FitDataError("forbidden", "You can't change who sees this fit.");
+  }
+  return { status: current.status, published_at: current.published_at };
+}
+
+/** Refuses a fit the engine hasn't called valid on `buildSha`. */
+async function requireValid(tx: Queryable, input: { id: string; buildSha: string | null }): Promise<void> {
+  const { rows } = await tx.query(`SELECT 1 FROM fit_evaluations WHERE fit_id = $1 AND build_sha = $2 AND valid`, [input.id, input.buildSha]);
+  if (rows.length === 0) throw new FitDataError("not_valid", "Only a fit that passes validation can be shared.");
+}
+
 /**
- * Publishes the author's draft. Refused unless the engine's cached verdict for `buildSha` says the fit
- * is valid. Publishing again keeps the original publication time. Going from draft to published appends
+ * Publishes the author's draft or unlisted fit. Refused unless the engine's cached verdict for `buildSha` says the
+ * fit is valid. Publishing again keeps the original publication time. Going from either to published appends
  * a revision, including a re-publish after an unpublish; publishing a fit that is already published
  * changes nothing and appends none.
  */
 export async function publishFit(db: Db, input: { id: string; authorUserId: string; buildSha: string; note?: string | null }): Promise<FitDetail> {
   const note = validateRevisionNote(input.note);
   return db.transaction(async (tx) => {
-    const { rows } = await tx.query<Row>(`SELECT author_user_id, status, published_at FROM fits WHERE id = $1 FOR UPDATE`, [input.id]);
-    const current = rows[0];
-    if (!current || !ID.test(input.id)) throw new FitDataError("not_found", "No such fit.");
-    if (current.author_user_id !== input.authorUserId || current.status === "hidden") {
-      throw new FitDataError("forbidden", "You can't publish this fit.");
-    }
-    const { rows: valid } = await tx.query(
-      `SELECT 1 FROM fit_evaluations WHERE fit_id = $1 AND build_sha = $2 AND valid`,
-      [input.id, input.buildSha],
-    );
-    if (valid.length === 0) throw new FitDataError("not_valid", "Only a fit that passes validation can be published.");
+    const current = await lockOwnFit(tx, input);
+    await requireValid(tx, input);
     await tx.query(
       `UPDATE fits SET status = 'published', published_at = COALESCE(published_at, now()), updated_at = now() WHERE id = $1`,
       [input.id],
@@ -732,16 +747,35 @@ export async function publishFit(db: Db, input: { id: string; authorUserId: stri
 }
 
 /**
- * Takes the author's own published fit back to a draft. Votes and comments stay. `published_at` is kept
- * (the CHECK allows a draft to carry it): publishFit's COALESCE then restores the original publication
+ * Makes the author's own fit unlisted: open to anyone who has its address, named to nobody (visibility.ts). A draft
+ * needs a valid verdict for `buildSha`, like a publish. A published fit doesn't: this only narrows who finds it, so it
+ * is never refused, even for a fit the current build broke. What told followers about it is deleted; notices to the
+ * people already on its page stay. `published_at` is left alone, so a fit that was never listed is news to followers
+ * when it is published, and one that was returns to where it ranked. Appends no revision.
+ */
+export async function unlistFit(db: Db, input: { id: string; authorUserId: string; buildSha: string | null }): Promise<FitDetail> {
+  return db.transaction(async (tx) => {
+    const current = await lockOwnFit(tx, input);
+    if (!isShared(current.status)) await requireValid(tx, input);
+    if (current.status !== "unlisted") {
+      await tx.query(`UPDATE fits SET status = 'unlisted', updated_at = now() WHERE id = $1`, [input.id]);
+      await tx.query(`DELETE FROM notifications WHERE fit_id = $1 AND kind = 'follow_fit'`, [input.id]);
+    }
+    return (await getFit(tx, input.id, { viewer: { userId: input.authorUserId, isAdmin: false }, buildSha: input.buildSha }))!;
+  });
+}
+
+/**
+ * Takes the author's own shared fit (published or unlisted) back to a draft. Votes and comments stay. `published_at`
+ * is kept (the CHECK allows a draft to carry it): publishFit's COALESCE then restores the original publication
  * time on a re-publish, so the fit returns to where it ranked rather than jumping to the top as new.
- * A hidden fit is the moderators' to restore, so only status 'published' matches. Ownership is the WHERE.
+ * A hidden fit is the moderators' to restore, so it doesn't match. Ownership is the WHERE.
  */
 export async function unpublishFit(db: Queryable, input: { id: string; authorUserId: string }): Promise<boolean> {
   const { rows } = await db.query(
     `WITH gone AS (
        UPDATE fits SET status = 'draft', updated_at = now()
-       WHERE id = $1 AND author_user_id = $2 AND status = 'published' RETURNING id
+       WHERE id = $1 AND author_user_id = $2 AND ${sharedSql("status")} RETURNING id
      ),
      told AS (DELETE FROM notifications WHERE fit_id IN (SELECT id FROM gone))
      SELECT id FROM gone`,
@@ -777,16 +811,17 @@ export async function deleteFit(db: Queryable, input: { id: string; authorUserId
 }
 
 /**
- * Moderation: hides a published fit from every public read, or restores a hidden one. False if nothing changed.
- * Hiding deletes the fit's notifications in the same statement; restoring does not bring them back.
+ * Moderation: hides a shared fit from every public read, or restores a hidden one to what it was, published or
+ * unlisted. False if nothing changed. Hiding deletes the fit's notifications in the same statement; restoring does
+ * not bring them back.
  */
 export async function setFitHidden(db: Queryable, id: string, hidden: boolean): Promise<boolean> {
   const { rows } = await db.query(
     hidden
-      ? `WITH hid AS (UPDATE fits SET status = 'hidden' WHERE id = $1 AND status = 'published' RETURNING id),
+      ? `WITH hid AS (UPDATE fits SET ${HIDE_SET} WHERE id = $1 AND ${sharedSql("status")} RETURNING id),
            told AS (DELETE FROM notifications WHERE fit_id IN (SELECT id FROM hid))
          SELECT id FROM hid`
-      : `UPDATE fits SET status = 'published' WHERE id = $1 AND status = 'hidden' RETURNING id`,
+      : `UPDATE fits SET ${RESTORE_SET} WHERE id = $1 AND status = 'hidden' RETURNING id`,
     [id],
   );
   return rows.length > 0;
@@ -803,7 +838,7 @@ async function countVotes(db: Queryable, fitId: string): Promise<number> {
 }
 
 /**
- * Sets whether `userId` has voted for a published fit. Idempotent: asking for the state they're already
+ * Sets whether `userId` has voted for a shared fit. Idempotent: asking for the state they're already
  * in changes nothing, and a user has at most one vote per fit however often or concurrently they ask.
  * An author may vote for their own fit, once like anyone else.
  */
@@ -812,12 +847,12 @@ export async function setVote(db: Queryable, input: { fitId: string; userId: str
   if (input.voted) {
     const { rows } = await db.query(
       `INSERT INTO fit_votes (fit_id, user_id)
-       SELECT id, $2 FROM fits WHERE id = $1 AND status = 'published'
+       SELECT id, $2 FROM fits WHERE id = $1 AND ${sharedSql("status")}
        ON CONFLICT (fit_id, user_id) DO NOTHING RETURNING fit_id`,
       [input.fitId, input.userId],
     );
     if (rows.length === 0) {
-      const { rows: exists } = await db.query(`SELECT 1 FROM fits WHERE id = $1 AND status = 'published'`, [input.fitId]);
+      const { rows: exists } = await db.query(`SELECT 1 FROM fits WHERE id = $1 AND ${sharedSql("status")}`, [input.fitId]);
       if (exists.length === 0) throw new FitDataError("not_found", "No such fit.");
     }
   } else {
@@ -878,7 +913,7 @@ export async function createComment(db: Db, input: CreateCommentInput): Promise<
   if (parentId !== null && !NUMERIC_ID.test(parentId)) invalid("That comment can't be replied to.");
 
   return db.transaction(async (tx) => {
-    const { rows: fits } = await tx.query(`SELECT 1 FROM fits WHERE id = $1 AND status = 'published'`, [input.fitId]);
+    const { rows: fits } = await tx.query(`SELECT 1 FROM fits WHERE id = $1 AND ${sharedSql("status")}`, [input.fitId]);
     if (fits.length === 0) throw new FitDataError("not_found", "No such fit.");
     let parentAuthor: string | null = null;
     if (parentId !== null) {
@@ -1037,11 +1072,11 @@ export async function createReport(
 
   const { rows: target } =
     input.targetKind === "fit"
-      ? await db.query(`SELECT 1 FROM fits WHERE id = $1 AND status = 'published'`, [input.targetId])
+      ? await db.query(`SELECT 1 FROM fits WHERE id = $1 AND ${sharedSql("status")}`, [input.targetId])
       : NUMERIC_ID.test(input.targetId)
         ? await db.query(
             `SELECT 1 FROM fit_comments c JOIN fits f ON f.id = c.fit_id
-             WHERE c.id = $1::bigint AND NOT c.hidden AND c.deleted_at IS NULL AND f.status = 'published'`,
+             WHERE c.id = $1::bigint AND NOT c.hidden AND c.deleted_at IS NULL AND ${sharedSql("f.status")}`,
             [input.targetId],
           )
         : { rows: [] };
@@ -1149,8 +1184,8 @@ export async function getFitForEvaluation(db: Queryable, id: string): Promise<Fi
 }
 
 /**
- * Published fits with no verdict stored for `buildSha`, oldest first, and those whose valid verdict was
- * stored before the engine sent hull specs, modifier groups or their sources' stacked lines (no `sections`
+ * Shared fits with no verdict stored for `buildSha`, the published ones first and oldest first, and those whose
+ * valid verdict was stored before the engine sent hull specs, modifier groups or their sources' stacked lines (no `sections`
  * or `modifierGroups` key in its stats, or a modifier source without `parts`), so the next run fills them in.
  * Record a verdict for every one you evaluate, failures included (valid: false), or the next call returns
  * it again.
@@ -1159,7 +1194,7 @@ export async function fitsNeedingEvaluation(db: Queryable, buildSha: string, lim
   const { rows } = await db.query<Row>(
     `SELECT f.id, f.hull_item, f.fit, f.updated_at::text AS revision
      FROM fits f
-     WHERE f.status = 'published'
+     WHERE ${sharedSql("f.status")}
        AND NOT EXISTS (SELECT 1 FROM fit_evaluations e WHERE e.fit_id = f.id AND e.build_sha = $1
                          AND (NOT e.valid OR (e.stats -> 'sections' IS NOT NULL
                                               AND e.stats -> 'modifierGroups' IS NOT NULL
@@ -1181,7 +1216,7 @@ export async function fitsNeedingEvaluation(db: Queryable, buildSha: string, lim
  * its revision is the one compared, and no edit can start until this verdict is stored. So a stale verdict
  * can't replace the fresh one an edit stored for the same build, on insert or on conflict.
  *
- * An invalid verdict on a published fit whose latest verdict on another build was valid tells its author
+ * An invalid verdict on a shared fit whose latest verdict on another build was valid tells its author
  * (notifyBroken), in this transaction and once per build.
  */
 export async function recordEvaluation(
@@ -1196,7 +1231,7 @@ export async function recordEvaluation(
     const current = rows[0];
     if (!current || (options.revision !== undefined && current.revision !== options.revision)) return false;
     await insertEvaluation(tx, fitId, evaluation);
-    // A published fit that was valid on another build and is not on this one: its author is told, once per build.
+    // A shared fit that was valid on another build and is not on this one: its author is told, once per build.
     await notifyBroken(tx, { fitId, buildSha: evaluation.buildSha, valid: evaluation.valid });
     return true;
   });

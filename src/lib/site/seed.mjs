@@ -1,7 +1,7 @@
 // Fits for tests, the smoke test and local development, built from the engine fixtures through the
 // data layer (never raw SQL), so they hold only what the site itself could store. Not a test file.
 import { FIXTURES } from "../engine/stub-engine.mjs";
-import { createComment, createFit, createReport, publishFit, recordEvaluation, setVote } from "../fits/queries.ts";
+import { createComment, createFit, createReport, publishFit, recordEvaluation, setVote, unlistFit } from "../fits/queries.ts";
 import { toEvaluationInput } from "../fits/service.ts";
 
 export const CURRENT_SHA = FIXTURES.status.build;
@@ -43,7 +43,8 @@ async function published(db, author, { title, description = "", tags = [], fit, 
  *    UnknownItem on the current build (outdated);
  *  - pending: BOB's fit checked only on OLD_SHA (the current build hasn't evaluated it yet), by an
  *    engine that didn't yet send hull specs or modifier groups;
- *  - draft: ALICE's unpublished draft.
+ *  - draft: ALICE's unpublished draft;
+ *  - unlisted: ALICE's link-only fit, valid on the current build.
  */
 export async function seedSite(db) {
   const showcase = await published(db, ALICE, {
@@ -73,6 +74,16 @@ export async function seedSite(db) {
     content: { hullItem: FIXTURES.fit.hull.def, fit: FIXTURES.fit },
     buildSha: CURRENT_SHA,
   });
+  const unlisted = await createFit(db, {
+    authorUserId: ALICE.userId,
+    authorName: ALICE.name,
+    title: "Squad only runner",
+    tags: ["squad"],
+    content: { hullItem: FIXTURES.fit.hull.def, fit: FIXTURES.fit },
+    buildSha: CURRENT_SHA,
+    evaluation: at(CURRENT_SHA, FIXTURES.evaluateValid),
+  });
+  await unlistFit(db, { id: unlisted.id, authorUserId: ALICE.userId, buildSha: CURRENT_SHA });
 
   await setVote(db, { fitId: showcase, userId: BOB.userId, voted: true });
   await setVote(db, { fitId: showcase, userId: ALICE.userId, voted: true });
@@ -92,5 +103,5 @@ export async function seedSite(db) {
   });
   const fitReport = await createReport(db, { targetKind: "fit", targetId: removed, reporterUserId: ALICE.userId, reason: "Uses a removed item" });
   const commentReport = await createReport(db, { targetKind: "comment", targetId: reply.id, reporterUserId: BOB.userId, reason: "Spoiler" });
-  return { showcase, removed, pending, draft: draft.id, comment: comment.id, reply: reply.id, fitReport: fitReport.id, commentReport: commentReport.id };
+  return { showcase, removed, pending, draft: draft.id, unlisted: unlisted.id, comment: comment.id, reply: reply.id, fitReport: fitReport.id, commentReport: commentReport.id };
 }

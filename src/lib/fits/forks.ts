@@ -1,7 +1,7 @@
 // Fork credit and copy counts, read for one fit page. `fits.forked_from` / `forked_from_deleted` (written by
 // createFit and deleteFit in queries.ts) are the only owners of where a fit was copied from; the copy count is
-// computed from them per request. The credit never reveals a source the viewer may not see: a draft or hidden
-// source of another pilot reads as "another fit", with no title or pilot.
+// computed from them per request. The credit never gives away a source: another pilot's draft, hidden or unlisted fit
+// reads as "another fit", with no title, pilot or link.
 import type { Queryable } from "./db.ts";
 import type { Viewer } from "./queries.ts";
 
@@ -10,7 +10,7 @@ export type ForkCredit =
   | { state: "source"; id: string; title: string; authorUserId: string; authorName: string }
   /** The source was deleted by its author. */
   | { state: "deleted" }
-  /** The source exists but is a draft or hidden fit the viewer can't see. */
+  /** The source exists but is another pilot's and isn't published. */
   | { state: "unseen" };
 
 export type ForkInfo = { credit: ForkCredit | null; copies: number };
@@ -18,7 +18,8 @@ export type ForkInfo = { credit: ForkCredit | null; copies: number };
 /**
  * What the page of fit `fitId` says about forking: the credit (null when it wasn't copied from a fit) and
  * `copies`, the number of published fits copied from it. The caller has already checked the viewer may see
- * the fit itself. A source is visible by the rule getFit applies: published, the viewer's own, or any to an admin.
+ * the fit itself. A source is named when it is published, the viewer's own, or the viewer is an admin. An unlisted one
+ * isn't, though its address would open it: a public copy of it must not hand that address out.
  */
 export async function getForkInfo(db: Queryable, fitId: string, viewer: Viewer): Promise<ForkInfo> {
   const { rows } = await db.query<Record<string, any>>(
