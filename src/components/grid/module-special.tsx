@@ -1,5 +1,5 @@
 // A rolled item's special in the item tooltip's plate rows: a regalia piece's set, its pieces and the
-// bonuses linking more of them adds, an artifact's ability, a harmonic set's ciphers, a heretical special.
+// bonuses linking more of them adds, what an artifact or a heretical special does, a harmonic set's ciphers.
 // Also the fit-wide list of regalia sets with their bonuses. What each line says is the API's wording
 // (specials.ts); a bonus not yet reached is drawn dim.
 import { formatStatValue, statLabel, statTone, type StatWords } from "#/lib/fits/stat-format";
@@ -37,6 +37,18 @@ function BonusTiers({ tiers }: { tiers: readonly BonusTier[] }) {
         </div>
       ))}
     </>
+  );
+}
+
+/** What the item does, a sentence each. */
+function EffectLines({ effects }: { effects: readonly string[] }) {
+  if (effects.length === 0) return null;
+  return (
+    <ul className="effect-lines">
+      {effects.map((effect, i) => (
+        <li key={i}>{effect}</li>
+      ))}
+    </ul>
   );
 }
 
@@ -81,15 +93,21 @@ export function SpecialDetails({ special, words }: { special: RollSpecial; words
         </>
       );
     case "artifact":
-      if (!special.ability) return null;
+      if (!special.ability && special.effects.length === 0) return null;
       return (
         <>
           <div className="plate__divider" />
-          <div className="plate__row special__head">
-            <span className={`accent-${special.tier}`}>{special.ability.name}</span>
-            {special.targeting && <b>{enumUpper(special.targeting)}</b>}
-          </div>
-          <p className="item-desc">{special.ability.description}</p>
+          {special.ability && (
+            <>
+              <div className="plate__row special__head">
+                <span className={`accent-${special.tier}`}>{special.ability.name}</span>
+                {special.targeting && <b>{enumUpper(special.targeting)}</b>}
+              </div>
+              <p className="item-desc">{special.ability.description}</p>
+            </>
+          )}
+          {special.effects.length > 0 && <div className="plate__heading">EFFECTS</div>}
+          <EffectLines effects={special.effects} />
         </>
       );
     case "harmonic":
@@ -123,11 +141,15 @@ export function SpecialDetails({ special, words }: { special: RollSpecial; words
             <span className="accent-heretical">{special.name}</span>
             <b className="accent-heretical">{enumUpper(special.heresy)}</b>
           </div>
+          <EffectLines effects={special.effects} />
           {special.ascended && (
-            <div className="plate__row">
-              <span>ASCENDED</span>
-              <b className="accent-heretical">{special.ascended}</b>
-            </div>
+            <>
+              <div className="plate__row">
+                <span>ASCENDED</span>
+                <b className="accent-heretical">{special.ascended.name}</b>
+              </div>
+              <EffectLines effects={special.ascended.effects} />
+            </>
           )}
         </>
       );

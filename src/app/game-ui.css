@@ -469,6 +469,11 @@ a.chip:hover {
   max-width: 320px;
 }
 
+/* One too tall for the window (tip-placement.tsx). At 560px the longest cards fit a 768px window. */
+.tip--wide > .plate {
+  max-width: min(560px, calc(100vw - 16px));
+}
+
 /* ---- A rolled item's special: regalia set, artifact ability, harmonic set (module-special.tsx) ------ */
 
 .special__head {
@@ -530,6 +535,21 @@ a.chip:hover {
 
 .bonus-tier--on .bonus-tier__effect {
   color: var(--tier-regalia-base);
+}
+
+/* What an artifact or a heretical special does. The sentences wrap, so the gap between two is wider than a line's. */
+.effect-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 2px;
+  padding: 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: var(--font-size-tiny);
+  letter-spacing: 0.08em;
+  line-height: 1.45;
+  list-style: none;
+  overflow-wrap: anywhere;
 }
 
 .set-bonuses {

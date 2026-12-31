@@ -1,8 +1,8 @@
 // What makes a rolled item more than its base module, for the tooltip, the inspector and the set lists: a
-// regalia piece's set and bonuses, an artifact's ability, a harmonic set's ciphers, a heretical special.
+// regalia piece's set and bonuses, what an artifact or a heretical special does, a harmonic set's ciphers.
 // Pure. The wording of bonus lines and effects is the API's (each line's `row`, each effect's
 // `displayText`); how many pieces count is the evaluation's regalia group, since the game counts a set by
-// its linked pieces. An older engine's catalog lacks the bonuses, which then read as none.
+// its linked pieces. An older engine's catalog lacks the bonuses and effects, which then read as none.
 import type {
   CatalogArtifact,
   CatalogCipher,
@@ -12,6 +12,7 @@ import type {
   CatalogRegalia,
   CatalogRegaliaSet,
   CatalogSetBonus,
+  CatalogSetEffect,
   CatalogTemplateLine,
   OpenRoll,
 } from "#/lib/engine/types";
@@ -83,6 +84,8 @@ export type ArtifactSpecial = {
   name: string;
   targeting: string | null;
   ability: { name: string; description: string } | null;
+  /** What it does besides its stat lines, a sentence each. */
+  effects: string[];
   shipWide: string[];
 };
 
@@ -93,9 +96,12 @@ export type HarmonicSpecial = {
   ciphers: { name: string; stat: string; operation: string; value: string }[];
 };
 
-export type HereticalSpecial = { kind: "heretical"; name: string; heresy: string; ascended: string | null };
+/** A heretical special, and beside it the ascended form of an ascended item; both do what they say. */
+export type HereticalSpecial = { kind: "heretical"; name: string; heresy: string; effects: string[]; ascended: { name: string; effects: string[] } | null };
 
 export type RollSpecial = RegaliaSpecial | ArtifactSpecial | HarmonicSpecial | HereticalSpecial;
+
+const effectTexts = (effects: readonly CatalogSetEffect[] | undefined) => (effects ?? []).map((effect) => effect.displayText || effect.text);
 
 function tiers(bonuses: readonly CatalogSetBonus[] | undefined, linked: number): BonusTier[] {
   return [...(bonuses ?? [])]
@@ -104,7 +110,7 @@ function tiers(bonuses: readonly CatalogSetBonus[] | undefined, linked: number):
       pieces: bonus.pieces,
       active: linked >= bonus.pieces,
       lines: bonus.modifiers.map(({ row }) => ({ label: row.label, value: row.value, unit: row.unit, tone: row.tone })),
-      effects: bonus.effects.map((effect) => effect.displayText || effect.text),
+      effects: effectTexts(bonus.effects),
     }));
 }
 
@@ -151,6 +157,7 @@ export function rollSpecial(
       name: artifact.name,
       targeting: artifact.ability ? (artifact.targeting ?? null) : null,
       ability: artifact.ability ?? null,
+      effects: effectTexts(artifact.effects),
       shipWide: shipWideStats(artifact.modifiers),
     };
   }
@@ -170,7 +177,14 @@ export function rollSpecial(
   if (roll.rarity === "Heretical" && roll.heretical) {
     const special = lookups.hereticals.get(roll.heretical);
     if (!special) return null;
-    return { kind: "heretical", name: special.name, heresy: special.heresy, ascended: roll.ascended ? (lookups.hereticals.get(roll.ascended)?.name ?? null) : null };
+    const form = roll.ascended ? lookups.hereticals.get(roll.ascended) : undefined;
+    return {
+      kind: "heretical",
+      name: special.name,
+      heresy: special.heresy,
+      effects: effectTexts(special.effects),
+      ascended: form ? { name: form.name, effects: effectTexts(form.effects) } : null,
+    };
   }
   return null;
 }

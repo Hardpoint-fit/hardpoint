@@ -24,13 +24,17 @@ test("a Visage hull shows its one rarity, its artifact's lines and its ability",
   assert.match(html, /accent-visage">DEADLOCK</);
 });
 
-test("a ship rolled as its artifact goes by the artifact's name", () => {
+test("a ship rolled as its artifact goes by the artifact's name and says what it does", () => {
   const catalog = richCatalog();
   const artifact = catalog.artifacts[0];
+  const text = "UP TO +40% ARMOR REPAIR AT 5 SHIPS SHOOTING YOU";
+  artifact.effects = [{ kind: "RuntimeStatRule", rule: "1", text, chance: "65536", strength: null, displayText: text, chanceNumber: 1 }];
   catalog.hulls.find((hull) => hull.def === SCARAB).roll.artifacts = [artifact.def];
   const plain = inspectHull(catalog, SCARAB);
   assert.match(plain, /inspector__name accent-standard">SCARAB</);
+  assert.equal(plain.includes(text), false);
   const rolled = inspectHull(catalog, SCARAB, { kind: "rarity", rarity: "Artifact" });
   assert.match(rolled, new RegExp(`inspector__name accent-artifact">${artifact.name}<`));
   assert.match(rolled, /SCARAB · HULL/);
+  assert.ok(rolled.includes(`<li>${text}</li>`));
 });
