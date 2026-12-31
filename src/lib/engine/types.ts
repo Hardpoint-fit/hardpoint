@@ -470,6 +470,8 @@ export type CatalogArtifact = {
   targeting?: string;
   /** The ability the artifact grants, in the game's words; null for most. An older engine sends none. */
   ability?: CatalogAbility | null;
+  /** What it does besides its stat lines, in the game's words; empty for a few. An older engine sends none. */
+  effects?: CatalogSetEffect[];
   /** The lowest breach tier it drops in. An older engine sends none. */
   minBreachTier?: number;
 };
@@ -515,7 +517,7 @@ export type CatalogSetBonus = { pieces: number; modifiers: CatalogSetBonusLine[]
 
 export type CatalogSetBonusLine = { stat: string; operation: string; value: string; row: CatalogStatRow };
 
-/** A triggered effect; `displayText` is the game's line, with its chance when that is below 100%. An effect with no chance of its own has null for both chance fields. */
+/** What a set bonus, an artifact or a heretical special does; `displayText` is the game's line, with its chance when that is below 100%. An effect with no chance of its own has null for both chance fields. */
 export type CatalogSetEffect = {
   kind: string;
   rule: string;

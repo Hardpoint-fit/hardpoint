@@ -7,13 +7,14 @@ import { createElement as h } from "react";
 import { renderToStaticMarkup as render } from "react-dom/server";
 import { rollSpecial, setSummaries, specialLookups, specialName } from "./specials.ts";
 import { SpecialDetails } from "./module-special.tsx";
-import { shiftInto } from "../tip-placement.tsx";
+import { fitTip, shiftInto } from "../tip-placement.tsx";
 
 const row = (label, value) => ({ label, value, unit: null, tone: "Positive", id: label, number: null });
+const effect = (text, displayText = text) => ({ kind: "Triggered", rule: "1", text, chance: "65536", strength: null, displayText, chanceNumber: 1 });
 const bonus = (pieces, lines, effects = []) => ({
   pieces,
   modifiers: lines.map(([label, value]) => ({ stat: label, operation: "Multiply", value: "65536", row: row(label, value) })),
-  effects: effects.map((text) => ({ kind: "Triggered", rule: "1", text, chance: "65536", strength: null, displayText: text, chanceNumber: 1 })),
+  effects: effects.map((text) => effect(text)),
 });
 const line = (stat, scope) => ({ stat, operation: "Multiply", tier: 4, min: "70000", max: "72000", scope });
 
@@ -53,11 +54,22 @@ const catalog = {
       ability: { name: "FLOB'S RECKONING", description: "GATHERS EVERY LANCE'S SHOT INTO ONE SHELL." },
     },
     { def: "oath", name: "OATH BRINGER", item: "flak", modifiers: [], targeting: "WorldAim", ability: null },
+    {
+      def: "bay",
+      name: "BAY OF HOLDING",
+      item: "magazine",
+      modifiers: [line("CargoCapacity", "ShipWide")],
+      targeting: "CasterAnchored",
+      ability: null,
+      effects: [effect("ON ARMOR DEPLETED EJECT YOUR CARGO AND THIS MODULE"), effect("UP TO +150% MASS BASED ON HOW FULL YOUR CARGO IS")],
+    },
+    { def: "maiden", name: "IRON MAIDEN", item: "magazine", modifiers: [], ability: null, effects: [effect("CHANCE A HIT DEALS 25% LESS", "25% CHANCE A HIT DEALS 25% LESS")] },
   ],
   harmonicSets: [{ def: "lodestar", name: "LODESTAR ASSAY", description: "A LUCKY SEAM.", moduleTypes: ["Utility"], ciphers: ["erg", "gone"], pointRating: 1500 }],
   hereticalSpecials: [
-    { def: "vigil", name: "VIGIL", heresy: "Vigil", ascended: false, moduleTypes: ["Drone"] },
-    { def: "vigil-up", name: "ASCENDED VIGIL", heresy: "Vigil", ascended: true, moduleTypes: ["Drone"] },
+    { def: "vigil", name: "VIGIL", heresy: "Vigil", ascended: false, moduleTypes: ["Drone"], effects: [effect("ON KILL ALL YOUR TACTICAL COOLDOWNS REFRESH")] },
+    { def: "vigil-up", name: "ASCENDED VIGIL", heresy: "Vigil", ascended: true, moduleTypes: ["Drone"], effects: [effect("ON KILL ADD 2 CARGO CELLS")] },
+    { def: "wrath", name: "WRATH", heresy: "Wrath", ascended: false, moduleTypes: ["Drone"] },
   ],
   ciphers: [{ def: "erg", name: "ERG", stat: "HeatDissipationRate", operation: "Multiply", value: "74056", pointRating: 1, art: null }],
 };
@@ -96,9 +108,23 @@ test("an artifact names itself and keeps its ability and targeting; one with no 
     name: "FLOB'S RECKONING",
     targeting: "SelectedEnemy",
     ability: { name: "FLOB'S RECKONING", description: "GATHERS EVERY LANCE'S SHOT INTO ONE SHELL." },
+    effects: [],
     shipWide: ["MaxHeat"],
   });
   assert.equal(rollSpecial(lookups, { ...plain, rarity: "Artifact", artifact: "oath" }).targeting, null);
+});
+
+const rows = (special) => render(h(SpecialDetails, { special, words: new Map() }));
+
+test("an artifact lists what it does in the game's words, with the chance of it; an older engine's lists nothing", () => {
+  const artifact = (def) => rollSpecial(lookups, { ...plain, rarity: "Artifact", artifact: def });
+  const bay = ["ON ARMOR DEPLETED EJECT YOUR CARGO AND THIS MODULE", "UP TO +150% MASS BASED ON HOW FULL YOUR CARGO IS"];
+  assert.deepEqual(artifact("bay").effects, bay);
+  assert.deepEqual(artifact("maiden").effects, ["25% CHANCE A HIT DEALS 25% LESS"]);
+  assert.match(rows(artifact("bay")), new RegExp(`EFFECTS</div><ul[^>]*><li>${bay[0]}</li><li>${bay[1].replace("+", "\\+")}</li></ul>`));
+  assert.deepEqual(artifact("oath").effects, []);
+  assert.equal(rows(artifact("oath")), "", "nothing to say, so no divider or heading either");
+  assert.doesNotMatch(rows(artifact("reckoning")), /EFFECTS/, "an ability says it all");
 });
 
 test("a Visage item carries its artifact as an Artifact does, in its own colour", () => {
@@ -109,11 +135,16 @@ test("a Visage item carries its artifact as an Artifact does, in its own colour"
   assert.match(render(h(SpecialDetails, { special: visage, words: new Map() })), /accent-visage">FLOB&#x27;S RECKONING</);
 });
 
-test("a harmonic set lists the ciphers the catalog has; a heretical special names its ascended form", () => {
+test("a harmonic set lists the ciphers the catalog has; a heretical special says what it and its ascended form do", () => {
   const harmonic = rollSpecial(lookups, { ...plain, rarity: "Harmonic", harmonicSet: "lodestar" });
   assert.deepEqual(harmonic.ciphers.map((cipher) => cipher.name), ["ERG"]);
   const heretical = rollSpecial(lookups, { ...plain, rarity: "Heretical", heretical: "vigil", ascended: "vigil-up" });
-  assert.deepEqual(heretical, { kind: "heretical", name: "VIGIL", heresy: "Vigil", ascended: "ASCENDED VIGIL" });
+  const does = "ON KILL ALL YOUR TACTICAL COOLDOWNS REFRESH";
+  assert.deepEqual(heretical, { kind: "heretical", name: "VIGIL", heresy: "Vigil", effects: [does], ascended: { name: "ASCENDED VIGIL", effects: ["ON KILL ADD 2 CARGO CELLS"] } });
+  assert.match(rows(heretical), new RegExp(`VIGIL.*<li>${does}</li>.*ASCENDED VIGIL.*<li>ON KILL ADD 2 CARGO CELLS</li>`));
+  const old = rollSpecial(lookups, { ...plain, rarity: "Heretical", heretical: "wrath" });
+  assert.deepEqual(old, { kind: "heretical", name: "WRATH", heresy: "Wrath", effects: [], ascended: null });
+  assert.doesNotMatch(rows(old), /<ul/);
 });
 
 test("a plain roll, or one naming what the catalog lacks, has no special and keeps the module's name", () => {
@@ -151,4 +182,34 @@ test("a tooltip past an edge shifts back in, the top and left edges winning when
   assert.equal(shiftInto(600, 1000, 900), -108);
   assert.equal(shiftInto(-20, 100, 900), 28);
   assert.equal(shiftInto(100, 1100, 900), -92);
+});
+
+/** A shown tooltip at a place, `tall` high at its usual width and `wide` high opened wider. */
+function shownTip({ left, top, tall, wide }) {
+  const classes = new Set();
+  const style = { translate: "" };
+  return {
+    style,
+    classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name), contains: (name) => classes.has(name) },
+    getBoundingClientRect() {
+      const [dx = 0, dy = 0] = style.translate.split(" ").map((part) => parseFloat(part) || 0);
+      const isWide = classes.has("tip--wide");
+      const [width, height] = isWide ? [560, wide] : [320, tall];
+      return { left: left + dx, top: top + dy, right: left + dx + width, bottom: top + dy + height, width, height };
+    },
+  };
+}
+
+test("a tooltip too tall for the room opens wider before it shifts in, and narrows again with room enough", () => {
+  const tip = shownTip({ left: 600, top: 300, tall: 786, wide: 640 });
+  assert.equal(fitTip(tip, { width: 1000, height: 716 }), true);
+  assert.equal(tip.classList.contains("tip--wide"), true);
+  assert.equal(tip.style.translate, "-168px -232px", "its right and lower edges 8px inside the room, measured wide");
+  fitTip(tip, { width: 1000, height: 716 });
+  assert.equal(tip.style.translate, "-168px -232px", "it stays put while the pointer moves over the module");
+  fitTip(tip, { width: 1000, height: 1100 });
+  assert.equal(tip.classList.contains("tip--wide"), false);
+  assert.equal(tip.style.translate, "", "it fits where it opened");
+  const hidden = { ...tip, getBoundingClientRect: () => ({ left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }) };
+  assert.equal(fitTip(hidden, { width: 1000, height: 716 }), false, "not shown yet");
 });
