@@ -65,6 +65,28 @@ test("the ship model reads the spec rows, groups modules under keys and keeps pa
   assert.deepEqual(jacker.tags, ["TAUNTED"], "its status, not who it reaches");
 });
 
+test("a tactical module's own lines count once: its card has them, and so has the ship's total", () => {
+  const recorded = fixture("eidolon");
+  const index = recorded.fit.modules.findIndex((module) => recorded.items.find((item) => item.def === module.item.def)?.name === "LOCK JACKER");
+  const item = recorded.items.find((each) => each.def === recorded.fit.modules[index].item.def);
+  const plain = (id) => item.facts.find((fact) => fact.id === id).number;
+  const jacker = (facts, stats) =>
+    buildSimShip({
+      fit: recorded.fit,
+      evaluation: { ...recorded.evaluation, stats },
+      items: new Map(recorded.items.map((each) => [each.def, each])),
+      hullName: recorded.hullName,
+      facts: recorded.facts.with(index, facts),
+    }).modules.find((module) => module.index === index).active;
+  const scale = { DeactivationCooldown: 1 / 1.25, CycleDuration: 1.2, MaxRange: 1.1 };
+  const card = item.facts.map((fact) => (scale[fact.id] ? { ...fact, number: fact.number * scale[fact.id] } : fact));
+  const line = (stat, total) => ({ stat, operation: "Multiply", stage: "Fitted", total, label: stat });
+  const own = jacker(card, [line("TacticalCooldownRate", 0.25), line("TacticalDuration", 0.2), line("TacticalMaxRange", 0.1)]);
+  near(own.cooldown, plain("DeactivationCooldown") / 1.25, 0.0001, "cooldown");
+  near(own.duration, plain("CycleDuration") * 1.2, 0.0001, "duration");
+  near(own.range, plain("MaxRange") * (item.facts.find((fact) => fact.id === "MaxRange").unit === "KM" ? 1000 : 1) * 1.1, 0.0001, "range");
+});
+
 test("flight reaches max speed and no more, turns no faster than turn rate, and drift keeps the velocity", () => {
   const limits = { acceleration: 100, maxSpeed: 400, turnRate: 30, turnAcceleration: 60 };
   const body = { x: 0, y: 0, vx: 0, vy: 0, heading: 0, spin: 0 };

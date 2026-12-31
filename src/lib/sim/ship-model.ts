@@ -190,17 +190,21 @@ const ENEMY_TARGETING = new Set(["SelectedEnemy", "WorldAim", "EnemyAreaAroundCa
 
 function activeOf(item: CatalogItem | undefined, facts: readonly FactRow[], stats: readonly StatLine[], kind: { turret: boolean; guided: boolean }): ActiveSpec | null {
   if (kind.turret || kind.guided) return null;
-  const cooldown = absolute(facts, "DeactivationCooldown");
-  const cycle = absolute(facts, "CycleDuration");
+  // The tactical stats change only tactical modules. A rolled one's own lines are in its facts and in the
+  // fit's total, so the total scales the plain module's numbers.
+  const isTactical = item?.moduleType === "Tactical";
+  const scaled = isTactical ? item.facts : facts;
+  const tactical = (stat: string) => (isTactical ? statMultiplier(stats, stat) : 1);
+  const cooldown = absolute(scaled, "DeactivationCooldown");
+  const cycle = absolute(scaled, "CycleDuration");
   const heat = absolute(facts, "HeatGeneration");
   const repairAmount = absolute(facts, "RepairAmount");
   const charges = absolute(facts, "ChargeCapacity");
   const barrierHp = absolute(facts, "BarrierHitPoints");
   const repairBeam = absolute(facts, "TurretVolleyDamage") !== null;
   if (cooldown === null && cycle === null && heat === null) return null;
-  const range = absolute(facts, "MaxRange");
-  // The tactical stats change only tactical modules, and TACTICAL DURATION only one that holds a status.
-  const tactical = (stat: string) => (item?.moduleType === "Tactical" ? statMultiplier(stats, stat) : 1);
+  const range = absolute(scaled, "MaxRange");
+  // TACTICAL DURATION changes only a module that holds a status.
   const status = facts.find((fact) => fact.label === "STATUS")?.value ?? null;
   const target = range !== null && ENEMY_TARGETING.has(item?.targeting ?? "") ? "enemy" : "self";
   const mode = barrierHp !== null || repairBeam ? "toggle" : repairAmount !== null && charges !== null ? "charge" : cooldown === null && heat !== null ? "toggle" : "pulse";
